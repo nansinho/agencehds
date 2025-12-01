@@ -58,65 +58,150 @@ serve(async (req) => {
     // Generate content with AI - with unique variations
     const prompt = `Tu es un expert en rédaction web SEO pour une agence digitale nommée "HDS" basée à Aix-en-Provence.
 
-Génère du contenu optimisé SEO UNIQUE pour une page dédiée à la ville de ${nom} (${departement}, ${region}).
+Génère du contenu optimisé SEO ULTRA DÉTAILLÉ et UNIQUE pour une page dédiée à la ville de ${nom} (${departement}, ${region}).
 
 ANGLE ÉDITORIAL : Focus sur ${selectedAngle}
 TON : ${selectedTone}
 
 Contexte :
 - HDS est une agence de développement web qui crée des sites internet et applications web sur mesure
-- Services : sites web sur mesure, e-commerce, applications web, maintenance, hébergement, SEO
-- Technologies : React, WordPress, IA, solutions modernes et performantes
+- Services : sites web sur mesure, e-commerce, applications web, maintenance, hébergement, SEO local, refonte, UX/UI design
+- Technologies : React, Next.js, WordPress, WooCommerce, PrestaShop, Shopify, Node.js, TypeScript, IA, hébergement performant
 - Zone d'intervention : toute la France, avec une présence et expertise locale à ${nom}
-- Spécialités : design sur mesure, performance web, accessibilité, référencement naturel
+- Spécialités : design responsive sur mesure, performance web, accessibilité RGAA, référencement naturel, sécurité web
 
-IMPORTANT : Génère un contenu TOTALEMENT ORIGINAL. Varie les formulations, les exemples, les angles d'approche. 
+MOTS CLÉS SEO À INTÉGRER NATURELLEMENT (répéter 3-5 fois chacun) :
+- agence web ${nom}
+- création site internet ${nom}
+- développement web ${nom}
+- site vitrine ${nom}
+- e-commerce ${nom}
+- refonte site web ${nom}
+- agence digitale ${departement}
+- création site ${region}
+- développeur web ${nom}
+- webdesign ${nom}
+- application web ${nom}
+- référencement ${nom}
+- hébergement web ${nom}
+
+IMPORTANT : Génère un contenu TOTALEMENT ORIGINAL de 2500-3000 mots. Varie les formulations, les exemples, les angles d'approche. 
 Ne réutilise JAMAIS les mêmes phrases ou structures que pour d'autres villes.
 
 Génère un contenu structuré en HTML avec :
 
-1. Un titre principal H1 unique et accrocheur mentionnant ${nom} (max 60 caractères)
-   Exemples de variations : "Votre Agence Web à ${nom}", "Création de Sites à ${nom}", "Développement Web ${nom}"
+1. Un titre principal H1 UNIQUE mentionnant ${nom} et un mot clé principal (max 65 caractères)
+   Variations : "Agence Web ${nom} | Création Sites Internet ${departement}", "Développement Web ${nom} : Votre Partenaire Digital", "Création Site Internet ${nom} | Agence Web ${region}"
 
-2. Une introduction captivante et ORIGINALE de 3-4 paragraphes :
-   - Ouvrir avec un fait intéressant sur ${nom} ou son économie locale
-   - Présenter HDS avec un angle unique selon le focus choisi
-   - Expliquer pourquoi nous sommes différents à ${nom}
-   - Mentionner des détails locaux pertinents (secteur économique dominant, entreprises typiques de ${region})
+2. Une introduction captivante de 4-5 paragraphes (400-500 mots) :
+   - Ouvrir avec un fait économique/culturel spécifique sur ${nom}
+   - Présenter HDS avec chiffres concrets (12+ ans expérience, 200+ projets, etc.)
+   - Décrire notre approche unique à ${nom} avec exemples précis
+   - Mentionner les secteurs économiques locaux que nous servons (tourisme, commerce, artisanat, services, industrie, etc.)
+   - Expliquer pourquoi une agence web locale fait la différence
 
-3. Une section "Nos services à ${nom}" avec 5-6 services détaillés avec des EXEMPLES CONCRETS :
-   - Sites vitrine : cas d'usage spécifique à ${nom}
-   - E-commerce : type de commerces locaux
-   - Applications web : besoins métier de la région
-   - Refonte : problématiques courantes
-   - Maintenance : approche personnalisée
-   - SEO local : stratégie pour ${nom}
+3. Section "Nos Services d'Expertise Web à ${nom}" (800-1000 mots) :
+   Chaque service avec 2-3 paragraphes détaillés :
+   
+   a) **Sites Vitrine Sur Mesure à ${nom}** :
+      - Design responsive et moderne adapté à votre secteur
+      - Architecture SEO optimisée pour ${nom}
+      - Exemple concret : restaurant, cabinet médical, artisan, PME locale
+      - Technologies : React, WordPress, performance optimale
+      - Intégration réseaux sociaux, Google Maps, formulaires
+   
+   b) **E-commerce et Boutiques en Ligne ${nom}** :
+      - WooCommerce, PrestaShop, Shopify selon vos besoins
+      - Paiement sécurisé, gestion stock, livraison locale
+      - Exemple : boutique mode, produits locaux, artisanat ${region}
+      - Optimisation conversions, tunnel de vente efficace
+      - Click & Collect pour commerces ${nom}
+   
+   c) **Applications Web Métier ${nom}** :
+      - Solutions sur mesure React/Node.js
+      - Gestion clients, planning, facturation, CRM
+      - Exemples secteurs : santé, immobilier, services
+      - API, bases de données, sécurité
+      - Formation et documentation
+   
+   d) **Refonte et Modernisation ${nom}** :
+      - Audit gratuit de votre site existant
+      - Migration vers technologies modernes
+      - Amélioration performance et SEO
+      - Conservation du référencement acquis
+      - Design actualisé aux tendances 2025
+   
+   e) **Maintenance et Support ${nom}** :
+      - Contrats adaptés : Basic, Premium, Enterprise
+      - Sauvegardes quotidiennes automatiques
+      - Mises à jour sécurité et contenu
+      - Support réactif basé en France
+      - Monitoring 24/7, temps de réponse garanti
+   
+   f) **Référencement Local ${nom}** :
+      - SEO on-page et technique
+      - Google My Business optimisé
+      - Stratégie contenu locale
+      - Netlinking ${region}
+      - Suivi positions et trafic
 
-4. Une section "Pourquoi choisir HDS à ${nom}" avec 4-5 avantages UNIQUES :
-   - Chaque avantage doit avoir un titre créatif et différent
-   - Exemples concrets adaptés au contexte de ${nom}
-   - Témoignages clients génériques mais crédibles et variés
+4. Section "Pourquoi Choisir Notre Agence Web à ${nom}" (500-600 mots) :
+   5-6 avantages détaillés avec exemples :
+   - **Expertise Locale et Connaissance de ${region}** : compréhension des enjeux locaux, présence terrain, réactivité
+   - **Technologies Modernes et Performantes** : React, Next.js, hébergement SSD, CDN, temps de chargement <2s
+   - **Accompagnement Personnalisé** : chef de projet dédié, formation, support continu
+   - **Prix Transparents et Adaptés** : devis détaillé, pas de frais cachés, facilités de paiement
+   - **Portfolio Diversifié** : +200 projets réussis, tous secteurs
+   - **Garanties et Engagements** : délais respectés, satisfaction client 98%
 
-5. Une section créative sur "Notre expertise dans ${region}" :
-   - Projets types adaptés à l'économie locale
-   - Secteurs que nous accompagnons dans la région
-   - Méthodologie adaptée au tissu économique local
+5. Section "Notre Méthodologie de Travail à ${nom}" (400-500 mots) :
+   - **Phase 1 : Découverte et Audit** : rendez-vous gratuit, analyse besoins, benchmark concurrents
+   - **Phase 2 : Conception et Design** : maquettes, arborescence, validation
+   - **Phase 3 : Développement** : code propre, tests qualité, optimisations
+   - **Phase 4 : Recette et Formation** : tests utilisateurs, corrections, formation
+   - **Phase 5 : Lancement et Suivi** : mise en ligne, référencement, analytics
+   - **Phase 6 : Support Continu** : maintenance, évolutions, conseils
 
-6. Une section "Technologies et méthodologie" présentée de façon ORIGINALE :
-   - Stack technique expliqué simplement
-   - Processus de travail unique
-   - Garanties et engagements
+6. Section "Technologies et Stack Technique" (300-400 mots) :
+   - **Frontend** : React, Next.js, TypeScript, Tailwind CSS, animations fluides
+   - **Backend** : Node.js, PHP, bases de données MySQL/PostgreSQL
+   - **CMS** : WordPress, headless CMS, interfaces admin custom
+   - **E-commerce** : WooCommerce, PrestaShop, Shopify, paiements Stripe/PayPal
+   - **Hébergement** : serveurs performants, SSL, CDN, backups automatiques
+   - **Outils** : Git, tests automatisés, CI/CD, monitoring
 
-7. Un appel à l'action CRÉATIF et personnalisé pour ${nom}
+7. Section "Secteurs et Clients à ${nom}" (300-400 mots) :
+   Exemples concrets de secteurs servis :
+   - Commerce et retail : boutiques, franchises
+   - Restauration : restaurants, traiteurs, livraison
+   - Services : cabinets, consultants, agences
+   - Artisanat : artisans, métiers d'art
+   - Tourisme : hôtels, locations, activités
+   - Santé : cabinets médicaux, paramédicaux
+   - Immobilier : agences, promoteurs
+   - Industrie et B2B : PME, sous-traitants
 
-DIRECTIVES DE STYLE :
-- Ton ${selectedTone} - À RESPECTER STRICTEMENT
-- Vocabulaire varié, éviter les répétitions
-- Phrases de longueurs variées
-- Exemples locaux concrets et réalistes
-- Structure HTML sémantique (h1, h2, h3, p, ul, li, section, article)
-- Classes Tailwind : text-2xl font-bold mb-6 text-primary pour h2, text-xl font-semibold mb-4 pour h3, mb-4 leading-relaxed pour p
-- Longueur : 1200-1500 mots riches et informatifs
+8. Un appel à l'action FORT et personnalisé (150-200 mots) :
+   - Urgence et bénéfices
+   - Processus simple : contact > devis > réalisation
+   - Coordonnées et disponibilité
+   - Promesse : "Votre projet web à ${nom} mérite une agence qui vous comprend"
+
+DIRECTIVES DE STYLE STRICTES :
+- Ton ${selectedTone} - RESPECTER ABSOLUMENT
+- Vocabulaire riche et varié, synonymes
+- Phrases de 10 à 25 mots, rythme dynamique
+- Exemples locaux ultra concrets et réalistes
+- Chiffres et données précises (délais, performances, tarifs indicatifs)
+- Structure HTML sémantique parfaite
+- Classes Tailwind EXACTES : 
+  * h2 : "text-2xl font-bold mb-6 text-primary"
+  * h3 : "text-xl font-semibold mb-4 text-foreground"
+  * p : "mb-4 leading-relaxed text-muted-foreground"
+  * ul : "space-y-2 mb-4"
+  * li : "flex items-start gap-2"
+- Longueur MINIMALE : 2500 mots, OPTIMALE : 3000 mots
+- Densité mots clés : 2-3% naturellement intégrés
 - ZÉRO contenu générique, lorem ipsum ou placeholder
 
 Retourne UNIQUEMENT le HTML, sans balises <html>, <head> ou <body>.`;
