@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
+import DOMPurify from "dompurify";
 import {
   Table,
   TableBody,
@@ -921,7 +922,7 @@ export const AdminCities = () => {
                 <div className="text-sm font-semibold text-muted-foreground mb-3">Contenu généré</div>
                 <div 
                   className="prose prose-sm max-w-none dark:prose-invert"
-                  dangerouslySetInnerHTML={{ __html: previewCity.contenu }}
+                  dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(previewCity.contenu) }}
                 />
               </div>
 

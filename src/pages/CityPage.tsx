@@ -12,6 +12,7 @@ import { Card } from "@/components/ui/card";
 import { ExternalLink, MapPin, ArrowRight } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { motion } from "framer-motion";
+import DOMPurify from "dompurify";
 
 interface City {
   id: string;
@@ -179,7 +180,7 @@ const CityPage = () => {
                     prose-li:text-muted-foreground
                     prose-strong:text-foreground prose-strong:font-semibold
                     prose-a:text-primary prose-a:no-underline hover:prose-a:underline"
-                    dangerouslySetInnerHTML={{ __html: city.contenu }}
+                    dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(city.contenu) }}
                   />
                 </Card>
 
