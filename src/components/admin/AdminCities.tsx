@@ -28,8 +28,10 @@ import {
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Edit, Trash2, Eye, Loader2, MapPin, Globe } from "lucide-react";
+import { Plus, Edit, Trash2, Eye, Loader2, MapPin, Globe, Sparkles, Layers } from "lucide-react";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface CityPage {
   id: string;
@@ -58,6 +60,22 @@ const REGIONS_FRANCE = [
   "Provence-Alpes-Côte d'Azur"
 ];
 
+const POPULAR_CITIES_BY_REGION: Record<string, string[]> = {
+  "Île-de-France": ["Paris", "Versailles", "Boulogne-Billancourt", "Saint-Denis", "Argenteuil", "Montreuil"],
+  "Auvergne-Rhône-Alpes": ["Lyon", "Grenoble", "Saint-Étienne", "Annecy", "Chambéry", "Valence"],
+  "Provence-Alpes-Côte d'Azur": ["Marseille", "Nice", "Toulon", "Aix-en-Provence", "Avignon", "Cannes"],
+  "Occitanie": ["Toulouse", "Montpellier", "Nîmes", "Perpignan", "Béziers", "Carcassonne"],
+  "Nouvelle-Aquitaine": ["Bordeaux", "Limoges", "Poitiers", "La Rochelle", "Pau", "Bayonne"],
+  "Grand Est": ["Strasbourg", "Reims", "Metz", "Mulhouse", "Nancy", "Colmar"],
+  "Hauts-de-France": ["Lille", "Amiens", "Roubaix", "Tourcoing", "Dunkerque", "Calais"],
+  "Bretagne": ["Rennes", "Brest", "Quimper", "Lorient", "Vannes", "Saint-Malo"],
+  "Pays de la Loire": ["Nantes", "Angers", "Le Mans", "Saint-Nazaire", "Cholet", "Laval"],
+  "Normandie": ["Rouen", "Le Havre", "Caen", "Cherbourg", "Évreux", "Dieppe"],
+  "Bourgogne-Franche-Comté": ["Dijon", "Besançon", "Belfort", "Chalon-sur-Saône", "Auxerre", "Nevers"],
+  "Centre-Val de Loire": ["Tours", "Orléans", "Bourges", "Blois", "Chartres", "Châteauroux"],
+  "Corse": ["Ajaccio", "Bastia", "Porto-Vecchio", "Bonifacio", "Calvi", "Corte"]
+};
+
 export const AdminCities = () => {
   const { toast } = useToast();
   const [cities, setCities] = useState<CityPage[]>([]);
@@ -65,6 +83,7 @@ export const AdminCities = () => {
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
   const [openDialog, setOpenDialog] = useState(false);
+  const [openBatchDialog, setOpenBatchDialog] = useState(false);
   const [previewCity, setPreviewCity] = useState<any>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterRegion, setFilterRegion] = useState<string>("all");
@@ -76,6 +95,11 @@ export const AdminCities = () => {
   const [cityInfo, setCityInfo] = useState<any[]>([]);
   const [selectedCity, setSelectedCity] = useState<any>(null);
   const [searchingCity, setSearchingCity] = useState(false);
+  
+  // Batch generation
+  const [batchRegion, setBatchRegion] = useState<string>("");
+  const [selectedBatchCities, setSelectedBatchCities] = useState<string[]>([]);
+  const [batchProgress, setBatchProgress] = useState({ current: 0, total: 0 });
 
   useEffect(() => {
     fetchCities();
@@ -206,6 +230,115 @@ export const AdminCities = () => {
     }
   };
 
+  const handleBatchGenerate = async () => {
+    if (selectedBatchCities.length === 0) {
+      toast({
+        title: "Erreur",
+        description: "Veuillez sélectionner au moins une ville",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setGenerating(true);
+    setBatchProgress({ current: 0, total: selectedBatchCities.length });
+
+    let successCount = 0;
+    let errorCount = 0;
+
+    for (let i = 0; i < selectedBatchCities.length; i++) {
+      const cityName = selectedBatchCities[i];
+      setBatchProgress({ current: i + 1, total: selectedBatchCities.length });
+
+      try {
+        // Fetch city info from API
+        const response = await fetch(
+          `https://geo.api.gouv.fr/communes?nom=${encodeURIComponent(cityName)}&fields=nom,code,codesPostaux,codeDepartement,codeRegion,departement,region&limit=1`
+        );
+        const data = await response.json();
+
+        if (data && data.length > 0) {
+          const city = data[0];
+          const cityData = {
+            nom: city.nom,
+            departement: `${city.codeDepartement} - ${city.departement.nom}`,
+            region: city.region.nom,
+            code_postal: city.codesPostaux[0] || "",
+          };
+
+          const { error } = await supabase.functions.invoke("generate-city-page", {
+            body: cityData,
+          });
+
+          if (error) throw error;
+          successCount++;
+        }
+      } catch (error) {
+        console.error(`Error generating ${cityName}:`, error);
+        errorCount++;
+      }
+
+      // Petit délai entre chaque génération pour éviter la surcharge
+      if (i < selectedBatchCities.length - 1) {
+        await new Promise(resolve => setTimeout(resolve, 2000));
+      }
+    }
+
+    toast({
+      title: "Génération terminée",
+      description: `${successCount} ville(s) générée(s) avec succès${errorCount > 0 ? `, ${errorCount} échec(s)` : ""}`,
+    });
+
+    setGenerating(false);
+    setOpenBatchDialog(false);
+    setSelectedBatchCities([]);
+    setBatchRegion("");
+    setBatchProgress({ current: 0, total: 0 });
+    fetchCities();
+  };
+
+  const handleQuickGenerate = async (cityName: string) => {
+    setGenerating(true);
+    try {
+      const response = await fetch(
+        `https://geo.api.gouv.fr/communes?nom=${encodeURIComponent(cityName)}&fields=nom,code,codesPostaux,codeDepartement,codeRegion,departement,region&limit=1`
+      );
+      const data = await response.json();
+
+      if (data && data.length > 0) {
+        const city = data[0];
+        const cityData = {
+          nom: city.nom,
+          departement: `${city.codeDepartement} - ${city.departement.nom}`,
+          region: city.region.nom,
+          code_postal: city.codesPostaux[0] || "",
+        };
+
+        const { error } = await supabase.functions.invoke("generate-city-page", {
+          body: cityData,
+        });
+
+        if (error) throw error;
+
+        toast({
+          title: "Succès",
+          description: `Page de ${cityName} générée avec succès !`,
+        });
+
+        fetchCities();
+      }
+    } catch (error) {
+      console.error("Error generating city:", error);
+      toast({
+        title: "Erreur",
+        description: `Impossible de générer la page de ${cityName}`,
+        variant: "destructive",
+      });
+    } finally {
+      setGenerating(false);
+    }
+  };
+
   const handleDelete = async (id: string) => {
     if (!confirm("Êtes-vous sûr de vouloir supprimer cette ville ?")) return;
 
@@ -301,6 +434,38 @@ export const AdminCities = () => {
         </Card>
       </div>
 
+      {/* Suggestions intelligentes */}
+      <Card className="p-6">
+        <div className="flex items-center gap-2 mb-4">
+          <Sparkles className="h-5 w-5 text-primary" />
+          <h3 className="text-lg font-semibold">Suggestions rapides</h3>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {Object.entries(POPULAR_CITIES_BY_REGION).slice(0, 3).map(([region, cityNames]) => (
+            <Card key={region} className="p-4">
+              <div className="font-medium text-sm text-muted-foreground mb-2">{region}</div>
+              <div className="flex flex-wrap gap-2">
+                {cityNames.slice(0, 4).map(cityName => {
+                  const cityExists = cities.some(c => c.nom === cityName);
+                  return (
+                    <Button
+                      key={cityName}
+                      size="sm"
+                      variant={cityExists ? "secondary" : "outline"}
+                      disabled={generating || cityExists}
+                      onClick={() => handleQuickGenerate(cityName)}
+                      className="text-xs"
+                    >
+                      {cityName}
+                    </Button>
+                  );
+                })}
+              </div>
+            </Card>
+          ))}
+        </div>
+      </Card>
+
       {/* Filters and Actions */}
       <Card className="p-4">
         <div className="flex flex-col md:flex-row gap-4 items-end">
@@ -340,6 +505,10 @@ export const AdminCities = () => {
               </SelectContent>
             </Select>
           </div>
+          <Button onClick={() => setOpenBatchDialog(true)} variant="secondary" className="w-full md:w-auto">
+            <Layers className="mr-2 h-4 w-4" />
+            Génération batch
+          </Button>
           <Button onClick={() => setOpenDialog(true)} className="w-full md:w-auto">
             <Plus className="mr-2 h-4 w-4" />
             Générer une ville
@@ -490,6 +659,120 @@ export const AdminCities = () => {
             <Button onClick={handleGenerate} disabled={generating || !selectedCity}>
               {generating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Générer
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Batch Generation Dialog */}
+      <Dialog open={openBatchDialog} onOpenChange={setOpenBatchDialog}>
+        <DialogContent className="sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Génération batch de villes</DialogTitle>
+            <DialogDescription>
+              Sélectionnez une région et les villes à générer en masse
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="batch-region">Région</Label>
+              <Select value={batchRegion} onValueChange={setBatchRegion}>
+                <SelectTrigger id="batch-region">
+                  <SelectValue placeholder="Choisir une région" />
+                </SelectTrigger>
+                <SelectContent>
+                  {REGIONS_FRANCE.map(region => (
+                    <SelectItem key={region} value={region}>{region}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {batchRegion && POPULAR_CITIES_BY_REGION[batchRegion] && (
+              <div>
+                <Label className="text-sm font-medium mb-3 block">
+                  Villes populaires ({POPULAR_CITIES_BY_REGION[batchRegion].length})
+                </Label>
+                <ScrollArea className="h-64 border rounded-lg p-4">
+                  <div className="space-y-3">
+                    {POPULAR_CITIES_BY_REGION[batchRegion].map(city => (
+                      <div key={city} className="flex items-center space-x-2">
+                        <Checkbox
+                          id={`city-${city}`}
+                          checked={selectedBatchCities.includes(city)}
+                          onCheckedChange={(checked) => {
+                            if (checked) {
+                              setSelectedBatchCities([...selectedBatchCities, city]);
+                            } else {
+                              setSelectedBatchCities(selectedBatchCities.filter(c => c !== city));
+                            }
+                          }}
+                          disabled={generating}
+                        />
+                        <label
+                          htmlFor={`city-${city}`}
+                          className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+                        >
+                          {city}
+                        </label>
+                      </div>
+                    ))}
+                  </div>
+                </ScrollArea>
+                <div className="flex gap-2 mt-3">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setSelectedBatchCities(POPULAR_CITIES_BY_REGION[batchRegion])}
+                    disabled={generating}
+                  >
+                    Tout sélectionner
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setSelectedBatchCities([])}
+                    disabled={generating}
+                  >
+                    Tout désélectionner
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {generating && batchProgress.total > 0 && (
+              <div className="space-y-2">
+                <div className="flex justify-between text-sm">
+                  <span>Génération en cours...</span>
+                  <span>{batchProgress.current} / {batchProgress.total}</span>
+                </div>
+                <div className="w-full bg-secondary h-2 rounded-full overflow-hidden">
+                  <div 
+                    className="bg-primary h-full transition-all duration-300"
+                    style={{ width: `${(batchProgress.current / batchProgress.total) * 100}%` }}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+          <DialogFooter>
+            <Button 
+              variant="outline" 
+              onClick={() => {
+                setOpenBatchDialog(false);
+                setSelectedBatchCities([]);
+                setBatchRegion("");
+              }} 
+              disabled={generating}
+            >
+              Annuler
+            </Button>
+            <Button 
+              onClick={handleBatchGenerate} 
+              disabled={generating || selectedBatchCities.length === 0}
+            >
+              {generating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Générer {selectedBatchCities.length > 0 && `(${selectedBatchCities.length})`}
             </Button>
           </DialogFooter>
         </DialogContent>
