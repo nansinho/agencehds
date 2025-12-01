@@ -26,6 +26,7 @@ interface AccessibilitySettings {
   contrast: number;
   dyslexicFont: boolean;
   speechRate: number;
+  speechVolume: number;
   highContrast: boolean;
 }
 
@@ -37,6 +38,7 @@ const defaultSettings: AccessibilitySettings = {
   contrast: 1,
   dyslexicFont: false,
   speechRate: 0.9,
+  speechVolume: 0.8,
   highContrast: false,
 };
 
@@ -96,6 +98,7 @@ const AccessibilityButton = () => {
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = 'fr-FR';
       utterance.rate = settings.speechRate;
+      utterance.volume = settings.speechVolume;
       utterance.pitch = 1;
       
       utterance.onstart = () => setIsSpeaking(true);
@@ -212,6 +215,22 @@ const AccessibilityButton = () => {
                       onValueChange={([value]) => saveSettings({ ...settings, speechRate: value })}
                       min={0.5}
                       max={2}
+                      step={0.1}
+                      className="w-full"
+                    />
+                  </div>
+
+                  {/* Volume audio */}
+                  <div className="space-y-3">
+                    <Label className="text-white flex items-center gap-2">
+                      <Volume2 className="h-4 w-4" />
+                      Volume audio: {Math.round(settings.speechVolume * 100)}%
+                    </Label>
+                    <Slider
+                      value={[settings.speechVolume]}
+                      onValueChange={([value]) => saveSettings({ ...settings, speechVolume: value })}
+                      min={0}
+                      max={1}
                       step={0.1}
                       className="w-full"
                     />
