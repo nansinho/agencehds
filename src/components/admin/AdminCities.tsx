@@ -408,43 +408,84 @@ export const AdminCities = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
+      {/* Header */}
+      <div className="space-y-2">
+        <h1 className="text-3xl font-bold tracking-tight text-foreground">Pages Villes</h1>
+        <p className="text-muted-foreground">Générez et gérez vos pages de villes optimisées pour le SEO local</p>
+      </div>
+
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card className="p-4">
-          <div className="text-2xl font-bold text-primary">{cities.length}</div>
-          <div className="text-sm text-muted-foreground">Villes totales</div>
-        </Card>
-        <Card className="p-4">
-          <div className="text-2xl font-bold text-green-600">
-            {cities.filter(c => c.statut === "published").length}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <Card className="relative overflow-hidden group hover:shadow-lg transition-all duration-300 border-border/50">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+          <div className="relative p-6">
+            <div className="flex items-center justify-between mb-2">
+              <MapPin className="h-5 w-5 text-primary/70" />
+              <div className="text-3xl font-bold text-primary">{cities.length}</div>
+            </div>
+            <div className="text-sm font-medium text-muted-foreground">Villes totales</div>
           </div>
-          <div className="text-sm text-muted-foreground">Publiées</div>
         </Card>
-        <Card className="p-4">
-          <div className="text-2xl font-bold text-yellow-600">
-            {cities.filter(c => c.statut === "draft").length}
+        
+        <Card className="relative overflow-hidden group hover:shadow-lg transition-all duration-300 border-border/50">
+          <div className="absolute inset-0 bg-gradient-to-br from-green-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+          <div className="relative p-6">
+            <div className="flex items-center justify-between mb-2">
+              <Globe className="h-5 w-5 text-green-500/70" />
+              <div className="text-3xl font-bold text-green-500">
+                {cities.filter(c => c.statut === "published").length}
+              </div>
+            </div>
+            <div className="text-sm font-medium text-muted-foreground">Publiées</div>
           </div>
-          <div className="text-sm text-muted-foreground">Brouillons</div>
         </Card>
-        <Card className="p-4">
-          <div className="text-2xl font-bold text-blue-600">
-            {Object.keys(statsByRegion).length}
+        
+        <Card className="relative overflow-hidden group hover:shadow-lg transition-all duration-300 border-border/50">
+          <div className="absolute inset-0 bg-gradient-to-br from-yellow-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+          <div className="relative p-6">
+            <div className="flex items-center justify-between mb-2">
+              <Edit className="h-5 w-5 text-yellow-500/70" />
+              <div className="text-3xl font-bold text-yellow-500">
+                {cities.filter(c => c.statut === "draft").length}
+              </div>
+            </div>
+            <div className="text-sm font-medium text-muted-foreground">Brouillons</div>
           </div>
-          <div className="text-sm text-muted-foreground">Régions</div>
+        </Card>
+        
+        <Card className="relative overflow-hidden group hover:shadow-lg transition-all duration-300 border-border/50">
+          <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+          <div className="relative p-6">
+            <div className="flex items-center justify-between mb-2">
+              <Layers className="h-5 w-5 text-blue-500/70" />
+              <div className="text-3xl font-bold text-blue-500">
+                {Object.keys(statsByRegion).length}
+              </div>
+            </div>
+            <div className="text-sm font-medium text-muted-foreground">Régions</div>
+          </div>
         </Card>
       </div>
 
       {/* Suggestions intelligentes */}
-      <Card className="p-6">
-        <div className="flex items-center gap-2 mb-4">
-          <Sparkles className="h-5 w-5 text-primary" />
-          <h3 className="text-lg font-semibold">Suggestions rapides</h3>
+      <Card className="p-6 bg-gradient-to-br from-card to-card/50 border-border/50">
+        <div className="flex items-center gap-3 mb-6">
+          <div className="p-2 rounded-lg bg-primary/10">
+            <Sparkles className="h-5 w-5 text-primary" />
+          </div>
+          <div>
+            <h3 className="text-lg font-semibold text-foreground">Suggestions rapides</h3>
+            <p className="text-sm text-muted-foreground">Générez rapidement des pages pour ces grandes villes</p>
+          </div>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {Object.entries(POPULAR_CITIES_BY_REGION).slice(0, 3).map(([region, cityNames]) => (
-            <Card key={region} className="p-4">
-              <div className="font-medium text-sm text-muted-foreground mb-2">{region}</div>
+            <Card key={region} className="p-4 bg-muted/20 border-border/30 hover:border-primary/30 transition-all duration-300">
+              <div className="font-semibold text-sm text-foreground mb-3 flex items-center gap-2">
+                <MapPin className="h-4 w-4 text-primary" />
+                {region}
+              </div>
               <div className="flex flex-wrap gap-2">
                 {cityNames.slice(0, 4).map(cityName => {
                   const cityExists = cities.some(c => c.nom === cityName);
@@ -455,7 +496,7 @@ export const AdminCities = () => {
                       variant={cityExists ? "secondary" : "outline"}
                       disabled={generating || cityExists}
                       onClick={() => handleQuickGenerate(cityName)}
-                      className="text-xs"
+                      className="text-xs hover:bg-primary/10 hover:border-primary/50 transition-all"
                     >
                       {cityName}
                     </Button>
@@ -468,24 +509,25 @@ export const AdminCities = () => {
       </Card>
 
       {/* Filters and Actions */}
-      <Card className="p-4">
+      <Card className="p-6 border-border/50">
         <div className="flex flex-col md:flex-row gap-4 items-end">
           <div className="flex-1">
-            <Label htmlFor="search">Rechercher</Label>
+            <Label htmlFor="search" className="text-sm font-medium mb-2 block">Rechercher</Label>
             <Input
               id="search"
               placeholder="Nom ou département..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
+              className="h-10"
             />
           </div>
           <div className="w-full md:w-48">
-            <Label htmlFor="region">Région</Label>
+            <Label htmlFor="region" className="text-sm font-medium mb-2 block">Région</Label>
             <Select value={filterRegion} onValueChange={setFilterRegion}>
-              <SelectTrigger id="region">
+              <SelectTrigger id="region" className="h-10">
                 <SelectValue placeholder="Toutes" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="bg-popover">
                 <SelectItem value="all">Toutes les régions</SelectItem>
                 {REGIONS_FRANCE.map(region => (
                   <SelectItem key={region} value={region}>{region}</SelectItem>
@@ -494,23 +536,30 @@ export const AdminCities = () => {
             </Select>
           </div>
           <div className="w-full md:w-40">
-            <Label htmlFor="statut">Statut</Label>
+            <Label htmlFor="statut" className="text-sm font-medium mb-2 block">Statut</Label>
             <Select value={filterStatut} onValueChange={setFilterStatut}>
-              <SelectTrigger id="statut">
+              <SelectTrigger id="statut" className="h-10">
                 <SelectValue placeholder="Tous" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="bg-popover">
                 <SelectItem value="all">Tous</SelectItem>
                 <SelectItem value="published">Publiées</SelectItem>
                 <SelectItem value="draft">Brouillons</SelectItem>
               </SelectContent>
             </Select>
           </div>
-          <Button onClick={() => setOpenBatchDialog(true)} variant="secondary" className="w-full md:w-auto">
+          <Button 
+            onClick={() => setOpenBatchDialog(true)} 
+            variant="secondary" 
+            className="w-full md:w-auto h-10 hover:bg-secondary/80"
+          >
             <Layers className="mr-2 h-4 w-4" />
             Génération batch
           </Button>
-          <Button onClick={() => setOpenDialog(true)} className="w-full md:w-auto">
+          <Button 
+            onClick={() => setOpenDialog(true)} 
+            className="w-full md:w-auto h-10 bg-primary hover:bg-primary/90"
+          >
             <Plus className="mr-2 h-4 w-4" />
             Générer une ville
           </Button>
@@ -518,67 +567,79 @@ export const AdminCities = () => {
       </Card>
 
       {/* Cities Table */}
-      <Card>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Ville</TableHead>
-              <TableHead>Département</TableHead>
-              <TableHead>Région</TableHead>
-              <TableHead>Statut</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {filteredCities.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={5} className="text-center text-muted-foreground">
-                  Aucune ville trouvée
-                </TableCell>
+      <Card className="border-border/50 overflow-hidden">
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow className="border-border/50 bg-muted/20">
+                <TableHead className="font-semibold">Ville</TableHead>
+                <TableHead className="font-semibold">Département</TableHead>
+                <TableHead className="font-semibold">Région</TableHead>
+                <TableHead className="font-semibold">Statut</TableHead>
+                <TableHead className="text-right font-semibold">Actions</TableHead>
               </TableRow>
-            ) : (
-              filteredCities.map((city) => (
-                <TableRow key={city.id}>
-                  <TableCell className="font-medium">
-                    <div className="flex items-center gap-2">
-                      <MapPin className="h-4 w-4 text-muted-foreground" />
-                      {city.nom}
-                    </div>
-                  </TableCell>
-                  <TableCell>{city.departement}</TableCell>
-                  <TableCell className="text-sm text-muted-foreground">{city.region}</TableCell>
-                  <TableCell>
-                    <Badge
-                      variant={city.statut === "published" ? "default" : "secondary"}
-                      className="cursor-pointer"
-                      onClick={() => handleToggleStatus(city.id, city.statut)}
-                    >
-                      {city.statut === "published" ? "Publiée" : "Brouillon"}
-                    </Badge>
-                  </TableCell>
-                   <TableCell className="text-right">
-                    <div className="flex justify-end gap-2">
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => setPreviewCity(city)}
-                      >
-                        <Eye className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => handleDelete(city.id)}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
+            </TableHeader>
+            <TableBody>
+              {filteredCities.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={5} className="text-center py-12">
+                    <div className="flex flex-col items-center gap-3 text-muted-foreground">
+                      <MapPin className="h-12 w-12 opacity-30" />
+                      <p className="text-sm">Aucune ville trouvée</p>
                     </div>
                   </TableCell>
                 </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
+              ) : (
+                filteredCities.map((city) => (
+                  <TableRow 
+                    key={city.id} 
+                    className="hover:bg-muted/30 transition-colors border-border/30"
+                  >
+                    <TableCell className="font-medium">
+                      <div className="flex items-center gap-3">
+                        <div className="p-2 rounded-lg bg-primary/10">
+                          <MapPin className="h-4 w-4 text-primary" />
+                        </div>
+                        <span>{city.nom}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">{city.departement}</TableCell>
+                    <TableCell className="text-sm text-muted-foreground">{city.region}</TableCell>
+                    <TableCell>
+                      <Badge
+                        variant={city.statut === "published" ? "default" : "secondary"}
+                        className="cursor-pointer hover:opacity-80 transition-opacity"
+                        onClick={() => handleToggleStatus(city.id, city.statut)}
+                      >
+                        {city.statut === "published" ? "Publiée" : "Brouillon"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex justify-end gap-1">
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => setPreviewCity(city)}
+                          className="hover:bg-primary/10 hover:text-primary"
+                        >
+                          <Eye className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => handleDelete(city.id)}
+                          className="hover:bg-destructive/10 hover:text-destructive"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </div>
       </Card>
 
       {/* Generate Dialog */}
