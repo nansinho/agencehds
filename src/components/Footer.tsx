@@ -75,7 +75,7 @@ const Footer = () => {
               <li><Link to="/blog" className="text-gray-400 hover:text-primary transition-colors">Blog</Link></li>
               <li><Link to="/tarifs" className="text-gray-400 hover:text-primary transition-colors">Tarifs</Link></li>
               <li><Link to="/contact" className="text-gray-400 hover:text-primary transition-colors">Support</Link></li>
-              <li><Link to="/contact" className="text-gray-400 hover:text-primary transition-colors">Contact</Link></li>
+              <li><Link to="/sitemap" className="text-gray-400 hover:text-primary transition-colors">Plan du site</Link></li>
             </ul>
           </div>
 
@@ -99,10 +99,21 @@ const Footer = () => {
         </div>
 
         {/* Copyright */}
-        <div className="border-t border-navy-light mt-12 pt-8 text-center">
-          <p className="text-gray-400 text-sm">
-            © {new Date().getFullYear()} {settings.siteName}. Tous droits réservés.
-          </p>
+        <div className="border-t border-navy-light mt-12 pt-8">
+          <div className="flex flex-col md:flex-row justify-between items-center gap-4">
+            <p className="text-gray-400 text-sm">
+              © {new Date().getFullYear()} {settings.siteName}. Tous droits réservés.
+            </p>
+            <div className="flex gap-4 text-sm">
+              <Link to="/sitemap" className="text-gray-400 hover:text-primary transition-colors">
+                Plan du site
+              </Link>
+              <span className="text-gray-600">|</span>
+              <Link to="/contact" className="text-gray-400 hover:text-primary transition-colors">
+                Mentions légales
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
     </footer>
