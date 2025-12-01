@@ -130,7 +130,7 @@ export const AdminCities = () => {
 
   const searchCityInfo = async (cityName: string) => {
     if (!cityName || cityName.length < 3) {
-      setCityInfo(null);
+      setCityInfo([]);
       return;
     }
 
@@ -151,7 +151,7 @@ export const AdminCities = () => {
         }));
         setCityInfo(cities);
       } else {
-        setCityInfo(null);
+        setCityInfo([]);
         toast({
           title: "Ville non trouvée",
           description: "Impossible de trouver cette ville dans la base française",
@@ -160,7 +160,7 @@ export const AdminCities = () => {
       }
     } catch (error) {
       console.error("Error searching city:", error);
-      setCityInfo(null);
+      setCityInfo([]);
     } finally {
       setSearchingCity(false);
     }
