@@ -10,6 +10,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import founderWithMotherImg from "@/assets/founder-with-mother.jpg";
 import motherNote1Img from "@/assets/mother-note-1.jpg";
 import motherNote2Img from "@/assets/mother-note-2.jpg";
+import { getExperienceNumber, getExperienceText } from "@/utils/experienceCalculator";
 
 const About = () => {
   const containerVariants = {
@@ -178,7 +179,7 @@ const About = () => {
                             <TrendingUp className="w-6 h-6 text-primary" />
                           </div>
                           <div>
-                            <div className="text-2xl font-bold text-navy-dark">9+ ans</div>
+                            <div className="text-2xl font-bold text-navy-dark">{getExperienceText()}</div>
                             <div className="text-sm text-gray-600">d'expertise et de passion</div>
                           </div>
                         </div>
@@ -523,7 +524,7 @@ const About = () => {
               </p>
               <p className="text-gray-700 text-lg leading-relaxed">
                 Aujourd'hui, nous continuons à grandir, à innover et à accompagner nos clients avec la même détermination 
-                et le même cœur qui ont fait naître cette aventure il y a près de 10 ans.
+                et le même cœur qui ont fait naître cette aventure il y a {getExperienceText()}.
               </p>
             </motion.div>
 
