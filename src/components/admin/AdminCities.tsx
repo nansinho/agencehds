@@ -32,6 +32,7 @@ import { Plus, Edit, Trash2, Eye, Loader2, MapPin, Globe, Sparkles, Layers } fro
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { cn } from "@/lib/utils";
 
 interface CityPage {
   id: string;
@@ -676,7 +677,13 @@ export const AdminCities = () => {
           <div className="space-y-4">
             <div>
               <Label htmlFor="batch-region">Région</Label>
-              <Select value={batchRegion} onValueChange={setBatchRegion}>
+              <Select 
+                value={batchRegion} 
+                onValueChange={(value) => {
+                  setBatchRegion(value);
+                  setSelectedBatchCities([]);
+                }}
+              >
                 <SelectTrigger id="batch-region">
                   <SelectValue placeholder="Choisir une région" />
                 </SelectTrigger>
@@ -693,37 +700,49 @@ export const AdminCities = () => {
                 <Label className="text-sm font-medium mb-3 block">
                   Villes populaires ({POPULAR_CITIES_BY_REGION[batchRegion].length})
                 </Label>
-                <ScrollArea className="h-64 border rounded-lg p-4">
+                <ScrollArea className="h-64 border rounded-lg p-4 bg-muted/20">
                   <div className="space-y-3">
-                    {POPULAR_CITIES_BY_REGION[batchRegion].map(city => (
-                      <div key={city} className="flex items-center space-x-2">
-                        <Checkbox
-                          id={`city-${city}`}
-                          checked={selectedBatchCities.includes(city)}
-                          onCheckedChange={(checked) => {
-                            if (checked) {
-                              setSelectedBatchCities([...selectedBatchCities, city]);
-                            } else {
-                              setSelectedBatchCities(selectedBatchCities.filter(c => c !== city));
-                            }
-                          }}
-                          disabled={generating}
-                        />
-                        <label
-                          htmlFor={`city-${city}`}
-                          className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
-                        >
-                          {city}
-                        </label>
-                      </div>
-                    ))}
+                    {POPULAR_CITIES_BY_REGION[batchRegion].map(city => {
+                      const cityExists = cities.some(c => c.nom === city);
+                      return (
+                        <div key={city} className="flex items-center space-x-2">
+                          <Checkbox
+                            id={`city-${city}`}
+                            checked={selectedBatchCities.includes(city)}
+                            onCheckedChange={(checked) => {
+                              if (checked) {
+                                setSelectedBatchCities([...selectedBatchCities, city]);
+                              } else {
+                                setSelectedBatchCities(selectedBatchCities.filter(c => c !== city));
+                              }
+                            }}
+                            disabled={generating || cityExists}
+                          />
+                          <label
+                            htmlFor={`city-${city}`}
+                            className={cn(
+                              "text-sm font-medium leading-none cursor-pointer",
+                              cityExists && "opacity-50 line-through",
+                              generating && "cursor-not-allowed opacity-70"
+                            )}
+                          >
+                            {city} {cityExists && "(déjà générée)"}
+                          </label>
+                        </div>
+                      );
+                    })}
                   </div>
                 </ScrollArea>
                 <div className="flex gap-2 mt-3">
                   <Button
                     size="sm"
                     variant="outline"
-                    onClick={() => setSelectedBatchCities(POPULAR_CITIES_BY_REGION[batchRegion])}
+                    onClick={() => {
+                      const availableCities = POPULAR_CITIES_BY_REGION[batchRegion].filter(
+                        city => !cities.some(c => c.nom === city)
+                      );
+                      setSelectedBatchCities(availableCities);
+                    }}
                     disabled={generating}
                   >
                     Tout sélectionner
