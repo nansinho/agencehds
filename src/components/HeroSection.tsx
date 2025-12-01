@@ -211,7 +211,7 @@ const HeroSection = () => {
             <div className="relative rounded-3xl overflow-hidden shadow-2xl aspect-video">
               {/* YouTube Video Embed */}
               <iframe
-                src="https://www.youtube.com/embed/HVedbgaF6Zc"
+                src="https://www.youtube.com/embed/HVedbgaF6Zc?autoplay=1&mute=1&loop=1&playlist=HVedbgaF6Zc&controls=0&modestbranding=1"
                 title="Vidéo de présentation de l'équipe HDS"
                 className="w-full h-full"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
