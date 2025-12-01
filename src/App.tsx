@@ -25,6 +25,7 @@ import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
 import Sitemap from "./pages/Sitemap";
 import Prerender from "./pages/Prerender";
+import CityPage from "./pages/CityPage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -58,6 +59,7 @@ const AnimatedRoutes = () => {
         <Route path="/contact" element={<Contact />} />
         <Route path="/sitemap.xml" element={<Sitemap />} />
         <Route path="/prerender/*" element={<Prerender />} />
+        <Route path="/agence-web-:slug" element={<CityPage />} />
         <Route path="/login" element={<Login />} />
         <Route path="/auth" element={<Login />} />
         <Route path="/client-login" element={<Login />} />
