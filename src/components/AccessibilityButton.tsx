@@ -40,7 +40,7 @@ const defaultSettings: AccessibilitySettings = {
   dyslexicFont: false,
   speechRate: 0.9,
   speechVolume: 0.8,
-  speechVoice: '',
+  speechVoice: 'default',
   highContrast: false,
 };
 
@@ -120,7 +120,7 @@ const AccessibilityButton = () => {
       const utterance = new SpeechSynthesisUtterance(text);
       
       // Sélectionner la voix
-      if (settings.speechVoice && availableVoices.length > 0) {
+      if (settings.speechVoice && settings.speechVoice !== 'default' && availableVoices.length > 0) {
         const selectedVoice = availableVoices.find(v => v.name === settings.speechVoice);
         if (selectedVoice) {
           utterance.voice = selectedVoice;
@@ -281,7 +281,7 @@ const AccessibilityButton = () => {
                         <SelectValue placeholder="Voix par défaut" />
                       </SelectTrigger>
                       <SelectContent className="bg-navy-medium text-white border-primary/30">
-                        <SelectItem value="">Voix par défaut</SelectItem>
+                        <SelectItem value="default">Voix par défaut</SelectItem>
                         {availableVoices.map((voice) => (
                           <SelectItem key={voice.name} value={voice.name}>
                             {voice.name} ({voice.lang})
