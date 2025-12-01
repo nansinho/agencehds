@@ -18,9 +18,14 @@
     <!-- Preconnect pour améliorer la performance -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://www.youtube.com">
     
     <!-- DNS Prefetch pour les ressources externes -->
     <link rel="dns-prefetch" href="https://lovable.dev">
+    <link rel="dns-prefetch" href="https://i.ytimg.com">
+    
+    <!-- Preload critical resources -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap">
     
     <title>Agence HDS - Développement Web & Applications Sur Mesure</title>
     <meta name="description" content="Agence de développement web experte en création de sites internet, applications web et solutions digitales sur mesure. Expertise WordPress, React et technologies modernes.">
@@ -28,7 +33,8 @@
     <meta name="author" content="Agence HDS" />
     <meta name="theme-color" content="#0ea5e9" />
     
-    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
 
     <!-- Schema.org Structured Data -->
     <script type="application/ld+json">

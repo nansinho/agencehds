@@ -1,5 +1,6 @@
-import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
+import { useState, useEffect } from "react";
+import { Play } from "lucide-react";
 import logoLovable from "@/assets/logo-lovable.svg";
 import logoWoocommerce from "@/assets/logo-woocommerce.svg";
 import logoGoogleAnalytics from "@/assets/logo-google-analytics.svg";
@@ -10,6 +11,8 @@ import logoWordpress from "@/assets/logo-wordpress.svg";
 import { getExperienceNumber } from "@/utils/experienceCalculator";
 
 const HeroSection = () => {
+  const [videoLoaded, setVideoLoaded] = useState(false);
+  
   const clients = [
     { name: "Lovable", logo: logoLovable },
     { name: "WooCommerce", logo: logoWoocommerce },
@@ -40,9 +43,9 @@ const HeroSection = () => {
         }}
       ></motion.div>
 
-      {/* Animated Particles */}
+      {/* Animated Particles - Reduced for performance */}
       <div className="absolute inset-0 overflow-hidden">
-        {[...Array(20)].map((_, i) => (
+        {[...Array(8)].map((_, i) => (
           <motion.div
             key={i}
             className="absolute w-1 h-1 bg-primary/30 rounded-full"
@@ -194,7 +197,7 @@ const HeroSection = () => {
             </div>
           </motion.div>
 
-          {/* Hero Video */}
+          {/* Hero Video - Lazy loaded with facade */}
           <motion.div
             className="relative max-w-5xl mx-auto"
             initial={{
@@ -211,15 +214,36 @@ const HeroSection = () => {
             }}
           >
             <div className="relative rounded-3xl overflow-hidden shadow-2xl h-[250px] sm:h-[350px] md:h-[450px] lg:h-[550px] xl:h-[600px]">
-              {/* YouTube Video Embed */}
-              <iframe
-                src="https://www.youtube.com/embed/HVedbgaF6Zc?autoplay=1&mute=1&loop=1&playlist=HVedbgaF6Zc&controls=0&modestbranding=1"
-                title="Vidéo de présentation de l'équipe HDS"
-                className="w-full h-full"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-                loading="lazy"
-              />
+              {!videoLoaded ? (
+                <>
+                  {/* Video Thumbnail Facade */}
+                  <img
+                    src="https://img.youtube.com/vi/HVedbgaF6Zc/maxresdefault.jpg"
+                    alt="Aperçu vidéo de présentation Agence HDS"
+                    className="w-full h-full object-cover"
+                    loading="eager"
+                    fetchPriority="high"
+                  />
+                  <button
+                    onClick={() => setVideoLoaded(true)}
+                    className="absolute inset-0 flex items-center justify-center bg-navy-dark/40 hover:bg-navy-dark/30 transition-colors group"
+                    aria-label="Lire la vidéo de présentation"
+                  >
+                    <div className="w-20 h-20 bg-primary rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                      <Play className="w-8 h-8 text-white ml-1" fill="currentColor" />
+                    </div>
+                  </button>
+                </>
+              ) : (
+                /* YouTube Video Embed - Loaded on demand */
+                <iframe
+                  src="https://www.youtube.com/embed/HVedbgaF6Zc?autoplay=1&mute=1&loop=1&playlist=HVedbgaF6Zc&controls=0&modestbranding=1"
+                  title="Vidéo de présentation de l'équipe HDS"
+                  className="w-full h-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              )}
               
               <div className="absolute inset-0 bg-gradient-to-t from-navy-dark/40 to-transparent pointer-events-none"></div>
             </div>
@@ -247,6 +271,7 @@ const HeroSection = () => {
                     alt={`Logo ${client.name} - Technologie partenaire utilisée par Agence HDS pour le développement web`}
                     className="max-h-12 max-w-full object-contain"
                     loading="lazy"
+                    decoding="async"
                     style={{ filter: 'brightness(0) invert(1)' }}
                   />
                   </div>
