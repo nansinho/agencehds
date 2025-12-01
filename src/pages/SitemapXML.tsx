@@ -116,6 +116,73 @@ ${urlEntries}
     }
   };
 
+  const formatXMLWithColors = (xml: string) => {
+    const lines = xml.split('\n');
+    return lines.map((line, index) => {
+      if (line.includes('<?xml')) {
+        return <div key={index}><span style={{color: '#808080'}}>{line}</span></div>;
+      }
+      
+      if (line.trim().startsWith('<!--')) {
+        return <div key={index}><span style={{color: '#6A9955'}}>{line}</span></div>;
+      }
+      
+      const indentation = line.match(/^\s*/)?.[0] || '';
+      const content = line.trim();
+      
+      if (content.startsWith('</')) {
+        const tagMatch = content.match(/<\/(\w+)>/);
+        if (tagMatch) {
+          return (
+            <div key={index}>
+              {indentation}
+              <span style={{color: '#808080'}}>&lt;/</span>
+              <span style={{color: '#4EC9B0'}}>{tagMatch[1]}</span>
+              <span style={{color: '#808080'}}>&gt;</span>
+            </div>
+          );
+        }
+      }
+      
+      if (content.startsWith('<')) {
+        const tagMatch = content.match(/<(\w+)(.*?)>/);
+        if (tagMatch) {
+          const [, tagName, attributes] = tagMatch;
+          const attrParts = attributes.match(/(\w+)="([^"]*)"/g) || [];
+          
+          return (
+            <div key={index}>
+              {indentation}
+              <span style={{color: '#808080'}}>&lt;</span>
+              <span style={{color: '#4EC9B0'}}>{tagName}</span>
+              {attrParts.map((attr, i) => {
+                const [name, value] = attr.split('=');
+                return (
+                  <span key={i}>
+                    {' '}<span style={{color: '#9CDCFE'}}>{name}</span>
+                    <span style={{color: '#D4D4D4'}}>=</span>
+                    <span style={{color: '#CE9178'}}>{value}</span>
+                  </span>
+                );
+              })}
+              <span style={{color: '#808080'}}>&gt;</span>
+              {content.includes('</') && (
+                <>
+                  <span style={{color: '#D4D4D4'}}>{content.match(/>([^<]+)</)?.[1]}</span>
+                  <span style={{color: '#808080'}}>&lt;/</span>
+                  <span style={{color: '#4EC9B0'}}>{content.match(/<\/(\w+)>/)?.[1]}</span>
+                  <span style={{color: '#808080'}}>&gt;</span>
+                </>
+              )}
+            </div>
+          );
+        }
+      }
+      
+      return <div key={index}>{line}</div>;
+    });
+  };
+
   if (loading) {
     return (
       <div style={{ 
@@ -133,20 +200,18 @@ ${urlEntries}
   }
 
   return (
-    <pre style={{
+    <div style={{
       margin: 0,
       padding: '20px',
       minHeight: '100vh',
       backgroundColor: '#1e1e1e',
-      color: '#d4d4d4',
       fontFamily: "'Consolas', 'Monaco', 'Courier New', monospace",
       fontSize: '14px',
-      lineHeight: '1.6',
-      whiteSpace: 'pre',
+      lineHeight: '1.8',
       overflowX: 'auto'
     }}>
-      {xmlContent}
-    </pre>
+      {formatXMLWithColors(xmlContent)}
+    </div>
   );
 };
 
