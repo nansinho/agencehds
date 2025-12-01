@@ -61,7 +61,7 @@ const AnimatedRoutes = () => {
         <Route path="/sitemap.xml" element={<Sitemap />} />
         <Route path="/prerender/*" element={<Prerender />} />
         <Route path="/villes-couvertes" element={<VillesCouvertes />} />
-        <Route path="/agence-web-:slug" element={<CityPage />} />
+        <Route path="/ville/:slug" element={<CityPage />} />
         <Route path="/login" element={<Login />} />
         <Route path="/auth" element={<Login />} />
         <Route path="/client-login" element={<Login />} />

@@ -114,7 +114,7 @@ const Footer = () => {
               {featuredCities.map((city) => (
                 <li key={city.slug}>
                   <Link 
-                    to={`/agence-web-${city.slug}`} 
+                    to={`/ville/${city.slug}`} 
                     className="text-gray-400 hover:text-primary transition-colors text-sm"
                   >
                     {city.nom}

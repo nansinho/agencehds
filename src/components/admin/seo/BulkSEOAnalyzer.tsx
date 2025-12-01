@@ -91,7 +91,7 @@ export const BulkSEOAnalyzer = () => {
       status: getStatus(calculateScore(page.title || "", page.description || "", page.keywords || ""))
     })),
     ...(cityPages || []).map(city => ({
-      page_path: `/agence-web-${city.slug}`,
+      page_path: `/ville/${city.slug}`,
       title: city.meta_title || "",
       description: city.meta_description || "",
       keywords: "",
