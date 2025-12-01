@@ -1,7 +1,10 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
 const SitemapXML = () => {
+  const [xmlContent, setXmlContent] = useState<string>("");
+  const [loading, setLoading] = useState(true);
+
   useEffect(() => {
     generateSitemap();
   }, []);
@@ -86,7 +89,6 @@ const SitemapXML = () => {
         });
       }
 
-      // Générer le XML avec indentation propre
       const urlEntries = routes.map(route => 
         `  <url>
     <loc>${baseUrl}${route.path}</loc>
@@ -96,7 +98,7 @@ const SitemapXML = () => {
   </url>`
       ).join('\n');
 
-      const xmlContent = `<?xml version="1.0" encoding="UTF-8"?>
+      const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:news="http://www.google.com/schemas/sitemap-news/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml"
@@ -106,69 +108,110 @@ const SitemapXML = () => {
 ${urlEntries}
 </urlset>`;
 
-      // Créer un nouveau document HTML minimal avec le XML
-      const newDoc = document.implementation.createHTMLDocument('Sitemap');
-      newDoc.documentElement.innerHTML = `
-        <head>
-          <meta charset="UTF-8">
-          <style>
-            body {
-              margin: 0;
-              padding: 20px;
-              font-family: 'Courier New', monospace;
-              font-size: 13px;
-              line-height: 1.6;
-              background: #ffffff;
-              color: #333;
-            }
-            pre {
-              margin: 0;
-              white-space: pre;
-              word-wrap: normal;
-              overflow-x: auto;
-            }
-          </style>
-        </head>
-        <body>
-          <pre>${xmlContent.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</pre>
-        </body>
-      `;
-
-      // Remplacer le document actuel
-      document.open();
-      document.write(newDoc.documentElement.outerHTML);
-      document.close();
-
+      setXmlContent(xml);
+      setLoading(false);
     } catch (error) {
       console.error('Error generating sitemap:', error);
-      
-      const fallbackXml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>${window.location.origin}/</loc>
-    <lastmod>${new Date().toISOString().split('T')[0]}</lastmod>
-  </url>
-</urlset>`;
-
-      document.open();
-      document.write(`<pre style="font-family: monospace; padding: 20px;">${fallbackXml.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</pre>`);
-      document.close();
+      setLoading(false);
     }
   };
 
+  const highlightXML = (xml: string) => {
+    return xml
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/(&lt;\?xml.*?\?&gt;)/g, '<span style="color: #569cd6;">$1</span>')
+      .replace(/(&lt;\/?)(\w+)/g, '<span style="color: #4ec9b0;">$1$2</span>')
+      .replace(/(&gt;)/g, '<span style="color: #4ec9b0;">$1</span>')
+      .replace(/(\w+)=/g, '<span style="color: #9cdcfe;">$1</span>=')
+      .replace(/="([^"]*)"/g, '=<span style="color: #ce9178;">"$1"</span>')
+      .replace(/(https?:\/\/[^\s<]+)/g, '<span style="color: #ce9178;">$1</span>');
+  };
+
+  if (loading) {
+    return (
+      <div style={{ 
+        minHeight: '100vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: '#1e1e1e',
+        fontFamily: "'Consolas', 'Monaco', 'Courier New', monospace"
+      }}>
+        <div style={{ textAlign: 'center' }}>
+          <div style={{ fontSize: '48px', marginBottom: '16px' }}>⚙️</div>
+          <p style={{ color: '#cccccc' }}>Génération du sitemap XML...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div style={{ 
+    <div style={{
       minHeight: '100vh',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: '#ffffff',
-      fontFamily: 'monospace',
-      padding: '20px'
+      backgroundColor: '#1e1e1e',
+      color: '#d4d4d4',
+      fontFamily: "'Consolas', 'Monaco', 'Courier New', monospace",
+      fontSize: '14px',
+      lineHeight: '1.6',
+      padding: '20px',
+      overflow: 'auto'
     }}>
-      <div style={{ textAlign: 'center' }}>
-        <div style={{ fontSize: '48px', marginBottom: '16px' }}>⚙️</div>
-        <p style={{ color: '#666' }}>Génération du sitemap XML...</p>
+      <div style={{
+        maxWidth: '1200px',
+        margin: '0 auto'
+      }}>
+        <div style={{
+          backgroundColor: '#252526',
+          borderRadius: '6px',
+          padding: '20px',
+          boxShadow: '0 2px 8px rgba(0,0,0,0.3)'
+        }}>
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '12px',
+            marginBottom: '16px',
+            paddingBottom: '12px',
+            borderBottom: '1px solid #3e3e42'
+          }}>
+            <span style={{
+              width: '12px',
+              height: '12px',
+              borderRadius: '50%',
+              backgroundColor: '#ff5f56'
+            }}></span>
+            <span style={{
+              width: '12px',
+              height: '12px',
+              borderRadius: '50%',
+              backgroundColor: '#ffbd2e'
+            }}></span>
+            <span style={{
+              width: '12px',
+              height: '12px',
+              borderRadius: '50%',
+              backgroundColor: '#27c93f'
+            }}></span>
+            <span style={{
+              marginLeft: '12px',
+              color: '#cccccc',
+              fontSize: '13px'
+            }}>sitemap.xml</span>
+          </div>
+          <pre
+            style={{
+              margin: 0,
+              padding: 0,
+              whiteSpace: 'pre',
+              wordWrap: 'normal',
+              overflowX: 'auto',
+              color: '#d4d4d4'
+            }}
+            dangerouslySetInnerHTML={{ __html: highlightXML(xmlContent) }}
+          />
+        </div>
       </div>
     </div>
   );
