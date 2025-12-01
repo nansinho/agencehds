@@ -1,1 +1,4 @@
 project_id = "hqjyxnjrcbrmklzidkqy"
+
+[functions.generate-city-page]
+verify_jwt = true
