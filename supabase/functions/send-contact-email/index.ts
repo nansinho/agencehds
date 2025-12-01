@@ -1,5 +1,9 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
+import React from 'https://esm.sh/react@18.3.1';
+import { renderAsync } from 'https://esm.sh/@react-email/components@0.0.22';
+import { ContactConfirmationEmail } from './_templates/contact-confirmation.tsx';
+import { AdminNotificationEmail } from './_templates/admin-notification.tsx';
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -16,25 +20,7 @@ interface ContactEmailRequest {
   adminEmail: string;
 }
 
-// Simple template renderer
-function renderTemplate(template: string, data: Record<string, any>): string {
-  let rendered = template;
-  
-  // Replace simple variables {{variable}}
-  Object.keys(data).forEach(key => {
-    const regex = new RegExp(`{{${key}}}`, 'g');
-    rendered = rendered.replace(regex, data[key] || '');
-  });
-  
-  // Handle conditional {{#if phone}}...{{/if}}
-  rendered = rendered.replace(/{{#if\s+(\w+)}}([\s\S]*?){{\/if}}/g, (match, condition, content) => {
-    return data[condition] ? content : '';
-  });
-  
-  return rendered;
-}
-
-// Helper function to send email via SMTP using raw TCP connection
+// Helper function to send email via SMTP using raw TCP connection with anti-spam headers
 async function sendEmailViaSMTP(
   to: string,
   subject: string,
@@ -94,14 +80,27 @@ async function sendEmailViaSMTP(
     // DATA
     await sendCommand("DATA");
 
-    // Email content
+    // Generate Message-ID and Date for better deliverability
+    const messageId = `<${Date.now()}.${Math.random().toString(36).substring(2)}@agencehds.fr>`;
+    const currentDate = new Date().toUTCString();
+
+    // Email content with enhanced anti-spam headers
     const emailContent = [
       `From: ${fromName} <${from}>`,
       `To: ${to}`,
       `Subject: ${subject}`,
-      `Content-Type: text/html; charset=utf-8`,
+      `Date: ${currentDate}`,
+      `Message-ID: ${messageId}`,
       `MIME-Version: 1.0`,
+      `Content-Type: text/html; charset=utf-8`,
+      `Content-Transfer-Encoding: quoted-printable`,
+      `X-Mailer: Agence HDS Contact System`,
+      `X-Priority: 3`,
+      `Importance: Normal`,
       replyTo ? `Reply-To: ${replyTo}` : "",
+      // Anti-spam headers
+      `List-Unsubscribe: <mailto:contact@agencehds.fr?subject=unsubscribe>`,
+      `Precedence: bulk`,
       "",
       htmlContent,
       ".",
@@ -161,6 +160,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     console.log(`Using SMTP authenticated email: ${smtpUser}`);
     console.log("Fetching email settings from database...");
+    
     const { data: emailSettings, error: settingsError } = await supabaseClient
       .from('email_settings')
       .select('*')
@@ -183,43 +183,23 @@ const handler = async (req: Request): Promise<Response> => {
       .eq('setting_key', 'site_info')
       .single();
 
-    const siteName = siteSettings?.setting_value?.siteName || 'HDS Agency';
-    const footerText = emailSettings.footer_text || 'HDS Agency - Agence digitale spécialisée dans le développement web';
+    const siteName = siteSettings?.setting_value?.siteName || 'Agence Web HDS';
+    const footerText = emailSettings.footer_text || 'Agence Web HDS - Agence digitale spécialisée dans le développement web';
 
-    // Fetch templates
-    const { data: templates, error: templatesError } = await supabaseClient
-      .from('email_templates')
-      .select('*')
-      .in('template_key', ['contact_confirmation', 'contact_admin_notification']);
+    console.log("Rendering confirmation email with React Email...");
+    
+    // Render confirmation email using React Email
+    const clientHtml = await renderAsync(
+      React.createElement(ContactConfirmationEmail, {
+        name,
+        subject,
+        message,
+        siteName,
+        footerText,
+      })
+    );
 
-    if (templatesError) {
-      console.error("Error fetching templates:", templatesError);
-      throw new Error("Could not fetch email templates");
-    }
-
-    const confirmationTemplate = templates.find(t => t.template_key === 'contact_confirmation');
-    const adminTemplate = templates.find(t => t.template_key === 'contact_admin_notification');
-
-    if (!confirmationTemplate || !adminTemplate) {
-      throw new Error("Email templates not found");
-    }
-
-    console.log("Templates loaded successfully");
-
-    // Prepare template data
-    const templateData = {
-      name,
-      email,
-      phone: phone || '',
-      subject,
-      message,
-      siteName,
-      footerText
-    };
-
-    // Render confirmation email
-    const clientSubject = renderTemplate(confirmationTemplate.subject, templateData);
-    const clientHtml = renderTemplate(confirmationTemplate.html_content, templateData);
+    const clientSubject = `Nous avons bien reçu votre message - ${siteName}`;
 
     console.log(`Sending confirmation email to ${email} from ${emailSettings.from_name} <${smtpUser}>...`);
 
@@ -233,9 +213,26 @@ const handler = async (req: Request): Promise<Response> => {
 
     console.log("Confirmation email sent successfully");
 
-    // Render admin notification email
-    const adminSubject = renderTemplate(adminTemplate.subject, templateData);
-    const adminHtml = renderTemplate(adminTemplate.html_content, templateData);
+    // Render admin notification email using React Email
+    const timestamp = new Date().toLocaleString('fr-FR', {
+      dateStyle: 'full',
+      timeStyle: 'short'
+    });
+
+    console.log("Rendering admin notification email with React Email...");
+
+    const adminHtml = await renderAsync(
+      React.createElement(AdminNotificationEmail, {
+        name,
+        email,
+        phone,
+        subject,
+        message,
+        timestamp,
+      })
+    );
+
+    const adminSubject = `🔔 Nouveau message de contact - ${name}`;
 
     console.log(`Sending notification to ${adminEmail} from ${emailSettings.from_name} <${smtpUser}>...`);
 
