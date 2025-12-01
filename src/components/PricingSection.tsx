@@ -1,14 +1,19 @@
+import { useState } from "react";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
-import { Sparkles, Globe, Calendar } from "lucide-react";
+import { Sparkles, Globe, Calendar, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { OfferSelectionDialog } from "./order/OfferSelectionDialog";
 
 const PricingSection = () => {
+  const [selectedOffer, setSelectedOffer] = useState<any>(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
+
   // Charger les offres featured depuis la base de données
   const { data: featuredOffers = [] } = useQuery({
     queryKey: ["featured-offers"],
@@ -35,6 +40,11 @@ const PricingSection = () => {
       })) || [];
     },
   });
+
+  const handleOfferClick = (offer: any) => {
+    setSelectedOffer(offer);
+    setDialogOpen(true);
+  };
 
   const getCategoryIcon = (category: string) => {
     switch (category) {
@@ -128,14 +138,14 @@ const PricingSection = () => {
                   )}
                 </ul>
 
-                <Link to="/commander" className="mt-auto">
-                  <Button 
-                    className="w-full bg-primary hover:bg-primary/90 text-white"
-                    size="lg"
-                  >
-                    Choisir cette offre
-                  </Button>
-                </Link>
+                <Button 
+                  className="w-full bg-gradient-to-r from-primary to-teal-400 hover:from-primary/90 hover:to-teal-400/90 text-white font-semibold shadow-lg group"
+                  size="lg"
+                  onClick={() => handleOfferClick(offer)}
+                >
+                  Choisir cette offre
+                  <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                </Button>
               </Card>
             </motion.div>
           ))}
@@ -156,6 +166,12 @@ const PricingSection = () => {
           </p>
         </div>
       </div>
+
+      <OfferSelectionDialog
+        offer={selectedOffer}
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+      />
     </section>
   );
 };

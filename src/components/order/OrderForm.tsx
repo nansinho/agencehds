@@ -11,6 +11,7 @@ import { Loader2, Check, ArrowRight, ArrowLeft, Building2, User, MessageSquare }
 import { motion, AnimatePresence } from "framer-motion";
 import { z } from "zod";
 import { Progress } from "@/components/ui/progress";
+import { CompanySearch } from "./CompanySearch";
 
 const quoteSchema = z.object({
   // Step 1: Company info
@@ -191,36 +192,49 @@ export const OrderForm = ({ selectedOffer, selectedOptions, pricing }: OrderForm
               </div>
             </div>
 
+            <CompanySearch
+              onCompanySelect={(company) => {
+                setFormData({
+                  ...formData,
+                  companyName: company.name,
+                });
+                toast({
+                  title: "Entreprise sélectionnée",
+                  description: `${company.name} - SIRET: ${company.siret}`,
+                });
+              }}
+            />
+
             <div>
-              <Label htmlFor="companyName" className="text-white font-medium mb-2 block">
+              <Label htmlFor="companyName" className="text-foreground font-medium mb-2 block">
                 Nom de l'entreprise <span className="text-primary">*</span>
               </Label>
               <Input
                 id="companyName"
                 value={formData.companyName}
                 onChange={(e) => setFormData({ ...formData, companyName: e.target.value })}
-                className="bg-navy-light border-navy-light text-white focus:border-primary h-12"
+                className="bg-background border-border text-foreground focus:border-primary h-12"
                 placeholder="Votre Entreprise SARL"
                 required
               />
             </div>
 
             <div>
-              <Label htmlFor="contactName" className="text-white font-medium mb-2 block">
+              <Label htmlFor="contactName" className="text-foreground font-medium mb-2 block">
                 Nom du contact <span className="text-primary">*</span>
               </Label>
               <Input
                 id="contactName"
                 value={formData.contactName}
                 onChange={(e) => setFormData({ ...formData, contactName: e.target.value })}
-                className="bg-navy-light border-navy-light text-white focus:border-primary h-12"
+                className="bg-background border-border text-foreground focus:border-primary h-12"
                 placeholder="Jean Dupont"
                 required
               />
             </div>
 
             <div>
-              <Label htmlFor="contactEmail" className="text-white font-medium mb-2 block">
+              <Label htmlFor="contactEmail" className="text-foreground font-medium mb-2 block">
                 Email professionnel <span className="text-primary">*</span>
               </Label>
               <Input
@@ -228,14 +242,14 @@ export const OrderForm = ({ selectedOffer, selectedOptions, pricing }: OrderForm
                 type="email"
                 value={formData.contactEmail}
                 onChange={(e) => setFormData({ ...formData, contactEmail: e.target.value })}
-                className="bg-navy-light border-navy-light text-white focus:border-primary h-12"
+                className="bg-background border-border text-foreground focus:border-primary h-12"
                 placeholder="contact@entreprise.com"
                 required
               />
             </div>
 
             <div>
-              <Label htmlFor="contactPhone" className="text-white font-medium mb-2 block">
+              <Label htmlFor="contactPhone" className="text-foreground font-medium mb-2 block">
                 Téléphone
               </Label>
               <Input
@@ -243,13 +257,13 @@ export const OrderForm = ({ selectedOffer, selectedOptions, pricing }: OrderForm
                 type="tel"
                 value={formData.contactPhone}
                 onChange={(e) => setFormData({ ...formData, contactPhone: e.target.value })}
-                className="bg-navy-light border-navy-light text-white focus:border-primary h-12"
+                className="bg-background border-border text-foreground focus:border-primary h-12"
                 placeholder="06 12 34 56 78"
               />
             </div>
 
             <div>
-              <Label htmlFor="websiteUrl" className="text-white font-medium mb-2 block">
+              <Label htmlFor="websiteUrl" className="text-foreground font-medium mb-2 block">
                 Site web actuel (si existant)
               </Label>
               <Input
@@ -257,20 +271,20 @@ export const OrderForm = ({ selectedOffer, selectedOptions, pricing }: OrderForm
                 type="url"
                 value={formData.websiteUrl}
                 onChange={(e) => setFormData({ ...formData, websiteUrl: e.target.value })}
-                className="bg-navy-light border-navy-light text-white focus:border-primary h-12"
+                className="bg-background border-border text-foreground focus:border-primary h-12"
                 placeholder="https://votre-site.com"
               />
             </div>
 
             <div>
-              <Label htmlFor="companySize" className="text-white font-medium mb-2 block">
+              <Label htmlFor="companySize" className="text-foreground font-medium mb-2 block">
                 Taille de l'entreprise
               </Label>
               <select
                 id="companySize"
                 value={formData.companySize}
                 onChange={(e) => setFormData({ ...formData, companySize: e.target.value })}
-                className="w-full h-12 bg-navy-light border border-navy-light text-white rounded-md px-3 focus:border-primary focus:outline-none"
+                className="w-full h-12 bg-background border border-border text-foreground rounded-md px-3 focus:border-primary focus:outline-none"
               >
                 <option value="">Sélectionnez</option>
                 <option value="1-10">1-10 employés</option>
@@ -296,37 +310,37 @@ export const OrderForm = ({ selectedOffer, selectedOptions, pricing }: OrderForm
                 <MessageSquare className="w-6 h-6 text-primary" />
               </div>
               <div>
-                <h3 className="text-xl font-semibold text-white">Détails du projet</h3>
-                <p className="text-sm text-gray-400">Décrivez-nous vos besoins</p>
+                <h3 className="text-xl font-semibold text-foreground">Détails du projet</h3>
+                <p className="text-sm text-muted-foreground">Décrivez-nous vos besoins</p>
               </div>
             </div>
 
             <div>
-              <Label htmlFor="projectDescription" className="text-white font-medium mb-2 block">
+              <Label htmlFor="projectDescription" className="text-foreground font-medium mb-2 block">
                 Description du projet <span className="text-primary">*</span>
               </Label>
               <Textarea
                 id="projectDescription"
                 value={formData.projectDescription}
                 onChange={(e) => setFormData({ ...formData, projectDescription: e.target.value })}
-                className="bg-navy-light border-navy-light text-white focus:border-primary min-h-[150px]"
+                className="bg-background border-border text-foreground focus:border-primary min-h-[150px]"
                 placeholder="Décrivez votre projet, vos objectifs, fonctionnalités souhaitées..."
                 required
               />
-              <p className="text-xs text-gray-400 mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 Minimum 10 caractères
               </p>
             </div>
 
             <div>
-              <Label htmlFor="desiredDeadline" className="text-white font-medium mb-2 block">
+              <Label htmlFor="desiredDeadline" className="text-foreground font-medium mb-2 block">
                 Délai souhaité
               </Label>
               <select
                 id="desiredDeadline"
                 value={formData.desiredDeadline}
                 onChange={(e) => setFormData({ ...formData, desiredDeadline: e.target.value })}
-                className="w-full h-12 bg-navy-light border border-navy-light text-white rounded-md px-3 focus:border-primary focus:outline-none"
+                className="w-full h-12 bg-background border border-border text-foreground rounded-md px-3 focus:border-primary focus:outline-none"
               >
                 <option value="">Sélectionnez</option>
                 <option value="urgent">Urgent (moins d'un mois)</option>
@@ -337,14 +351,14 @@ export const OrderForm = ({ selectedOffer, selectedOptions, pricing }: OrderForm
             </div>
 
             <div>
-              <Label htmlFor="estimatedBudget" className="text-white font-medium mb-2 block">
+              <Label htmlFor="estimatedBudget" className="text-foreground font-medium mb-2 block">
                 Budget estimé
               </Label>
               <select
                 id="estimatedBudget"
                 value={formData.estimatedBudget}
                 onChange={(e) => setFormData({ ...formData, estimatedBudget: e.target.value })}
-                className="w-full h-12 bg-navy-light border border-navy-light text-white rounded-md px-3 focus:border-primary focus:outline-none"
+                className="w-full h-12 bg-background border border-border text-foreground rounded-md px-3 focus:border-primary focus:outline-none"
               >
                 <option value="">Sélectionnez</option>
                 <option value="<5000">Moins de 5 000€</option>
@@ -370,48 +384,48 @@ export const OrderForm = ({ selectedOffer, selectedOptions, pricing }: OrderForm
                 <Check className="w-6 h-6 text-primary" />
               </div>
               <div>
-                <h3 className="text-xl font-semibold text-white">Récapitulatif</h3>
-                <p className="text-sm text-gray-400">Vérifiez vos informations</p>
+                <h3 className="text-xl font-semibold text-foreground">Récapitulatif</h3>
+                <p className="text-sm text-muted-foreground">Vérifiez vos informations</p>
               </div>
             </div>
 
-            <div className="bg-navy-light p-6 rounded-lg space-y-4">
+            <div className="bg-background border border-border p-6 rounded-lg space-y-4">
               <div>
-                <h4 className="text-sm font-semibold text-gray-400 mb-2">Entreprise</h4>
-                <p className="text-white">{formData.companyName}</p>
-                <p className="text-gray-300 text-sm">{formData.contactName}</p>
-                <p className="text-gray-300 text-sm">{formData.contactEmail}</p>
+                <h4 className="text-sm font-semibold text-muted-foreground mb-2">Entreprise</h4>
+                <p className="text-foreground">{formData.companyName}</p>
+                <p className="text-muted-foreground text-sm">{formData.contactName}</p>
+                <p className="text-muted-foreground text-sm">{formData.contactEmail}</p>
               </div>
 
-              <div className="border-t border-navy-light pt-4">
-                <h4 className="text-sm font-semibold text-gray-400 mb-2">Offre sélectionnée</h4>
-                <p className="text-white font-semibold">{selectedOffer.name}</p>
-                <p className="text-gray-300 text-sm">{selectedOffer.description}</p>
+              <div className="border-t border-border pt-4">
+                <h4 className="text-sm font-semibold text-muted-foreground mb-2">Offre sélectionnée</h4>
+                <p className="text-foreground font-semibold">{selectedOffer.name}</p>
+                <p className="text-muted-foreground text-sm">{selectedOffer.description}</p>
               </div>
 
               {selectedOptions.length > 0 && (
-                <div className="border-t border-navy-light pt-4">
-                  <h4 className="text-sm font-semibold text-gray-400 mb-2">Options</h4>
+                <div className="border-t border-border pt-4">
+                  <h4 className="text-sm font-semibold text-muted-foreground mb-2">Options</h4>
                   <ul className="space-y-1">
                     {selectedOptions.map((option, index) => (
-                      <li key={index} className="text-gray-300 text-sm">• {option}</li>
+                      <li key={index} className="text-muted-foreground text-sm">• {option}</li>
                     ))}
                   </ul>
                 </div>
               )}
 
-              <div className="border-t border-navy-light pt-4">
-                <h4 className="text-sm font-semibold text-gray-400 mb-2">Tarification estimée</h4>
+              <div className="border-t border-border pt-4">
+                <h4 className="text-sm font-semibold text-muted-foreground mb-2">Tarification estimée</h4>
                 <div className="space-y-1">
-                  <p className="text-white">Frais d'installation: <span className="font-semibold">{pricing.setup}€</span></p>
-                  <p className="text-white">Mensuel: <span className="font-semibold">{pricing.monthly}€/mois</span></p>
+                  <p className="text-foreground">Frais d'installation: <span className="font-semibold">{pricing.setup}€</span></p>
+                  <p className="text-foreground">Mensuel: <span className="font-semibold">{pricing.monthly}€/mois</span></p>
                   <p className="text-primary text-lg font-bold mt-2">Premier paiement: {pricing.firstPayment}€</p>
                 </div>
               </div>
 
-              <div className="border-t border-navy-light pt-4">
-                <h4 className="text-sm font-semibold text-gray-400 mb-2">Description du projet</h4>
-                <p className="text-gray-300 text-sm">{formData.projectDescription}</p>
+              <div className="border-t border-border pt-4">
+                <h4 className="text-sm font-semibold text-muted-foreground mb-2">Description du projet</h4>
+                <p className="text-muted-foreground text-sm">{formData.projectDescription}</p>
               </div>
             </div>
           </motion.div>
@@ -425,12 +439,12 @@ export const OrderForm = ({ selectedOffer, selectedOptions, pricing }: OrderForm
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6 }}
     >
-      <Card className="border-navy-light bg-navy-medium">
+      <Card className="border-border bg-card">
         <CardContent className="p-6">
           <div className="mb-6">
             <div className="flex justify-between items-center mb-2">
-              <span className="text-sm text-gray-400">Étape {currentStep} sur {totalSteps}</span>
-              <span className="text-sm text-gray-400">{Math.round(progress)}%</span>
+              <span className="text-sm text-muted-foreground">Étape {currentStep} sur {totalSteps}</span>
+              <span className="text-sm text-muted-foreground">{Math.round(progress)}%</span>
             </div>
             <Progress value={progress} className="h-2" />
           </div>
@@ -440,13 +454,13 @@ export const OrderForm = ({ selectedOffer, selectedOptions, pricing }: OrderForm
               {renderStep()}
             </AnimatePresence>
 
-            <div className="flex gap-3 pt-4 border-t border-navy-light">
+            <div className="flex gap-3 pt-4 border-t border-border">
               {currentStep > 1 && (
                 <Button
                   type="button"
                   onClick={handleBack}
                   variant="outline"
-                  className="flex-1 bg-navy-light border-navy-light text-white hover:bg-navy-light/80 h-12"
+                  className="flex-1 h-12"
                   disabled={loading}
                 >
                   <ArrowLeft className="mr-2 h-4 w-4" />
@@ -458,7 +472,8 @@ export const OrderForm = ({ selectedOffer, selectedOptions, pricing }: OrderForm
                 <Button
                   type="button"
                   onClick={handleNext}
-                  className="flex-1 bg-primary hover:bg-primary/90 text-white h-12"
+                  className="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground h-12 font-semibold"
+                  disabled={loading}
                 >
                   Suivant
                   <ArrowRight className="ml-2 h-4 w-4" />
@@ -466,18 +481,18 @@ export const OrderForm = ({ selectedOffer, selectedOptions, pricing }: OrderForm
               ) : (
                 <Button
                   type="submit"
-                  className="flex-1 bg-primary hover:bg-primary/90 text-white h-12"
+                  className="flex-1 bg-gradient-to-r from-primary to-teal-400 hover:from-primary/90 hover:to-teal-400/90 text-white h-12 font-semibold shadow-lg"
                   disabled={loading}
                 >
                   {loading ? (
                     <>
-                      <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                       Envoi en cours...
                     </>
                   ) : (
                     <>
-                      <Check className="mr-2 h-5 w-5" />
-                      Envoyer ma demande
+                      <Check className="mr-2 h-4 w-4" />
+                      Envoyer la demande
                     </>
                   )}
                 </Button>
