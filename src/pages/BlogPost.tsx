@@ -18,6 +18,7 @@ import { toast } from "sonner";
 import { useState, useMemo } from "react";
 import { TableOfContents } from "@/components/blog/TableOfContents";
 import { ReadingProgress } from "@/components/blog/ReadingProgress";
+import DOMPurify from "dompurify";
 
 interface BlogComment {
   id: string;
@@ -385,7 +386,7 @@ const BlogPost = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.35 }}
             className="article-content mb-12"
-            dangerouslySetInnerHTML={{ __html: post.content }}
+            dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(post.content) }}
             style={{
               '--tw-prose-body': 'hsl(var(--muted-foreground))',
               '--tw-prose-headings': 'hsl(var(--foreground))',

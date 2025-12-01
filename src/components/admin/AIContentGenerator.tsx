@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 import { Loader2, Sparkles, Zap } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import DOMPurify from "dompurify";
 
 const QUICK_TOPICS = [
   { title: "Sites Web IA - Nouvelles Technologies", category: "developpement", keywords: "intelligence artificielle, site web, automation, chatbot" },
@@ -246,7 +247,7 @@ export const AIContentGenerator = () => {
             <div 
               className="article-content space-y-4"
               dangerouslySetInnerHTML={{ 
-                __html: generatedContent.content 
+                __html: DOMPurify.sanitize(generatedContent.content) 
               }}
               style={{
                 '--tw-prose-body': 'hsl(var(--muted-foreground))',

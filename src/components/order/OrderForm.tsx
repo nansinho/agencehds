@@ -8,6 +8,14 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Offer } from "@/data/offers";
 import { Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
+import { z } from "zod";
+
+const orderSchema = z.object({
+  name: z.string().trim().min(2, "Le nom doit contenir au moins 2 caractères").max(100, "Le nom ne peut pas dépasser 100 caractères"),
+  email: z.string().trim().email("Email invalide").max(255, "L'email ne peut pas dépasser 255 caractères"),
+  phone: z.string().trim().max(20, "Le téléphone ne peut pas dépasser 20 caractères").optional(),
+  company: z.string().trim().max(200, "Le nom de l'entreprise ne peut pas dépasser 200 caractères").optional()
+});
 
 interface OrderFormProps {
   selectedOffer: Offer;
@@ -34,11 +42,13 @@ export const OrderForm = ({ selectedOffer, selectedOptions, pricing }: OrderForm
     setLoading(true);
 
     try {
-      // Validate form
-      if (!formData.name || !formData.email) {
+      // Validate form with Zod
+      const validation = orderSchema.safeParse(formData);
+      if (!validation.success) {
+        const firstError = validation.error.errors[0];
         toast({
-          title: "Erreur",
-          description: "Veuillez remplir tous les champs obligatoires",
+          title: "Erreur de validation",
+          description: firstError.message,
           variant: "destructive"
         });
         setLoading(false);
@@ -49,10 +59,10 @@ export const OrderForm = ({ selectedOffer, selectedOptions, pricing }: OrderForm
       const { data, error } = await supabase
         .from('orders')
         .insert({
-          customer_name: formData.name,
-          customer_email: formData.email,
-          customer_phone: formData.phone || null,
-          customer_company: formData.company || null,
+          customer_name: validation.data.name,
+          customer_email: validation.data.email,
+          customer_phone: validation.data.phone || null,
+          customer_company: validation.data.company || null,
           offer_type: selectedOffer.id,
           options: selectedOptions,
           setup_price: pricing.setup,
@@ -72,7 +82,6 @@ export const OrderForm = ({ selectedOffer, selectedOptions, pricing }: OrderForm
       });
 
       // TODO: Redirect to Stripe Checkout
-      console.log('Order created:', data);
       
     } catch (error: any) {
       console.error('Error creating order:', error);

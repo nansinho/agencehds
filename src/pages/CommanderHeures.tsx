@@ -13,6 +13,14 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { hourlyPackages, type HourlyPackage } from "@/data/maintenanceOffers";
 import { Clock, Calendar, Zap, Check, Loader2 } from "lucide-react";
+import { z } from "zod";
+
+const orderSchema = z.object({
+  name: z.string().trim().min(2, "Le nom doit contenir au moins 2 caractères").max(100),
+  email: z.string().trim().email("Email invalide").max(255),
+  phone: z.string().trim().max(20).optional(),
+  company: z.string().trim().max(200).optional()
+});
 
 const CommanderHeures = () => {
   const [searchParams] = useSearchParams();
@@ -40,10 +48,23 @@ const CommanderHeures = () => {
     setLoading(true);
 
     try {
-      if (!formData.name || !formData.email || !selectedPackage) {
+      if (!selectedPackage) {
         toast({
           title: "Erreur",
-          description: "Veuillez remplir tous les champs obligatoires",
+          description: "Veuillez sélectionner un package",
+          variant: "destructive"
+        });
+        setLoading(false);
+        return;
+      }
+
+      // Validate form with Zod
+      const validation = orderSchema.safeParse(formData);
+      if (!validation.success) {
+        const firstError = validation.error.errors[0];
+        toast({
+          title: "Erreur de validation",
+          description: firstError.message,
           variant: "destructive"
         });
         setLoading(false);
@@ -53,10 +74,10 @@ const CommanderHeures = () => {
       const { data, error } = await supabase
         .from('orders')
         .insert({
-          customer_name: formData.name,
-          customer_email: formData.email,
-          customer_phone: formData.phone || null,
-          customer_company: formData.company || null,
+          customer_name: validation.data.name,
+          customer_email: validation.data.email,
+          customer_phone: validation.data.phone || null,
+          customer_company: validation.data.company || null,
           offer_type: selectedPackage.id,
           options: [],
           setup_price: selectedPackage.totalPrice,
@@ -74,8 +95,6 @@ const CommanderHeures = () => {
         title: "Commande créée !",
         description: "Nous allons vous rediriger vers le paiement...",
       });
-
-      console.log('Order created:', data);
       
     } catch (error: any) {
       console.error('Error creating order:', error);
