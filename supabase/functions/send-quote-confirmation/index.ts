@@ -365,17 +365,21 @@ const handler = async (req: Request): Promise<Response> => {
     );
     console.log("Client confirmation sent successfully");
 
-    // Send notification to admin
-    console.log(`Sending notification to admin: ${requestData.adminEmail}`);
-    await sendEmailViaSMTP(
-      requestData.adminEmail,
-      `🔔 Nouvelle demande de devis #${requestData.quoteId} - ${requestData.companyName}`,
-      adminHTML,
-      smtpUser,
-      fromName,
-      requestData.contactEmail // Reply-To
-    );
-    console.log("Admin notification sent successfully");
+    // Send notification to both admin emails
+    const adminEmails = ['contact@harua-ds.com', 'contact@agencehds.fr'];
+    
+    for (const adminEmail of adminEmails) {
+      console.log(`Sending notification to admin: ${adminEmail}`);
+      await sendEmailViaSMTP(
+        adminEmail,
+        `🔔 Nouvelle demande de devis #${requestData.quoteId} - ${requestData.companyName}`,
+        adminHTML,
+        smtpUser,
+        fromName,
+        requestData.contactEmail // Reply-To
+      );
+      console.log(`Admin notification sent successfully to ${adminEmail}`);
+    }
 
     return new Response(
       JSON.stringify({
