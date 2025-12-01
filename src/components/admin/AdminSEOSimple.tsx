@@ -12,6 +12,9 @@ import { toast } from "sonner";
 import { Plus, Trash2, Pencil, FileText, Globe, TrendingUp, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { GoogleSnippetPreview } from "./GoogleSnippetPreview";
+import { SEOAnalyzer } from "./seo/SEOAnalyzer";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { BulkSEOAnalyzer } from "./seo/BulkSEOAnalyzer";
 
 const AdminSEOSimple = () => {
   const queryClient = useQueryClient();
@@ -178,266 +181,288 @@ DESCRIPTION: [ta description]`,
     : 0;
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
+    <Tabs defaultValue="pages" className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-foreground mb-2">SEO & Référencement</h1>
-          <p className="text-muted-foreground">Optimisez le référencement de vos pages</p>
+          <p className="text-muted-foreground">Optimisez le référencement de toutes vos pages</p>
         </div>
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogTrigger asChild>
-            <Button onClick={() => { resetForm(); setEditingSEO(null); }}>
-              <Plus className="w-4 h-4 mr-2" />
-              Nouvelle page
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>{editingSEO ? "Modifier" : "Ajouter"} une page</DialogTitle>
-              <DialogDescription>
-                Configurez les métadonnées SEO pour optimiser votre référencement
-              </DialogDescription>
-            </DialogHeader>
-            
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {/* Form Section */}
-                <div className="space-y-4">
-                  <div>
-                    <Label>Chemin de la page *</Label>
-                    <Input
-                      value={formData.page_path}
-                      onChange={(e) => setFormData({ ...formData, page_path: e.target.value })}
-                      placeholder="/ma-page"
-                      required
-                      disabled={!!editingSEO}
-                    />
-                  </div>
+      </div>
 
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <Label>Titre SEO *</Label>
-                      <Button 
-                        type="button" 
-                        variant="outline" 
-                        size="sm"
-                        onClick={generateWithAI}
-                        disabled={isGenerating}
-                      >
-                        <Sparkles className="w-3 h-3 mr-1" />
-                        {isGenerating ? "Génération..." : "Générer avec IA"}
-                      </Button>
+      <TabsList className="grid w-full max-w-md grid-cols-2">
+        <TabsTrigger value="pages">Gestion des pages</TabsTrigger>
+        <TabsTrigger value="analysis">Analyse globale</TabsTrigger>
+      </TabsList>
+
+      <TabsContent value="pages" className="space-y-6">
+        {/* Header with Add Button */}
+        <div className="flex items-center justify-end">
+          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+            <DialogTrigger asChild>
+              <Button onClick={() => { resetForm(); setEditingSEO(null); }}>
+                <Plus className="w-4 h-4 mr-2" />
+                Nouvelle page
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>{editingSEO ? "Modifier" : "Ajouter"} une page</DialogTitle>
+                <DialogDescription>
+                  Configurez les métadonnées SEO pour optimiser votre référencement
+                </DialogDescription>
+              </DialogHeader>
+              
+              <form onSubmit={handleSubmit} className="space-y-6">
+                <div className="space-y-6">
+                  {/* Form Section */}
+                  <div className="space-y-4">
+                    <div>
+                      <Label>Chemin de la page *</Label>
+                      <Input
+                        value={formData.page_path}
+                        onChange={(e) => setFormData({ ...formData, page_path: e.target.value })}
+                        placeholder="/ma-page"
+                        required
+                        disabled={!!editingSEO}
+                      />
                     </div>
-                    <Input
-                      value={formData.title}
-                      onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                      placeholder="Titre optimisé pour le SEO"
-                      required
-                      maxLength={60}
-                    />
-                    <p className="text-xs text-muted-foreground mt-1">
-                      {formData.title.length}/60 caractères
-                    </p>
+
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <Label>Titre SEO *</Label>
+                        <Button 
+                          type="button" 
+                          variant="outline" 
+                          size="sm"
+                          onClick={generateWithAI}
+                          disabled={isGenerating}
+                        >
+                          <Sparkles className="w-3 h-3 mr-1" />
+                          {isGenerating ? "Génération..." : "Générer avec IA"}
+                        </Button>
+                      </div>
+                      <Input
+                        value={formData.title}
+                        onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                        placeholder="Titre optimisé pour le SEO"
+                        required
+                        maxLength={60}
+                      />
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {formData.title.length}/60 caractères
+                      </p>
+                    </div>
+
+                    <div>
+                      <Label>Meta Description *</Label>
+                      <Textarea
+                        value={formData.description}
+                        onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                        placeholder="Description engageante pour les résultats de recherche"
+                        required
+                        maxLength={160}
+                        rows={4}
+                      />
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {formData.description.length}/160 caractères
+                      </p>
+                    </div>
+
+                    <div>
+                      <Label>Mots-clés (séparés par des virgules)</Label>
+                      <Input
+                        value={formData.keywords}
+                        onChange={(e) => setFormData({ ...formData, keywords: e.target.value })}
+                        placeholder="web, développement, seo"
+                      />
+                    </div>
                   </div>
 
-                  <div>
-                    <Label>Meta Description *</Label>
-                    <Textarea
-                      value={formData.description}
-                      onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                      placeholder="Description engageante pour les résultats de recherche"
-                      required
-                      maxLength={160}
-                      rows={4}
+                  {/* Preview & Analysis Section */}
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <GoogleSnippetPreview 
+                      title={formData.title}
+                      description={formData.description}
+                      url={formData.page_path}
                     />
-                    <p className="text-xs text-muted-foreground mt-1">
-                      {formData.description.length}/160 caractères
-                    </p>
-                  </div>
-
-                  <div>
-                    <Label>Mots-clés (séparés par des virgules)</Label>
-                    <Input
-                      value={formData.keywords}
-                      onChange={(e) => setFormData({ ...formData, keywords: e.target.value })}
-                      placeholder="web, développement, seo"
+                    
+                    <SEOAnalyzer
+                      title={formData.title}
+                      description={formData.description}
+                      keywords={formData.keywords}
+                      url={formData.page_path}
+                      content=""
                     />
                   </div>
                 </div>
 
-                {/* Preview Section */}
-                <div>
-                  <GoogleSnippetPreview 
-                    title={formData.title}
-                    description={formData.description}
-                    url={formData.page_path}
-                  />
+                <div className="flex justify-end gap-2 pt-4 border-t">
+                  <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
+                    Annuler
+                  </Button>
+                  <Button type="submit">
+                    {editingSEO ? "Mettre à jour" : "Ajouter"}
+                  </Button>
                 </div>
+              </form>
+            </DialogContent>
+          </Dialog>
+        </div>
+
+        {/* Stats Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Pages configurées</CardTitle>
+              <FileText className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-foreground">{seoSettings?.length || 0}</div>
+              <p className="text-xs text-muted-foreground mt-1">
+                {unconfiguredPages.length} page{unconfiguredPages.length > 1 ? 's' : ''} à configurer
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Score moyen</CardTitle>
+              <TrendingUp className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-primary">{avgScore}%</div>
+              <p className="text-xs text-muted-foreground mt-1">
+                {avgScore >= 80 ? "Excellent" : avgScore >= 60 ? "Bon" : "À améliorer"}
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Pages optimisées</CardTitle>
+              <Globe className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-foreground">
+                {seoSettings?.filter(s => calculateScore(s) >= 80).length || 0}
               </div>
+              <p className="text-xs text-muted-foreground mt-1">Score ≥ 80%</p>
+            </CardContent>
+          </Card>
 
-              <div className="flex justify-end gap-2 pt-4 border-t">
-                <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
-                  Annuler
-                </Button>
-                <Button type="submit">
-                  {editingSEO ? "Mettre à jour" : "Ajouter"}
-                </Button>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Génération IA</CardTitle>
+              <Sparkles className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-foreground">Activée</div>
+              <p className="text-xs text-muted-foreground mt-1">Optimisation automatique</p>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Quick Actions for Unconfigured Pages */}
+        {unconfiguredPages.length > 0 && (
+          <Card className="border-destructive/50">
+            <CardHeader>
+              <CardTitle className="text-destructive">Pages principales non configurées</CardTitle>
+              <CardDescription>Ces pages importantes n'ont pas de configuration SEO</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="flex flex-wrap gap-2">
+                {unconfiguredPages.map((page) => (
+                  <Button
+                    key={page.path}
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setFormData({ ...formData, page_path: page.path });
+                      setIsDialogOpen(true);
+                    }}
+                  >
+                    <Plus className="w-3 h-3 mr-1" />
+                    {page.name}
+                  </Button>
+                ))}
               </div>
-            </form>
-          </DialogContent>
-        </Dialog>
-      </div>
+            </CardContent>
+          </Card>
+        )}
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        {/* Pages Table */}
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Pages configurées</CardTitle>
-            <FileText className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-foreground">{seoSettings?.length || 0}</div>
-            <p className="text-xs text-muted-foreground mt-1">
-              {unconfiguredPages.length} page{unconfiguredPages.length > 1 ? 's' : ''} à configurer
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Score moyen</CardTitle>
-            <TrendingUp className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-primary">{avgScore}%</div>
-            <p className="text-xs text-muted-foreground mt-1">
-              {avgScore >= 80 ? "Excellent" : avgScore >= 60 ? "Bon" : "À améliorer"}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Pages optimisées</CardTitle>
-            <Globe className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-foreground">
-              {seoSettings?.filter(s => calculateScore(s) >= 80).length || 0}
-            </div>
-            <p className="text-xs text-muted-foreground mt-1">Score ≥ 80%</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Génération IA</CardTitle>
-            <Sparkles className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-foreground">Activée</div>
-            <p className="text-xs text-muted-foreground mt-1">Optimisation automatique</p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Quick Actions for Unconfigured Pages */}
-      {unconfiguredPages.length > 0 && (
-        <Card className="border-destructive/50">
           <CardHeader>
-            <CardTitle className="text-destructive">Pages principales non configurées</CardTitle>
-            <CardDescription>Ces pages importantes n'ont pas de configuration SEO</CardDescription>
+            <CardTitle>Toutes les pages</CardTitle>
+            <CardDescription>Gérez et optimisez le SEO de vos pages</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="flex flex-wrap gap-2">
-              {unconfiguredPages.map((page) => (
-                <Button
-                  key={page.path}
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    setFormData({ ...formData, page_path: page.path });
-                    setIsDialogOpen(true);
-                  }}
-                >
-                  <Plus className="w-3 h-3 mr-1" />
-                  {page.name}
-                </Button>
-              ))}
-            </div>
+            {isLoading ? (
+              <div className="text-center py-8 text-muted-foreground">Chargement...</div>
+            ) : seoSettings?.length === 0 ? (
+              <div className="text-center py-8 text-muted-foreground">
+                <Globe className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                <p>Aucune page configurée</p>
+                <p className="text-sm mt-2">Commencez par ajouter votre première page</p>
+              </div>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Page</TableHead>
+                    <TableHead>Titre</TableHead>
+                    <TableHead>Description</TableHead>
+                    <TableHead>Score</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {seoSettings?.map((seo) => {
+                    const score = calculateScore(seo);
+                    return (
+                      <TableRow key={seo.id}>
+                        <TableCell className="font-mono text-sm">{seo.page_path}</TableCell>
+                        <TableCell className="max-w-xs truncate">{seo.title || "-"}</TableCell>
+                        <TableCell className="max-w-md truncate text-sm text-muted-foreground">
+                          {seo.description || "-"}
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant={score >= 80 ? "default" : score >= 60 ? "secondary" : "destructive"}>
+                            {score}%
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex items-center justify-end gap-2">
+                            <Button variant="ghost" size="sm" onClick={() => handleEdit(seo)}>
+                              <Pencil className="w-4 h-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                if (confirm("Supprimer cette configuration SEO ?")) {
+                                  deleteMutation.mutate(seo.id);
+                                }
+                              }}
+                            >
+                              <Trash2 className="w-4 h-4 text-destructive" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            )}
           </CardContent>
         </Card>
-      )}
+      </TabsContent>
 
-      {/* Pages Table */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Toutes les pages</CardTitle>
-          <CardDescription>Gérez et optimisez le SEO de vos pages</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {isLoading ? (
-            <div className="text-center py-8 text-muted-foreground">Chargement...</div>
-          ) : seoSettings?.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">
-              <Globe className="h-12 w-12 mx-auto mb-4 opacity-50" />
-              <p>Aucune page configurée</p>
-              <p className="text-sm mt-2">Commencez par ajouter votre première page</p>
-            </div>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Page</TableHead>
-                  <TableHead>Titre</TableHead>
-                  <TableHead>Description</TableHead>
-                  <TableHead>Score</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {seoSettings?.map((seo) => {
-                  const score = calculateScore(seo);
-                  return (
-                    <TableRow key={seo.id}>
-                      <TableCell className="font-mono text-sm">{seo.page_path}</TableCell>
-                      <TableCell className="max-w-xs truncate">{seo.title || "-"}</TableCell>
-                      <TableCell className="max-w-md truncate text-sm text-muted-foreground">
-                        {seo.description || "-"}
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant={score >= 80 ? "default" : score >= 60 ? "secondary" : "destructive"}>
-                          {score}%
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <div className="flex items-center justify-end gap-2">
-                          <Button variant="ghost" size="sm" onClick={() => handleEdit(seo)}>
-                            <Pencil className="w-4 h-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => {
-                              if (confirm("Supprimer cette configuration SEO ?")) {
-                                deleteMutation.mutate(seo.id);
-                              }
-                            }}
-                          >
-                            <Trash2 className="w-4 h-4 text-destructive" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          )}
-        </CardContent>
-      </Card>
-    </div>
+      <TabsContent value="analysis">
+        <BulkSEOAnalyzer />
+      </TabsContent>
+    </Tabs>
   );
 };
 
