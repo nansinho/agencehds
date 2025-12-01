@@ -27,6 +27,7 @@ interface AccessibilitySettings {
   dyslexicFont: boolean;
   speechRate: number;
   speechVolume: number;
+  speechVoice: string;
   highContrast: boolean;
 }
 
@@ -39,6 +40,7 @@ const defaultSettings: AccessibilitySettings = {
   dyslexicFont: false,
   speechRate: 0.9,
   speechVolume: 0.8,
+  speechVoice: '',
   highContrast: false,
 };
 
@@ -46,10 +48,29 @@ const AccessibilityButton = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [showPanel, setShowPanel] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [availableVoices, setAvailableVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [settings, setSettings] = useState<AccessibilitySettings>(() => {
     const saved = localStorage.getItem(STORAGE_KEY);
     return saved ? JSON.parse(saved) : defaultSettings;
   });
+
+  // Charger les voix disponibles
+  useEffect(() => {
+    const loadVoices = () => {
+      const voices = window.speechSynthesis.getVoices();
+      // Filtrer les voix françaises en priorité
+      const frenchVoices = voices.filter(v => v.lang.startsWith('fr'));
+      const otherVoices = voices.filter(v => !v.lang.startsWith('fr'));
+      setAvailableVoices([...frenchVoices, ...otherVoices]);
+    };
+
+    loadVoices();
+    
+    // Les voix peuvent se charger de manière asynchrone
+    if (speechSynthesis.onvoiceschanged !== undefined) {
+      speechSynthesis.onvoiceschanged = loadVoices;
+    }
+  }, []);
 
   // Appliquer les paramètres sauvegardés au chargement
   useEffect(() => {
@@ -93,19 +114,32 @@ const AccessibilityButton = () => {
 
   const speak = (text: string) => {
     if ('speechSynthesis' in window) {
+      // Arrêter toute lecture en cours
       window.speechSynthesis.cancel();
       
       const utterance = new SpeechSynthesisUtterance(text);
+      
+      // Sélectionner la voix
+      if (settings.speechVoice && availableVoices.length > 0) {
+        const selectedVoice = availableVoices.find(v => v.name === settings.speechVoice);
+        if (selectedVoice) {
+          utterance.voice = selectedVoice;
+        }
+      }
+      
       utterance.lang = 'fr-FR';
       utterance.rate = settings.speechRate;
-      utterance.volume = settings.speechVolume;
+      utterance.volume = settings.speechVolume; // Volume entre 0 et 1
       utterance.pitch = 1;
       
       utterance.onstart = () => setIsSpeaking(true);
       utterance.onend = () => setIsSpeaking(false);
       utterance.onerror = () => setIsSpeaking(false);
       
-      window.speechSynthesis.speak(utterance);
+      // Petit délai pour s'assurer que le cancel a pris effet
+      setTimeout(() => {
+        window.speechSynthesis.speak(utterance);
+      }, 100);
     }
   };
 
@@ -234,6 +268,28 @@ const AccessibilityButton = () => {
                       step={0.1}
                       className="w-full"
                     />
+                  </div>
+
+                  {/* Sélection de la voix */}
+                  <div className="space-y-3">
+                    <Label className="text-white">Voix de lecture</Label>
+                    <Select
+                      value={settings.speechVoice}
+                      onValueChange={(value) => saveSettings({ ...settings, speechVoice: value })}
+                    >
+                      <SelectTrigger className="bg-navy-medium text-white border-primary/30">
+                        <SelectValue placeholder="Voix par défaut" />
+                      </SelectTrigger>
+                      <SelectContent className="bg-navy-medium text-white border-primary/30">
+                        <SelectItem value="">Voix par défaut</SelectItem>
+                        {availableVoices.map((voice) => (
+                          <SelectItem key={voice.name} value={voice.name}>
+                            {voice.name} ({voice.lang})
+                            {voice.default && " ⭐"}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
 
                   {/* Police dyslexie */}
