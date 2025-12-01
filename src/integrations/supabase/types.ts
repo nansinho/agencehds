@@ -217,6 +217,54 @@ export type Database = {
         }
         Relationships: []
       }
+      city_pages: {
+        Row: {
+          code_postal: string | null
+          contenu: string
+          created_at: string | null
+          departement: string
+          id: string
+          liens_externes: Json | null
+          meta_description: string
+          meta_title: string
+          nom: string
+          region: string
+          slug: string
+          statut: string
+          updated_at: string | null
+        }
+        Insert: {
+          code_postal?: string | null
+          contenu: string
+          created_at?: string | null
+          departement: string
+          id?: string
+          liens_externes?: Json | null
+          meta_description: string
+          meta_title: string
+          nom: string
+          region: string
+          slug: string
+          statut?: string
+          updated_at?: string | null
+        }
+        Update: {
+          code_postal?: string | null
+          contenu?: string
+          created_at?: string | null
+          departement?: string
+          id?: string
+          liens_externes?: Json | null
+          meta_description?: string
+          meta_title?: string
+          nom?: string
+          region?: string
+          slug?: string
+          statut?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       client_access: {
         Row: {
           granted_at: string | null
