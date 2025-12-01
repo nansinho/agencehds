@@ -3,18 +3,27 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import type { Offer } from "@/data/offers";
-import { Loader2 } from "lucide-react";
-import { motion } from "framer-motion";
+import { Loader2, Check, ArrowRight, ArrowLeft, Building2, User, MessageSquare } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import { z } from "zod";
+import { Progress } from "@/components/ui/progress";
 
-const orderSchema = z.object({
-  name: z.string().trim().min(2, "Le nom doit contenir au moins 2 caractères").max(100, "Le nom ne peut pas dépasser 100 caractères"),
-  email: z.string().trim().email("Email invalide").max(255, "L'email ne peut pas dépasser 255 caractères"),
-  phone: z.string().trim().max(20, "Le téléphone ne peut pas dépasser 20 caractères").optional(),
-  company: z.string().trim().max(200, "Le nom de l'entreprise ne peut pas dépasser 200 caractères").optional()
+const quoteSchema = z.object({
+  // Step 1: Company info
+  companyName: z.string().trim().min(2, "Le nom de l'entreprise est requis").max(200),
+  contactName: z.string().trim().min(2, "Votre nom est requis").max(100),
+  contactEmail: z.string().trim().email("Email invalide").max(255),
+  contactPhone: z.string().trim().max(20).optional(),
+  websiteUrl: z.string().trim().url("URL invalide").optional().or(z.literal("")),
+  companySize: z.string().optional(),
+  // Step 2: Project details
+  projectDescription: z.string().trim().min(10, "Décrivez votre projet (minimum 10 caractères)").max(1000),
+  desiredDeadline: z.string().optional(),
+  estimatedBudget: z.string().optional(),
 });
 
 interface OrderFormProps {
@@ -30,20 +39,69 @@ interface OrderFormProps {
 export const OrderForm = ({ selectedOffer, selectedOptions, pricing }: OrderFormProps) => {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
+  const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    company: ""
+    // Step 1
+    companyName: "",
+    contactName: "",
+    contactEmail: "",
+    contactPhone: "",
+    websiteUrl: "",
+    companySize: "",
+    // Step 2
+    projectDescription: "",
+    desiredDeadline: "",
+    estimatedBudget: "",
   });
+
+  const totalSteps = 3;
+  const progress = (currentStep / totalSteps) * 100;
+
+  const validateStep = (step: number): boolean => {
+    try {
+      if (step === 1) {
+        quoteSchema.pick({
+          companyName: true,
+          contactName: true,
+          contactEmail: true,
+        }).parse(formData);
+      } else if (step === 2) {
+        quoteSchema.pick({
+          projectDescription: true,
+        }).parse(formData);
+      }
+      return true;
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        toast({
+          title: "Erreur de validation",
+          description: error.errors[0].message,
+          variant: "destructive"
+        });
+      }
+      return false;
+    }
+  };
+
+  const handleNext = () => {
+    if (validateStep(currentStep)) {
+      setCurrentStep(prev => Math.min(prev + 1, totalSteps));
+    }
+  };
+
+  const handleBack = () => {
+    setCurrentStep(prev => Math.max(prev - 1, 1));
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (!validateStep(currentStep)) return;
+    
     setLoading(true);
 
     try {
-      // Validate form with Zod
-      const validation = orderSchema.safeParse(formData);
+      const validation = quoteSchema.safeParse(formData);
       if (!validation.success) {
         const firstError = validation.error.errors[0];
         toast({
@@ -55,21 +113,26 @@ export const OrderForm = ({ selectedOffer, selectedOptions, pricing }: OrderForm
         return;
       }
 
-      // Create order
       const { data, error } = await supabase
-        .from('orders')
+        .from('quote_requests')
         .insert({
-          customer_name: validation.data.name,
-          customer_email: validation.data.email,
-          customer_phone: validation.data.phone || null,
-          customer_company: validation.data.company || null,
+          company_name: validation.data.companyName,
+          contact_name: validation.data.contactName,
+          contact_email: validation.data.contactEmail,
+          contact_phone: validation.data.contactPhone || null,
+          website_url: validation.data.websiteUrl || null,
+          company_size: validation.data.companySize || null,
           offer_type: selectedOffer.id,
-          options: selectedOptions,
+          offer_name: selectedOffer.name,
+          selected_options: selectedOptions,
+          project_description: validation.data.projectDescription,
+          desired_deadline: validation.data.desiredDeadline || null,
+          estimated_budget: validation.data.estimatedBudget || null,
           setup_price: pricing.setup,
           monthly_price: pricing.monthly,
-          total_first_payment: pricing.firstPayment,
-          status: 'pending',
-          payment_status: 'unpaid'
+          total_estimate: pricing.firstPayment,
+          status: 'new',
+          priority: 'normal',
         })
         .select()
         .single();
@@ -77,21 +140,282 @@ export const OrderForm = ({ selectedOffer, selectedOptions, pricing }: OrderForm
       if (error) throw error;
 
       toast({
-        title: "Commande créée !",
-        description: "Nous allons vous rediriger vers le paiement...",
+        title: "Demande envoyée !",
+        description: "Nous vous contacterons dans les plus brefs délais.",
       });
 
-      // TODO: Redirect to Stripe Checkout
+      // Reset form
+      setFormData({
+        companyName: "",
+        contactName: "",
+        contactEmail: "",
+        contactPhone: "",
+        websiteUrl: "",
+        companySize: "",
+        projectDescription: "",
+        desiredDeadline: "",
+        estimatedBudget: "",
+      });
+      setCurrentStep(1);
       
     } catch (error: any) {
-      console.error('Error creating order:', error);
+      console.error('Error creating quote request:', error);
       toast({
         title: "Erreur",
-        description: "Une erreur est survenue lors de la création de votre commande",
+        description: "Une erreur est survenue lors de l'envoi de votre demande",
         variant: "destructive"
       });
     } finally {
       setLoading(false);
+    }
+  };
+
+  const renderStep = () => {
+    switch (currentStep) {
+      case 1:
+        return (
+          <motion.div
+            key="step1"
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            className="space-y-5"
+          >
+            <div className="flex items-center gap-3 mb-6">
+              <div className="p-3 rounded-full bg-primary/20">
+                <Building2 className="w-6 h-6 text-primary" />
+              </div>
+              <div>
+                <h3 className="text-xl font-semibold text-white">Informations entreprise</h3>
+                <p className="text-sm text-gray-400">Parlez-nous de votre entreprise</p>
+              </div>
+            </div>
+
+            <div>
+              <Label htmlFor="companyName" className="text-white font-medium mb-2 block">
+                Nom de l'entreprise <span className="text-primary">*</span>
+              </Label>
+              <Input
+                id="companyName"
+                value={formData.companyName}
+                onChange={(e) => setFormData({ ...formData, companyName: e.target.value })}
+                className="bg-navy-light border-navy-light text-white focus:border-primary h-12"
+                placeholder="Votre Entreprise SARL"
+                required
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="contactName" className="text-white font-medium mb-2 block">
+                Nom du contact <span className="text-primary">*</span>
+              </Label>
+              <Input
+                id="contactName"
+                value={formData.contactName}
+                onChange={(e) => setFormData({ ...formData, contactName: e.target.value })}
+                className="bg-navy-light border-navy-light text-white focus:border-primary h-12"
+                placeholder="Jean Dupont"
+                required
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="contactEmail" className="text-white font-medium mb-2 block">
+                Email professionnel <span className="text-primary">*</span>
+              </Label>
+              <Input
+                id="contactEmail"
+                type="email"
+                value={formData.contactEmail}
+                onChange={(e) => setFormData({ ...formData, contactEmail: e.target.value })}
+                className="bg-navy-light border-navy-light text-white focus:border-primary h-12"
+                placeholder="contact@entreprise.com"
+                required
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="contactPhone" className="text-white font-medium mb-2 block">
+                Téléphone
+              </Label>
+              <Input
+                id="contactPhone"
+                type="tel"
+                value={formData.contactPhone}
+                onChange={(e) => setFormData({ ...formData, contactPhone: e.target.value })}
+                className="bg-navy-light border-navy-light text-white focus:border-primary h-12"
+                placeholder="06 12 34 56 78"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="websiteUrl" className="text-white font-medium mb-2 block">
+                Site web actuel (si existant)
+              </Label>
+              <Input
+                id="websiteUrl"
+                type="url"
+                value={formData.websiteUrl}
+                onChange={(e) => setFormData({ ...formData, websiteUrl: e.target.value })}
+                className="bg-navy-light border-navy-light text-white focus:border-primary h-12"
+                placeholder="https://votre-site.com"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="companySize" className="text-white font-medium mb-2 block">
+                Taille de l'entreprise
+              </Label>
+              <select
+                id="companySize"
+                value={formData.companySize}
+                onChange={(e) => setFormData({ ...formData, companySize: e.target.value })}
+                className="w-full h-12 bg-navy-light border border-navy-light text-white rounded-md px-3 focus:border-primary focus:outline-none"
+              >
+                <option value="">Sélectionnez</option>
+                <option value="1-10">1-10 employés</option>
+                <option value="11-50">11-50 employés</option>
+                <option value="51-200">51-200 employés</option>
+                <option value="200+">200+ employés</option>
+              </select>
+            </div>
+          </motion.div>
+        );
+
+      case 2:
+        return (
+          <motion.div
+            key="step2"
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            className="space-y-5"
+          >
+            <div className="flex items-center gap-3 mb-6">
+              <div className="p-3 rounded-full bg-primary/20">
+                <MessageSquare className="w-6 h-6 text-primary" />
+              </div>
+              <div>
+                <h3 className="text-xl font-semibold text-white">Détails du projet</h3>
+                <p className="text-sm text-gray-400">Décrivez-nous vos besoins</p>
+              </div>
+            </div>
+
+            <div>
+              <Label htmlFor="projectDescription" className="text-white font-medium mb-2 block">
+                Description du projet <span className="text-primary">*</span>
+              </Label>
+              <Textarea
+                id="projectDescription"
+                value={formData.projectDescription}
+                onChange={(e) => setFormData({ ...formData, projectDescription: e.target.value })}
+                className="bg-navy-light border-navy-light text-white focus:border-primary min-h-[150px]"
+                placeholder="Décrivez votre projet, vos objectifs, fonctionnalités souhaitées..."
+                required
+              />
+              <p className="text-xs text-gray-400 mt-1">
+                Minimum 10 caractères
+              </p>
+            </div>
+
+            <div>
+              <Label htmlFor="desiredDeadline" className="text-white font-medium mb-2 block">
+                Délai souhaité
+              </Label>
+              <select
+                id="desiredDeadline"
+                value={formData.desiredDeadline}
+                onChange={(e) => setFormData({ ...formData, desiredDeadline: e.target.value })}
+                className="w-full h-12 bg-navy-light border border-navy-light text-white rounded-md px-3 focus:border-primary focus:outline-none"
+              >
+                <option value="">Sélectionnez</option>
+                <option value="urgent">Urgent (moins d'un mois)</option>
+                <option value="1-3-months">1-3 mois</option>
+                <option value="3-6-months">3-6 mois</option>
+                <option value="flexible">Flexible</option>
+              </select>
+            </div>
+
+            <div>
+              <Label htmlFor="estimatedBudget" className="text-white font-medium mb-2 block">
+                Budget estimé
+              </Label>
+              <select
+                id="estimatedBudget"
+                value={formData.estimatedBudget}
+                onChange={(e) => setFormData({ ...formData, estimatedBudget: e.target.value })}
+                className="w-full h-12 bg-navy-light border border-navy-light text-white rounded-md px-3 focus:border-primary focus:outline-none"
+              >
+                <option value="">Sélectionnez</option>
+                <option value="<5000">Moins de 5 000€</option>
+                <option value="5000-10000">5 000€ - 10 000€</option>
+                <option value="10000-25000">10 000€ - 25 000€</option>
+                <option value="25000+">Plus de 25 000€</option>
+              </select>
+            </div>
+          </motion.div>
+        );
+
+      case 3:
+        return (
+          <motion.div
+            key="step3"
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            className="space-y-6"
+          >
+            <div className="flex items-center gap-3 mb-6">
+              <div className="p-3 rounded-full bg-primary/20">
+                <Check className="w-6 h-6 text-primary" />
+              </div>
+              <div>
+                <h3 className="text-xl font-semibold text-white">Récapitulatif</h3>
+                <p className="text-sm text-gray-400">Vérifiez vos informations</p>
+              </div>
+            </div>
+
+            <div className="bg-navy-light p-6 rounded-lg space-y-4">
+              <div>
+                <h4 className="text-sm font-semibold text-gray-400 mb-2">Entreprise</h4>
+                <p className="text-white">{formData.companyName}</p>
+                <p className="text-gray-300 text-sm">{formData.contactName}</p>
+                <p className="text-gray-300 text-sm">{formData.contactEmail}</p>
+              </div>
+
+              <div className="border-t border-navy-light pt-4">
+                <h4 className="text-sm font-semibold text-gray-400 mb-2">Offre sélectionnée</h4>
+                <p className="text-white font-semibold">{selectedOffer.name}</p>
+                <p className="text-gray-300 text-sm">{selectedOffer.description}</p>
+              </div>
+
+              {selectedOptions.length > 0 && (
+                <div className="border-t border-navy-light pt-4">
+                  <h4 className="text-sm font-semibold text-gray-400 mb-2">Options</h4>
+                  <ul className="space-y-1">
+                    {selectedOptions.map((option, index) => (
+                      <li key={index} className="text-gray-300 text-sm">• {option}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <div className="border-t border-navy-light pt-4">
+                <h4 className="text-sm font-semibold text-gray-400 mb-2">Tarification estimée</h4>
+                <div className="space-y-1">
+                  <p className="text-white">Frais d'installation: <span className="font-semibold">{pricing.setup}€</span></p>
+                  <p className="text-white">Mensuel: <span className="font-semibold">{pricing.monthly}€/mois</span></p>
+                  <p className="text-primary text-lg font-bold mt-2">Premier paiement: {pricing.firstPayment}€</p>
+                </div>
+              </div>
+
+              <div className="border-t border-navy-light pt-4">
+                <h4 className="text-sm font-semibold text-gray-400 mb-2">Description du projet</h4>
+                <p className="text-gray-300 text-sm">{formData.projectDescription}</p>
+              </div>
+            </div>
+          </motion.div>
+        );
     }
   };
 
@@ -103,83 +427,66 @@ export const OrderForm = ({ selectedOffer, selectedOptions, pricing }: OrderForm
     >
       <Card className="border-navy-light bg-navy-medium">
         <CardContent className="p-6">
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div>
-              <Label htmlFor="name" className="text-white font-medium mb-2 block">
-                Nom complet <span className="text-primary">*</span>
-              </Label>
-              <Input
-                id="name"
-                value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className="bg-navy-light border-navy-light text-white focus:border-primary h-12"
-                placeholder="Jean Dupont"
-                required
-              />
+          <div className="mb-6">
+            <div className="flex justify-between items-center mb-2">
+              <span className="text-sm text-gray-400">Étape {currentStep} sur {totalSteps}</span>
+              <span className="text-sm text-gray-400">{Math.round(progress)}%</span>
             </div>
+            <Progress value={progress} className="h-2" />
+          </div>
 
-            <div>
-              <Label htmlFor="email" className="text-white font-medium mb-2 block">
-                Email <span className="text-primary">*</span>
-              </Label>
-              <Input
-                id="email"
-                type="email"
-                value={formData.email}
-                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                className="bg-navy-light border-navy-light text-white focus:border-primary h-12"
-                placeholder="jean.dupont@email.com"
-                required
-              />
-            </div>
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <AnimatePresence mode="wait">
+              {renderStep()}
+            </AnimatePresence>
 
-            <div>
-              <Label htmlFor="phone" className="text-white font-medium mb-2 block">
-                Téléphone
-              </Label>
-              <Input
-                id="phone"
-                type="tel"
-                value={formData.phone}
-                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                className="bg-navy-light border-navy-light text-white focus:border-primary h-12"
-                placeholder="06 12 34 56 78"
-              />
-            </div>
+            <div className="flex gap-3 pt-4 border-t border-navy-light">
+              {currentStep > 1 && (
+                <Button
+                  type="button"
+                  onClick={handleBack}
+                  variant="outline"
+                  className="flex-1 bg-navy-light border-navy-light text-white hover:bg-navy-light/80 h-12"
+                  disabled={loading}
+                >
+                  <ArrowLeft className="mr-2 h-4 w-4" />
+                  Précédent
+                </Button>
+              )}
 
-            <div>
-              <Label htmlFor="company" className="text-white font-medium mb-2 block">
-                Entreprise
-              </Label>
-              <Input
-                id="company"
-                value={formData.company}
-                onChange={(e) => setFormData({ ...formData, company: e.target.value })}
-                className="bg-navy-light border-navy-light text-white focus:border-primary h-12"
-                placeholder="Nom de votre entreprise"
-              />
-            </div>
-
-            <div className="transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98]">
-              <Button
-                type="submit" 
-                className="w-full bg-primary hover:bg-primary/90 text-white text-lg py-7 font-semibold shadow-lg shadow-primary/20"
-                disabled={loading}
-              >
-                {loading ? (
-                  <>
-                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                    Traitement en cours...
-                  </>
-                ) : (
-                  `Procéder au paiement - ${pricing.firstPayment}€`
-                )}
-              </Button>
+              {currentStep < totalSteps ? (
+                <Button
+                  type="button"
+                  onClick={handleNext}
+                  className="flex-1 bg-primary hover:bg-primary/90 text-white h-12"
+                >
+                  Suivant
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </Button>
+              ) : (
+                <Button
+                  type="submit"
+                  className="flex-1 bg-primary hover:bg-primary/90 text-white h-12"
+                  disabled={loading}
+                >
+                  {loading ? (
+                    <>
+                      <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                      Envoi en cours...
+                    </>
+                  ) : (
+                    <>
+                      <Check className="mr-2 h-5 w-5" />
+                      Envoyer ma demande
+                    </>
+                  )}
+                </Button>
+              )}
             </div>
 
             <p className="text-xs text-gray-400 text-center leading-relaxed">
-              🔒 Paiement 100% sécurisé via Stripe<br/>
-              Vous serez ensuite facturé {pricing.monthly}€/mois
+              🔒 Vos informations sont sécurisées<br/>
+              Nous vous contacterons dans les plus brefs délais
             </p>
           </form>
         </CardContent>

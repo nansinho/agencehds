@@ -24,6 +24,7 @@ import AdminAI from "./admin/AdminAI";
 import AdminContactMessages from "@/components/admin/AdminContactMessages";
 import AdminOffers from "@/components/admin/AdminOffers";
 import { AdminCities } from "@/components/admin/AdminCities";
+import { AdminQuoteRequests } from "@/components/admin/AdminQuoteRequests";
 
 const AdminNew = () => {
   const navigate = useNavigate();
@@ -91,6 +92,7 @@ const AdminNew = () => {
                 <Route path="/orders" element={<AdminOrders />} />
                 <Route path="/tickets" element={<AdminTickets />} />
                 <Route path="/contact-messages" element={<AdminContactMessages />} />
+                <Route path="/quote-requests" element={<AdminQuoteRequests />} />
                 <Route path="/invoices" element={<AdminInvoices />} />
                 <Route path="/users" element={<AdminUsers />} />
                 <Route path="/newsletter" element={<AdminNewsletter />} />
