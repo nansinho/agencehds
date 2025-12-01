@@ -5,18 +5,36 @@ import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
 import { Sparkles, Globe, Calendar } from "lucide-react";
 import { Link } from "react-router-dom";
-import { offers } from "@/data/offers";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
 const PricingSection = () => {
-  // Afficher plusieurs offres par catégorie
-  const featuredOffers = [
-    offers.find(o => o.id === "vitrine_basic_ia"),
-    offers.find(o => o.id === "vitrine_pro_ia"),
-    offers.find(o => o.id === "ecommerce_woo_start"),
-    offers.find(o => o.id === "ecommerce_woo_flex"),
-    offers.find(o => o.id === "reservation_basic"),
-    offers.find(o => o.id === "reservation_channel_manager"),
-  ].filter(Boolean);
+  // Charger les offres featured depuis la base de données
+  const { data: featuredOffers = [] } = useQuery({
+    queryKey: ["featured-offers"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("offers")
+        .select("*")
+        .eq("is_active", true)
+        .eq("recommended", true)
+        .order("display_order")
+        .limit(6);
+      
+      if (error) throw error;
+      
+      // Transformer les données pour correspondre au format attendu
+      return data?.map((offer) => ({
+        id: offer.id,
+        name: offer.name,
+        description: offer.description,
+        category: offer.category,
+        setupPrice: offer.setup_price,
+        monthlyPrice: offer.monthly_price,
+        features: offer.features as string[],
+      })) || [];
+    },
+  });
 
   const getCategoryIcon = (category: string) => {
     switch (category) {
