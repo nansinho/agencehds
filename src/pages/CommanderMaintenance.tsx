@@ -15,6 +15,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { maintenanceOffers, type MaintenanceOffer } from "@/data/maintenanceOffers";
 import { additionalOptions } from "@/data/additionalOptions";
 import { Shield, Check, Loader2, Bot, Wrench, Globe, ShoppingCart, Sparkles } from "lucide-react";
+import { z } from "zod";
+
+const orderSchema = z.object({
+  name: z.string().trim().min(2, "Le nom doit contenir au moins 2 caractères").max(100),
+  email: z.string().trim().email("Email invalide").max(255),
+  phone: z.string().trim().max(20).optional(),
+  company: z.string().trim().max(200).optional()
+});
 
 const CommanderMaintenance = () => {
   const [searchParams] = useSearchParams();
@@ -73,10 +81,23 @@ const CommanderMaintenance = () => {
     setLoading(true);
 
     try {
-      if (!formData.name || !formData.email || !selectedOffer) {
+      if (!selectedOffer) {
         toast({
           title: "Erreur",
-          description: "Veuillez remplir tous les champs obligatoires",
+          description: "Veuillez sélectionner une offre",
+          variant: "destructive"
+        });
+        setLoading(false);
+        return;
+      }
+
+      // Validate form with Zod
+      const validation = orderSchema.safeParse(formData);
+      if (!validation.success) {
+        const firstError = validation.error.errors[0];
+        toast({
+          title: "Erreur de validation",
+          description: firstError.message,
           variant: "destructive"
         });
         setLoading(false);
@@ -88,10 +109,10 @@ const CommanderMaintenance = () => {
       const { data, error } = await supabase
         .from('orders')
         .insert({
-          customer_name: formData.name,
-          customer_email: formData.email,
-          customer_phone: formData.phone || null,
-          customer_company: formData.company || null,
+          customer_name: validation.data.name,
+          customer_email: validation.data.email,
+          customer_phone: validation.data.phone || null,
+          customer_company: validation.data.company || null,
           offer_type: `${selectedOffer.id}_${contractType}`,
           options: selectedOptions,
           setup_price: setupTotal,
@@ -109,8 +130,6 @@ const CommanderMaintenance = () => {
         title: "Commande créée !",
         description: "Nous allons vous rediriger vers le paiement...",
       });
-
-      console.log('Order created:', data);
       
     } catch (error: any) {
       console.error('Error creating order:', error);

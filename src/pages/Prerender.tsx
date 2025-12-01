@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import DOMPurify from "dompurify";
 
 /**
  * Page de prerendering pour les bots SEO
@@ -98,7 +99,7 @@ export const Prerender = () => {
         </header>
         
         <main>
-          <article dangerouslySetInnerHTML={{ __html: post.content }} style={{ lineHeight: 1.8, fontSize: '1.1rem' }} />
+          <article dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(post.content) }} style={{ lineHeight: 1.8, fontSize: '1.1rem' }} />
           
           {post.tags && Array.isArray(post.tags) && post.tags.length > 0 && (
             <div style={{ marginTop: '40px', paddingTop: '20px', borderTop: '1px solid #e5e7eb' }}>
@@ -131,7 +132,7 @@ export const Prerender = () => {
         </header>
         
         <main>
-          <div dangerouslySetInnerHTML={{ __html: project.description }} style={{ lineHeight: 1.8, fontSize: '1.1rem' }} />
+          <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(project.description) }} style={{ lineHeight: 1.8, fontSize: '1.1rem' }} />
           
           {project.technologies && Array.isArray(project.technologies) && project.technologies.length > 0 && (
             <div style={{ marginTop: '40px' }}>

@@ -16,6 +16,7 @@ import { Pencil, Trash2, Plus, Eye, Edit } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
+import DOMPurify from "dompurify";
 
 const AdminBlog = () => {
   const queryClient = useQueryClient();
@@ -349,7 +350,7 @@ const AdminBlog = () => {
                   <div 
                     className="article-content prose prose-lg max-w-none"
                     dangerouslySetInnerHTML={{ 
-                      __html: formData.content 
+                      __html: DOMPurify.sanitize(formData.content) 
                     }}
                   />
                 ) : (
