@@ -31,7 +31,22 @@ Deno.serve(async (req) => {
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    const baseUrl = new URL(req.url).origin;
+    // Get the actual domain from headers or query params
+    const url = new URL(req.url);
+    const domainParam = url.searchParams.get('domain');
+    const forwardedHost = req.headers.get('x-forwarded-host');
+    const host = req.headers.get('host');
+    
+    // Priority: query param > x-forwarded-host > host > fallback
+    let baseUrl = 'https://agencehds.fr'; // Production domain
+    if (domainParam) {
+      baseUrl = domainParam.startsWith('http') ? domainParam : `https://${domainParam}`;
+    } else if (forwardedHost) {
+      baseUrl = `https://${forwardedHost}`;
+    } else if (host && !host.includes('supabase.co')) {
+      baseUrl = `https://${host}`;
+    }
+    
     const routes: Route[] = [];
 
     // Static pages
