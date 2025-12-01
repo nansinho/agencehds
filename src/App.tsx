@@ -6,6 +6,7 @@ import { HelmetProvider } from "react-helmet-async";
 import { UniversalSEO } from "@/components/seo/UniversalSEO";
 import { AutoPrerender } from "@/components/seo/AutoPrerender";
 import ScrollToTop from "@/components/ScrollToTop";
+import AccessibilityButton from "@/components/AccessibilityButton";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import Commander from "./pages/Commander";
@@ -46,6 +47,7 @@ const AnimatedRoutes = () => {
       <ScrollToTop />
       <UniversalSEO />
       <AutoPrerender />
+      <AccessibilityButton />
       <div id="main-content">
         <Routes location={location} key={location.pathname}>
         <Route path="/" element={<Index />} />
