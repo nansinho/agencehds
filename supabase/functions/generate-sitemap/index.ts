@@ -105,11 +105,8 @@ Deno.serve(async (req) => {
     // Generate XML sitemap
     const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:news="http://www.google.com/schemas/sitemap-news/0.9"
-        xmlns:xhtml="http://www.w3.org/1999/xhtml"
-        xmlns:mobile="http://www.google.com/schemas/sitemap-mobile/1.0"
-        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
-        xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
 ${routes.map(route => `  <url>
     <loc>${baseUrl}${route.path}</loc>
     <lastmod>${route.lastmod}</lastmod>
@@ -118,58 +115,6 @@ ${routes.map(route => `  <url>
   </url>`).join('\n')}
 </urlset>`;
 
-    // Detect if it's a browser (human) or a bot
-    const userAgent = req.headers.get('User-Agent') || '';
-    const isBrowser = userAgent.includes('Mozilla') && !userAgent.includes('bot');
-
-    if (isBrowser) {
-      // Return styled HTML for browsers
-      const styledHTML = `<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="UTF-8">
-  <title>Sitemap XML</title>
-  <style>
-    body {
-      margin: 0;
-      padding: 20px;
-      background: #1e1e1e;
-      font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
-      font-size: 14px;
-      line-height: 1.8;
-      overflow-x: auto;
-    }
-    .xml-declaration { color: #808080; }
-    .xml-tag { color: #4EC9B0; }
-    .xml-bracket { color: #808080; }
-    .xml-attr-name { color: #9CDCFE; }
-    .xml-attr-value { color: #CE9178; }
-    .xml-text { color: #D4D4D4; }
-  </style>
-</head>
-<body>
-<pre>${sitemap
-  .replace(/</g, '&lt;')
-  .replace(/>/g, '&gt;')
-  .replace(/(&lt;\?xml[^?]+\?&gt;)/g, '<span class="xml-declaration">$1</span>')
-  .replace(/(&lt;\/?)(\w+)/g, '$1<span class="xml-tag">$2</span>')
-  .replace(/(\w+)=("([^"]*)"|'([^']*)')/g, '<span class="xml-attr-name">$1</span>=<span class="xml-attr-value">$2</span>')
-  .replace(/(&lt;|&gt;)/g, '<span class="xml-bracket">$1</span>')
-}</pre>
-</body>
-</html>`;
-
-      return new Response(styledHTML, {
-        headers: {
-          ...corsHeaders,
-          'Content-Type': 'text/html',
-          'Cache-Control': 'public, max-age=3600, s-maxage=3600',
-          'X-Sitemap-Generated': new Date().toISOString(),
-        },
-      });
-    }
-
-    // Return raw XML for bots
     return new Response(sitemap, {
       headers: {
         ...corsHeaders,
