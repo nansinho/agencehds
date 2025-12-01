@@ -174,7 +174,7 @@ const VillesCouvertes = () => {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                       {cities.map((city) => (
-                        <Link key={city.id} to={`/agence-web-${city.slug}`}>
+                        <Link key={city.id} to={`/ville/${city.slug}`}>
                           <Card className="group h-full overflow-hidden bg-gradient-to-br from-card to-navy-light border-primary/20 hover:border-primary/40 transition-all duration-300 hover:shadow-lg hover:shadow-primary/10">
                             {city.hero_image && (
                               <div className="relative h-40 overflow-hidden">

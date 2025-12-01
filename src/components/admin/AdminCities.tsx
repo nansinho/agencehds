@@ -942,7 +942,7 @@ export const AdminCities = () => {
                 <Button
                   variant="outline"
                   onClick={() => {
-                    const url = `${window.location.origin}/agence-web-${previewCity.slug}`;
+                    const url = `${window.location.origin}/ville/${previewCity.slug}`;
                     window.open(url, '_blank');
                   }}
                   className="gap-2"

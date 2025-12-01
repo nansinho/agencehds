@@ -67,7 +67,7 @@ const Sitemap = () => {
 
     const allPages = [
       ...staticPages.map(p => ({ loc: p.loc, priority: p.priority, changefreq: p.changefreq })),
-      ...cityPages.map(c => ({ loc: `/agence-web-${c.slug}`, priority: '0.6', changefreq: 'weekly' })),
+      ...cityPages.map(c => ({ loc: `/ville/${c.slug}`, priority: '0.6', changefreq: 'weekly' })),
       ...blogPosts.map(p => ({ loc: `/blog/${p.slug}`, priority: '0.7', changefreq: 'monthly' })),
       ...projects.map(p => ({ loc: `/projets/${p.slug}`, priority: '0.6', changefreq: 'monthly' })),
     ];
@@ -171,7 +171,7 @@ ${allPages.map(page => `  <url>
                       {cityPages.map((city) => (
                         <li key={city.slug}>
                           <Link
-                            to={`/agence-web-${city.slug}`}
+                            to={`/ville/${city.slug}`}
                             className="text-gray-400 hover:text-primary transition-colors flex items-center gap-2 group"
                           >
                             <ExternalLink className="h-3 w-3 opacity-0 group-hover:opacity-100 transition-opacity" />
