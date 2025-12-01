@@ -38,7 +38,7 @@ const PortfolioSection = () => {
       <div className="container mx-auto px-4">
         {/* Header */}
         <div className="mb-20">
-          <span className="text-primary text-sm font-semibold uppercase tracking-wider">
+          <span className="text-navy-dark text-sm font-bold uppercase tracking-wider bg-primary/10 px-3 py-1 rounded-md">
             NOTRE PORTFOLIO
           </span>
           <div className="mt-4 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
@@ -65,7 +65,7 @@ const PortfolioSection = () => {
               </div>
             ))
           ) : projects.length === 0 ? (
-            <div className="col-span-full text-center py-12 text-muted-foreground">
+            <div className="col-span-full text-center py-12 text-gray-600">
               Aucun projet en avant pour le moment
             </div>
           ) : (
@@ -84,14 +84,14 @@ const PortfolioSection = () => {
                       />
                     </div>
                     <div className="p-8 space-y-3">
-                      <span className="text-primary text-xs font-medium uppercase tracking-wider">
+                      <span className="text-navy-dark text-xs font-bold uppercase tracking-wider bg-primary/10 px-2 py-1 rounded">
                         {getCategoryLabel(project.category)}
                       </span>
                       <h3 className="text-2xl font-bold text-foreground group-hover:text-primary transition-colors duration-300">
                         {project.title}
                       </h3>
                       <p className="text-muted-foreground leading-relaxed">{project.short_description || project.description}</p>
-                      <div className="flex items-center justify-end pt-2 text-sm text-primary font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                      <div className="flex items-center justify-end pt-2 text-sm text-navy-dark font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                         Voir le projet
                       </div>
                     </div>

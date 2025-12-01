@@ -20,7 +20,7 @@ const WhyChooseSection = () => {
           {/* Content */}
           <div className="space-y-6">
             <div>
-              <span className="text-primary text-sm font-semibold uppercase tracking-wider">
+              <span className="text-navy-dark text-sm font-bold uppercase tracking-wider bg-primary/10 px-3 py-1 rounded-md">
                 POURQUOI NOUS CHOISIR
               </span>
             </div>

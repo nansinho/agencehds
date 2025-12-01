@@ -79,8 +79,8 @@ const TestimonialsSection = () => {
                       {testimonial.image}
                     </div>
                     <div>
-                      <h4 className="font-bold text-white text-lg">{testimonial.name}</h4>
-                      <p className="text-sm text-primary">{testimonial.role}</p>
+                      <p className="font-bold text-white text-lg">{testimonial.name}</p>
+                      <p className="text-sm text-gray-300">{testimonial.role}</p>
                     </div>
                   </div>
                 </div>

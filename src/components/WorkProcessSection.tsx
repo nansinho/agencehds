@@ -34,7 +34,7 @@ const WorkProcessSection = () => {
       <div className="container mx-auto px-4">
         {/* Header */}
         <div className="text-center mb-20">
-          <span className="text-primary text-sm font-semibold uppercase tracking-wider">
+          <span className="text-navy-dark text-sm font-bold uppercase tracking-wider bg-primary/10 px-3 py-1 rounded-md">
             NOTRE PROCESSUS
           </span>
           <h2 className="text-4xl md:text-5xl font-extrabold text-navy-dark mt-4 leading-tight">

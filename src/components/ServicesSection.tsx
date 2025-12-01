@@ -58,19 +58,19 @@ const ServicesSection = () => {
         </div>
 
         {/* Services Grid */}
-        <div className="space-y-10" role="list" aria-label="Liste de nos services">
+        <ul className="space-y-10 list-none">
           {services.map((service, index) => (
-            <Link key={index} to="/services">
-              <motion.div
-                whileHover={{ x: 10 }}
-                transition={{ duration: 0.3 }}
-                role="listitem"
-              >
-                <Card
-                  className="bg-navy-medium border-navy-light hover:border-primary/50 transition-all duration-300 group cursor-pointer overflow-hidden"
-                  role="article"
-                  aria-label={`Service: ${service.title}`}
+            <li key={index}>
+              <Link to="/services">
+                <motion.div
+                  whileHover={{ x: 10 }}
+                  transition={{ duration: 0.3 }}
                 >
+                  <Card
+                    className="bg-navy-medium border-navy-light hover:border-primary/50 transition-all duration-300 group cursor-pointer overflow-hidden"
+                    role="article"
+                    aria-label={`Service: ${service.title}`}
+                  >
                 <div className="flex flex-col md:flex-row md:items-center justify-between p-8 gap-6 relative">
                   <motion.div 
                     className="absolute inset-0 bg-gradient-to-r from-primary/5 to-transparent"
@@ -100,11 +100,12 @@ const ServicesSection = () => {
                     </motion.div>
                   </div>
                 </div>
-                </Card>
-              </motion.div>
-            </Link>
+                  </Card>
+                </motion.div>
+              </Link>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );

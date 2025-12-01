@@ -132,7 +132,7 @@ const PricingSection = () => {
                     </motion.li>
                   ))}
                   {offer.features.length > 5 && (
-                    <li className="text-gray-500 text-sm italic">
+                    <li className="text-gray-400 text-sm italic">
                       + {offer.features.length - 5} autres fonctionnalités...
                     </li>
                   )}
@@ -156,7 +156,7 @@ const PricingSection = () => {
           <Link to="/commander">
             <Button 
               size="lg" 
-              className="bg-transparent border-2 border-primary text-primary hover:bg-primary hover:text-white text-lg px-12 py-6"
+              className="bg-navy-light border-2 border-primary text-white hover:bg-primary hover:text-white text-lg px-12 py-6"
             >
               Voir toutes nos offres
             </Button>
