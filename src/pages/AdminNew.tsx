@@ -18,10 +18,11 @@ import AdminAnalytics from "@/components/admin/AdminAnalytics";
 import AdminSettings from "@/components/admin/AdminSettings";
 import AdminUsers from "@/components/admin/AdminUsers";
 import AdminOrders from "@/components/admin/AdminOrders";
-import AdminSEO from "@/components/admin/AdminSEO";
+import AdminSEOSimple from "@/components/admin/AdminSEOSimple";
 import AdminSecurity from "./admin/AdminSecurity";
 import AdminAI from "./admin/AdminAI";
 import AdminContactMessages from "@/components/admin/AdminContactMessages";
+import AdminOffers from "@/components/admin/AdminOffers";
 
 const AdminNew = () => {
   const navigate = useNavigate();
@@ -83,7 +84,8 @@ const AdminNew = () => {
                 <Route path="/ai" element={<AdminAI />} />
                 <Route path="/projects" element={<AdminProjects />} />
                 <Route path="/blog" element={<AdminBlog />} />
-                <Route path="/seo" element={<AdminSEO />} />
+                <Route path="/offers" element={<AdminOffers />} />
+                <Route path="/seo" element={<AdminSEOSimple />} />
                 <Route path="/orders" element={<AdminOrders />} />
                 <Route path="/tickets" element={<AdminTickets />} />
                 <Route path="/contact-messages" element={<AdminContactMessages />} />

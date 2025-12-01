@@ -34,6 +34,7 @@ const menuItems = [
     items: [
       { title: "Blog", url: "/admin/blog", icon: FileText },
       { title: "Projets", url: "/admin/projects", icon: Folder },
+      { title: "Offres", url: "/admin/offers", icon: Tag },
       { title: "SEO", url: "/admin/seo", icon: TrendingUp },
     ],
   },
