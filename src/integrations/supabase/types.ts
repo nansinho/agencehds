@@ -50,6 +50,69 @@ export type Database = {
         }
         Relationships: []
       }
+      analytics_page_views: {
+        Row: {
+          created_at: string | null
+          duration_seconds: number | null
+          id: string
+          page_title: string | null
+          page_url: string
+          session_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          duration_seconds?: number | null
+          id?: string
+          page_title?: string | null
+          page_url: string
+          session_id: string
+        }
+        Update: {
+          created_at?: string | null
+          duration_seconds?: number | null
+          id?: string
+          page_title?: string | null
+          page_url?: string
+          session_id?: string
+        }
+        Relationships: []
+      }
+      analytics_sessions: {
+        Row: {
+          created_at: string | null
+          id: string
+          ip_address: string | null
+          landing_page: string | null
+          last_seen_at: string | null
+          page_views: number | null
+          referrer: string | null
+          session_id: string
+          user_agent: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          ip_address?: string | null
+          landing_page?: string | null
+          last_seen_at?: string | null
+          page_views?: number | null
+          referrer?: string | null
+          session_id: string
+          user_agent?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          ip_address?: string | null
+          landing_page?: string | null
+          last_seen_at?: string | null
+          page_views?: number | null
+          referrer?: string | null
+          session_id?: string
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
       blog_comments: {
         Row: {
           author_email: string
@@ -1066,6 +1129,39 @@ export type Database = {
           schema_markup?: Json | null
           title?: string | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      service_stats: {
+        Row: {
+          created_at: string | null
+          display_order: number | null
+          id: string
+          is_active: boolean | null
+          service_key: string
+          stat_label: string
+          stat_number: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          display_order?: number | null
+          id?: string
+          is_active?: boolean | null
+          service_key: string
+          stat_label: string
+          stat_number: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          display_order?: number | null
+          id?: string
+          is_active?: boolean | null
+          service_key?: string
+          stat_label?: string
+          stat_number?: string
+          updated_at?: string | null
         }
         Relationships: []
       }
