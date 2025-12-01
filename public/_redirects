@@ -1,5 +1,17 @@
-# Sitemap dynamique via edge function
-/sitemap.xml https://boezbhigalavzgjeedbx.supabase.co/functions/v1/generate-sitemap 200!
+# Prerendering pour les bots SEO - Redirection vers edge function
+/*  https://hqjyxnjrcbrmklzidkqy.supabase.co/functions/v1/seo-prerender/:splat  200  User-Agent: googlebot
+/*  https://hqjyxnjrcbrmklzidkqy.supabase.co/functions/v1/seo-prerender/:splat  200  User-Agent: bingbot
+/*  https://hqjyxnjrcbrmklzidkqy.supabase.co/functions/v1/seo-prerender/:splat  200  User-Agent: slurp
+/*  https://hqjyxnjrcbrmklzidkqy.supabase.co/functions/v1/seo-prerender/:splat  200  User-Agent: duckduckbot
+/*  https://hqjyxnjrcbrmklzidkqy.supabase.co/functions/v1/seo-prerender/:splat  200  User-Agent: baiduspider
+/*  https://hqjyxnjrcbrmklzidkqy.supabase.co/functions/v1/seo-prerender/:splat  200  User-Agent: yandexbot
+/*  https://hqjyxnjrcbrmklzidkqy.supabase.co/functions/v1/seo-prerender/:splat  200  User-Agent: facebookexternalhit
+/*  https://hqjyxnjrcbrmklzidkqy.supabase.co/functions/v1/seo-prerender/:splat  200  User-Agent: twitterbot
+/*  https://hqjyxnjrcbrmklzidkqy.supabase.co/functions/v1/seo-prerender/:splat  200  User-Agent: linkedinbot
+/*  https://hqjyxnjrcbrmklzidkqy.supabase.co/functions/v1/seo-prerender/:splat  200  User-Agent: whatsapp
 
-# SPA fallback
+# Sitemap dynamique via edge function (PROJECT ID CORRIGÉ)
+/sitemap.xml https://hqjyxnjrcbrmklzidkqy.supabase.co/functions/v1/generate-sitemap 200!
+
+# SPA fallback pour les utilisateurs normaux
 /*  /index.html  200
