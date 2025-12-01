@@ -1,21 +1,75 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { ExternalLink, Download, FileText } from "lucide-react";
+import { motion } from "framer-motion";
+import { supabase } from "@/integrations/supabase/client";
 
 const Sitemap = () => {
+  const [cityPages, setCityPages] = useState<any[]>([]);
+  const [blogPosts, setBlogPosts] = useState<any[]>([]);
+  const [projects, setProjects] = useState<any[]>([]);
+
   useEffect(() => {
+    fetchDynamicPages();
+  }, []);
+
+  const fetchDynamicPages = async () => {
+    try {
+      // Fetch published city pages
+      const { data: cities } = await supabase
+        .from('city_pages')
+        .select('slug, nom')
+        .eq('statut', 'published')
+        .order('nom');
+      
+      // Fetch published blog posts
+      const { data: posts } = await supabase
+        .from('blog_posts')
+        .select('slug, title')
+        .eq('status', 'published')
+        .order('published_at', { ascending: false });
+
+      // Fetch projects
+      const { data: projectList } = await supabase
+        .from('projects')
+        .select('slug, title')
+        .order('created_at', { ascending: false });
+
+      if (cities) setCityPages(cities);
+      if (posts) setBlogPosts(posts);
+      if (projectList) setProjects(projectList);
+    } catch (error) {
+      console.error('Error fetching dynamic pages:', error);
+    }
+  };
+
+  const staticPages = [
+    { loc: '/', name: 'Accueil', priority: '1.0', changefreq: 'daily' },
+    { loc: '/services', name: 'Services', priority: '0.9', changefreq: 'weekly' },
+    { loc: '/tarifs', name: 'Tarifs', priority: '0.9', changefreq: 'weekly' },
+    { loc: '/a-propos', name: 'À Propos', priority: '0.7', changefreq: 'monthly' },
+    { loc: '/contact', name: 'Contact', priority: '0.8', changefreq: 'monthly' },
+    { loc: '/commander', name: 'Commander', priority: '0.8', changefreq: 'weekly' },
+    { loc: '/commander-heures', name: 'Commander Pack Heures', priority: '0.7', changefreq: 'weekly' },
+    { loc: '/commander-maintenance', name: 'Commander Maintenance', priority: '0.7', changefreq: 'weekly' },
+    { loc: '/projets', name: 'Portfolio', priority: '0.8', changefreq: 'weekly' },
+    { loc: '/blog', name: 'Blog', priority: '0.8', changefreq: 'daily' },
+    { loc: '/villes-couvertes', name: 'Villes Couvertes', priority: '0.7', changefreq: 'weekly' },
+  ];
+
+  const downloadXMLSitemap = () => {
     const baseUrl = window.location.origin;
     const today = new Date().toISOString().split('T')[0];
 
-    const pages = [
-      { loc: '/', priority: '1.0', changefreq: 'daily' },
-      { loc: '/services', priority: '0.9', changefreq: 'weekly' },
-      { loc: '/tarifs', priority: '0.9', changefreq: 'weekly' },
-      { loc: '/a-propos', priority: '0.7', changefreq: 'monthly' },
-      { loc: '/contact', priority: '0.8', changefreq: 'monthly' },
-      { loc: '/commander', priority: '0.8', changefreq: 'weekly' },
-      { loc: '/commander-heures', priority: '0.7', changefreq: 'weekly' },
-      { loc: '/commander-maintenance', priority: '0.7', changefreq: 'weekly' },
-      { loc: '/projets', priority: '0.8', changefreq: 'weekly' },
-      { loc: '/blog', priority: '0.8', changefreq: 'daily' },
+    const allPages = [
+      ...staticPages.map(p => ({ loc: p.loc, priority: p.priority, changefreq: p.changefreq })),
+      ...cityPages.map(c => ({ loc: `/agence-web-${c.slug}`, priority: '0.6', changefreq: 'weekly' })),
+      ...blogPosts.map(p => ({ loc: `/blog/${p.slug}`, priority: '0.7', changefreq: 'monthly' })),
+      ...projects.map(p => ({ loc: `/projets/${p.slug}`, priority: '0.6', changefreq: 'monthly' })),
     ];
 
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -23,7 +77,7 @@ const Sitemap = () => {
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
         http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
-${pages.map(page => `  <url>
+${allPages.map(page => `  <url>
     <loc>${baseUrl}${page.loc}</loc>
     <lastmod>${today}</lastmod>
     <changefreq>${page.changefreq}</changefreq>
@@ -31,7 +85,6 @@ ${pages.map(page => `  <url>
   </url>`).join('\n')}
 </urlset>`;
 
-    // Créer un blob avec le XML et télécharger
     const blob = new Blob([xml], { type: 'application/xml' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -41,19 +94,167 @@ ${pages.map(page => `  <url>
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-
-    // Rediriger vers l'accueil après téléchargement
-    setTimeout(() => {
-      window.location.href = '/';
-    }, 100);
-  }, []);
+  };
 
   return (
-    <div className="min-h-screen bg-navy-dark flex items-center justify-center">
-      <div className="text-center">
-        <h1 className="text-white text-2xl mb-4">Génération du sitemap.xml...</h1>
-        <p className="text-gray-400">Le téléchargement va démarrer automatiquement.</p>
-      </div>
+    <div className="min-h-screen bg-navy-dark">
+      <Header />
+      
+      <main className="pt-32 pb-20">
+        <div className="container mx-auto px-4 max-w-6xl">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="text-center mb-12"
+          >
+            <h1 className="text-4xl md:text-5xl font-extrabold text-white mb-4">
+              Plan du <span className="text-gradient">Site</span>
+            </h1>
+            <p className="text-gray-400 max-w-2xl mx-auto mb-6">
+              Découvrez toutes les pages de notre site web
+            </p>
+            <Button onClick={downloadXMLSitemap} className="bg-primary hover:bg-primary/90">
+              <Download className="mr-2 h-4 w-4" />
+              Télécharger sitemap.xml
+            </Button>
+          </motion.div>
+
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {/* Static Pages */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.1 }}
+            >
+              <Card className="bg-navy-medium border-navy-light h-full">
+                <CardHeader>
+                  <CardTitle className="text-white flex items-center gap-2">
+                    <FileText className="h-5 w-5 text-primary" />
+                    Pages Principales
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ul className="space-y-2">
+                    {staticPages.map((page) => (
+                      <li key={page.loc}>
+                        <Link
+                          to={page.loc}
+                          className="text-gray-400 hover:text-primary transition-colors flex items-center gap-2 group"
+                        >
+                          <ExternalLink className="h-3 w-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+                          {page.name}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </CardContent>
+              </Card>
+            </motion.div>
+
+            {/* City Pages */}
+            {cityPages.length > 0 && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.2 }}
+              >
+                <Card className="bg-navy-medium border-navy-light h-full">
+                  <CardHeader>
+                    <CardTitle className="text-white flex items-center gap-2">
+                      <FileText className="h-5 w-5 text-primary" />
+                      Pages Villes ({cityPages.length})
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <ul className="space-y-2 max-h-96 overflow-y-auto">
+                      {cityPages.map((city) => (
+                        <li key={city.slug}>
+                          <Link
+                            to={`/agence-web-${city.slug}`}
+                            className="text-gray-400 hover:text-primary transition-colors flex items-center gap-2 group"
+                          >
+                            <ExternalLink className="h-3 w-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+                            Agence Web {city.nom}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            )}
+
+            {/* Blog Posts */}
+            {blogPosts.length > 0 && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.3 }}
+              >
+                <Card className="bg-navy-medium border-navy-light h-full">
+                  <CardHeader>
+                    <CardTitle className="text-white flex items-center gap-2">
+                      <FileText className="h-5 w-5 text-primary" />
+                      Articles Blog ({blogPosts.length})
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <ul className="space-y-2 max-h-96 overflow-y-auto">
+                      {blogPosts.map((post) => (
+                        <li key={post.slug}>
+                          <Link
+                            to={`/blog/${post.slug}`}
+                            className="text-gray-400 hover:text-primary transition-colors flex items-center gap-2 group"
+                          >
+                            <ExternalLink className="h-3 w-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+                            {post.title}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            )}
+
+            {/* Projects */}
+            {projects.length > 0 && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.4 }}
+              >
+                <Card className="bg-navy-medium border-navy-light h-full">
+                  <CardHeader>
+                    <CardTitle className="text-white flex items-center gap-2">
+                      <FileText className="h-5 w-5 text-primary" />
+                      Projets ({projects.length})
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <ul className="space-y-2 max-h-96 overflow-y-auto">
+                      {projects.map((project) => (
+                        <li key={project.slug}>
+                          <Link
+                            to={`/projets/${project.slug}`}
+                            className="text-gray-400 hover:text-primary transition-colors flex items-center gap-2 group"
+                          >
+                            <ExternalLink className="h-3 w-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+                            {project.title}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            )}
+          </div>
+        </div>
+      </main>
+
+      <Footer />
     </div>
   );
 };
