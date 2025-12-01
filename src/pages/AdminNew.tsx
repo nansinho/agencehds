@@ -1,0 +1,105 @@
+import { useEffect } from "react";
+import { useNavigate, Routes, Route } from "react-router-dom";
+import { useAuth } from "@/hooks/useAuth";
+import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { AdminSidebar } from "@/components/admin/AdminSidebar";
+import { Button } from "@/components/ui/button";
+import { LogOut, Menu, Eye } from "lucide-react";
+import { toast } from "sonner";
+import { AdminThemeProvider } from "@/contexts/AdminThemeContext";
+import AdminDashboard from "./admin/AdminDashboard";
+import AdminProjects from "@/components/admin/AdminProjects";
+import AdminTickets from "@/components/admin/AdminTickets";
+import AdminBlog from "@/components/admin/AdminBlog";
+import AdminNewsletter from "@/components/admin/AdminNewsletter";
+import AdminInvoices from "@/components/admin/AdminInvoices";
+import AdminPricing from "@/components/admin/AdminPricing";
+import AdminAnalytics from "@/components/admin/AdminAnalytics";
+import AdminSettings from "@/components/admin/AdminSettings";
+import AdminUsers from "@/components/admin/AdminUsers";
+import AdminOrders from "@/components/admin/AdminOrders";
+import AdminSEO from "@/components/admin/AdminSEO";
+import AdminSecurity from "./admin/AdminSecurity";
+import AdminAI from "./admin/AdminAI";
+import AdminContactMessages from "@/components/admin/AdminContactMessages";
+
+const AdminNew = () => {
+  const navigate = useNavigate();
+  const { user, isAdmin, loading: authLoading, signOut } = useAuth();
+
+  useEffect(() => {
+    if (!authLoading && !user) {
+      navigate("/login");
+    } else if (!authLoading && user && !isAdmin) {
+      toast.error("Accès refusé : vous n'êtes pas administrateur");
+      navigate("/");
+    }
+  }, [authLoading, user, isAdmin, navigate]);
+
+  const handleSignOut = async () => {
+    await signOut();
+    navigate("/login");
+  };
+
+  if (authLoading || !user || !isAdmin) {
+    return null;
+  }
+
+  return (
+    <AdminThemeProvider>
+      <SidebarProvider>
+        <div className="min-h-screen flex w-full bg-background" data-admin-container>
+          <AdminSidebar />
+          
+          <div className="flex-1 flex flex-col">
+            {/* Header */}
+            <header className="h-16 border-b border-border bg-card flex items-center justify-between px-6 sticky top-0 z-10">
+              <div className="flex items-center gap-4">
+                <SidebarTrigger className="lg:hidden">
+                  <Menu className="h-5 w-5" />
+                </SidebarTrigger>
+                <div>
+                  <h2 className="text-lg font-semibold text-foreground">Administration HDS</h2>
+                  <p className="text-sm text-muted-foreground">Bienvenue, Admin</p>
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <Button variant="outline" onClick={() => navigate("/")} size="sm">
+                  <Eye className="mr-2 h-4 w-4" />
+                  Voir le site
+                </Button>
+                <Button variant="outline" onClick={handleSignOut} size="sm">
+                  <LogOut className="mr-2 h-4 w-4" />
+                  Déconnexion
+                </Button>
+              </div>
+            </header>
+
+            {/* Main Content */}
+            <main className="flex-1 p-6 overflow-y-auto">
+              <Routes>
+                <Route path="/" element={<AdminDashboard />} />
+                <Route path="/analytics" element={<AdminAnalytics />} />
+                <Route path="/ai" element={<AdminAI />} />
+                <Route path="/projects" element={<AdminProjects />} />
+                <Route path="/blog" element={<AdminBlog />} />
+                <Route path="/seo" element={<AdminSEO />} />
+                <Route path="/orders" element={<AdminOrders />} />
+                <Route path="/tickets" element={<AdminTickets />} />
+                <Route path="/contact-messages" element={<AdminContactMessages />} />
+                <Route path="/invoices" element={<AdminInvoices />} />
+                <Route path="/users" element={<AdminUsers />} />
+                <Route path="/newsletter" element={<AdminNewsletter />} />
+                <Route path="/pricing" element={<AdminPricing />} />
+                <Route path="/settings" element={<AdminSettings />} />
+                <Route path="/security" element={<AdminSecurity />} />
+              </Routes>
+            </main>
+          </div>
+        </div>
+      </SidebarProvider>
+    </AdminThemeProvider>
+  );
+};
+
+export default AdminNew;

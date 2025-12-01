@@ -1,0 +1,464 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
+All colors MUST be HSL.
+*/
+
+@layer base {
+  :root {
+    --background: 215 45% 8%;
+    --foreground: 0 0% 100%;
+
+    --card: 215 35% 12%;
+    --card-foreground: 0 0% 100%;
+
+    --popover: 215 35% 12%;
+    --popover-foreground: 0 0% 100%;
+
+    --primary: 174 100% 40%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 215 30% 18%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 215 30% 18%;
+    --muted-foreground: 215 20% 65%;
+
+    --accent: 174 100% 40%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 215 30% 18%;
+    --input: 215 30% 18%;
+    --ring: 174 100% 40%;
+
+    --radius: 0.75rem;
+
+    /* Custom Design Tokens */
+    --navy-dark: 215 45% 8%;
+    --navy-medium: 215 35% 12%;
+    --navy-light: 215 30% 18%;
+    --teal: 174 100% 40%;
+    --teal-light: 174 100% 50%;
+    
+    /* Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(174 100% 40%), hsl(174 100% 50%));
+    --gradient-dark: linear-gradient(180deg, hsl(215 45% 8%), hsl(215 35% 12%));
+    
+    /* Shadows */
+    --shadow-glow: 0 0 40px hsl(174 100% 40% / 0.3);
+    --shadow-card: 0 4px 20px hsl(215 45% 8% / 0.1);
+    
+    /* Transitions */
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .dark {
+    --background: 215 45% 8%;
+    --foreground: 0 0% 100%;
+
+    --card: 215 35% 12%;
+    --card-foreground: 0 0% 100%;
+
+    --popover: 215 35% 12%;
+    --popover-foreground: 0 0% 100%;
+
+    --primary: 174 100% 40%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 215 30% 18%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 215 30% 18%;
+    --muted-foreground: 215 20% 65%;
+
+    --accent: 174 100% 40%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 215 30% 18%;
+    --input: 215 30% 18%;
+    --ring: 174 100% 50%;
+  }
+
+  /* Admin Theme - Light */
+  [data-admin-container].light {
+    --background: 0 0% 98%;
+    --foreground: 215 45% 12%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 215 45% 12%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 215 45% 12%;
+
+    --primary: 174 100% 40%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 215 20% 92%;
+    --secondary-foreground: 215 45% 12%;
+
+    --muted: 215 20% 95%;
+    --muted-foreground: 215 20% 40%;
+
+    --accent: 174 100% 40%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 215 20% 88%;
+    --input: 215 20% 88%;
+    --ring: 174 100% 40%;
+
+    --navy-dark: 215 45% 12%;
+    --navy-medium: 0 0% 100%;
+    --navy-light: 215 20% 92%;
+  }
+
+  /* Admin Theme - Dark */
+  [data-admin-container].dark {
+    --background: 215 45% 8%;
+    --foreground: 0 0% 100%;
+
+    --card: 215 35% 12%;
+    --card-foreground: 0 0% 100%;
+
+    --popover: 215 35% 12%;
+    --popover-foreground: 0 0% 100%;
+
+    --primary: 174 100% 40%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 215 30% 18%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 215 30% 18%;
+    --muted-foreground: 215 20% 65%;
+
+    --accent: 174 100% 40%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 215 30% 18%;
+    --input: 215 30% 18%;
+    --ring: 174 100% 50%;
+
+    --navy-dark: 215 45% 8%;
+    --navy-medium: 215 35% 12%;
+    --navy-light: 215 30% 18%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-family: 'Sora', sans-serif;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Sora', sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  /* Article Content Styles - Pour l'affichage des articles sur le blog */
+  .article-content {
+    @apply text-foreground;
+    font-size: 1.0625rem;
+    line-height: 1.75;
+  }
+
+  .article-content h1 {
+    @apply text-4xl font-bold text-foreground mt-12 mb-6 leading-tight;
+  }
+
+  .article-content h2 {
+    @apply text-3xl font-bold text-foreground mt-12 mb-6 pb-3 border-b-2 border-primary/20 leading-tight;
+  }
+
+  .article-content h3 {
+    @apply text-2xl font-semibold text-foreground mt-10 mb-5 leading-tight;
+  }
+
+  .article-content h4 {
+    @apply text-xl font-semibold text-foreground mt-8 mb-4 leading-tight;
+  }
+
+  .article-content p {
+    @apply text-foreground leading-relaxed mb-6 text-[1.0625rem];
+  }
+
+  .article-content strong,
+  .article-content b {
+    @apply font-bold text-foreground;
+  }
+
+  .article-content em,
+  .article-content i {
+    @apply italic;
+  }
+
+  .article-content a {
+    @apply text-primary font-semibold underline decoration-primary/30 hover:decoration-primary transition-all hover:text-primary/80;
+  }
+
+  .article-content ul,
+  .article-content ol {
+    @apply my-6 space-y-3 ml-6;
+  }
+
+  .article-content ul {
+    @apply list-disc;
+  }
+
+  .article-content ol {
+    @apply list-decimal;
+  }
+
+  .article-content li {
+    @apply text-foreground leading-relaxed pl-2;
+  }
+
+  .article-content li::marker {
+    @apply text-primary;
+  }
+
+  .article-content blockquote {
+    @apply border-l-4 border-primary pl-6 py-4 my-6 italic bg-muted/30 rounded-r-lg;
+  }
+
+  .article-content code {
+    @apply bg-muted px-2 py-1 rounded text-sm font-mono;
+  }
+
+  .article-content pre {
+    @apply bg-muted p-4 rounded-lg my-6 overflow-x-auto;
+  }
+
+  .article-content pre code {
+    @apply bg-transparent p-0;
+  }
+
+  .article-content img {
+    @apply rounded-lg my-8 shadow-lg max-w-full h-auto;
+  }
+
+  .article-content hr {
+    @apply my-10 border-border;
+  }
+
+  .article-content table {
+    @apply w-full my-6 border-collapse;
+  }
+
+  .article-content th,
+  .article-content td {
+    @apply border border-border px-4 py-2 text-left;
+  }
+
+  .article-content th {
+    @apply bg-muted font-semibold;
+  }
+
+  /* React Quill Editor Styles */
+  .ql-toolbar {
+    @apply border-border bg-secondary/50 rounded-t-md;
+  }
+
+  .ql-container {
+    @apply border-border bg-background rounded-b-md;
+    min-height: 300px;
+  }
+
+  .ql-editor {
+    @apply text-foreground;
+    min-height: 300px;
+  }
+
+  .ql-editor h1 {
+    @apply text-3xl font-bold text-foreground mt-6 mb-4;
+  }
+
+  .ql-editor h2 {
+    @apply text-2xl font-bold text-foreground mt-6 mb-3;
+  }
+
+  .ql-editor h3 {
+    @apply text-xl font-semibold text-foreground mt-4 mb-2;
+  }
+
+  .ql-editor p {
+    @apply text-muted-foreground mb-3;
+  }
+
+  .ql-editor strong {
+    @apply font-bold text-foreground;
+  }
+
+  .ql-editor a {
+    @apply text-primary hover:underline;
+  }
+
+  .ql-editor ul, .ql-editor ol {
+    @apply my-4 space-y-2;
+  }
+
+  .ql-editor li {
+    @apply text-muted-foreground leading-7;
+  }
+
+  .ql-toolbar button {
+    @apply hover:bg-primary/10 transition-colors;
+  }
+
+  .ql-toolbar button.ql-active {
+    @apply bg-primary/20;
+  }
+
+  .ql-snow .ql-stroke {
+    @apply stroke-foreground;
+  }
+
+  .ql-snow .ql-fill {
+    @apply fill-foreground;
+  }
+
+  .ql-snow .ql-picker-label {
+    @apply text-foreground;
+  }
+
+  .ql-snow .ql-picker-options {
+    @apply bg-card border-border;
+  }
+}
+
+@layer utilities {
+  .text-gradient {
+    @apply bg-gradient-to-r from-teal-400 to-teal-500 bg-clip-text text-transparent;
+  }
+  
+  .glow-teal {
+    text-shadow: 0 0 20px hsl(174 100% 40% / 0.5);
+  }
+  
+  .section-dark {
+    @apply bg-[hsl(var(--navy-dark))];
+  }
+  
+  .section-navy {
+    @apply bg-[hsl(var(--navy-medium))];
+  }
+}
+
+/* Accessibility Styles */
+@layer base {
+  /* High Contrast Mode */
+  .high-contrast {
+    --background: 0 0% 0%;
+    --foreground: 0 0% 100%;
+    --card: 0 0% 10%;
+    --primary: 174 100% 50%;
+    --border: 0 0% 100%;
+  }
+
+  .high-contrast * {
+    border-color: hsl(var(--border)) !important;
+  }
+
+  /* Increased Line Spacing */
+  .increased-spacing p,
+  .increased-spacing li,
+  .increased-spacing span {
+    line-height: 1.8 !important;
+    letter-spacing: 0.05em !important;
+  }
+
+  .increased-spacing h1,
+  .increased-spacing h2,
+  .increased-spacing h3,
+  .increased-spacing h4 {
+    line-height: 1.5 !important;
+    margin-bottom: 1rem !important;
+  }
+
+  /* Reduced Motion */
+  .reduce-motion *,
+  .reduce-motion *::before,
+  .reduce-motion *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  /* Focus Visible for Keyboard Navigation */
+  *:focus-visible {
+    outline: 3px solid hsl(var(--primary));
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* Skip to content link */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+
+  .sr-only:focus {
+    position: fixed;
+    width: auto;
+    height: auto;
+    padding: 0.5rem 1rem;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+  }
+}
+
+/* Custom Scrollbar Styles */
+@layer base {
+  /* Webkit Browsers (Chrome, Safari, Edge) */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-navy-dark rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-primary/30 rounded-full;
+    transition: background-color 0.2s ease;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-primary/50;
+  }
+
+  /* Firefox */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(174 100% 40% / 0.3) hsl(215 45% 8%);
+  }
+}
