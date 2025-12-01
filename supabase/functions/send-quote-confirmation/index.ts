@@ -7,6 +7,33 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
+// Simple in-memory rate limiting (5 requests per hour per IP)
+const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
+const RATE_LIMIT_MAX = 5;
+const RATE_LIMIT_WINDOW = 60 * 60 * 1000; // 1 hour in milliseconds
+
+function checkRateLimit(ip: string): { allowed: boolean; remaining: number } {
+  const now = Date.now();
+  const record = rateLimitMap.get(ip);
+
+  // Clean up old entries
+  if (record && now > record.resetTime) {
+    rateLimitMap.delete(ip);
+  }
+
+  if (!record || now > record.resetTime) {
+    rateLimitMap.set(ip, { count: 1, resetTime: now + RATE_LIMIT_WINDOW });
+    return { allowed: true, remaining: RATE_LIMIT_MAX - 1 };
+  }
+
+  if (record.count >= RATE_LIMIT_MAX) {
+    return { allowed: false, remaining: 0 };
+  }
+
+  record.count++;
+  return { allowed: true, remaining: RATE_LIMIT_MAX - record.count };
+}
+
 interface QuoteConfirmationRequest {
   quoteId: string;
   contactEmail: string;
@@ -319,9 +346,66 @@ const handler = async (req: Request): Promise<Response> => {
   }
 
   try {
+    // Rate limiting based on IP
+    const clientIP = req.headers.get('x-forwarded-for')?.split(',')[0].trim() || 
+                     req.headers.get('x-real-ip') || 
+                     'unknown';
+    
+    const rateLimitCheck = checkRateLimit(clientIP);
+    
+    if (!rateLimitCheck.allowed) {
+      console.warn(`Rate limit exceeded for IP: ${clientIP}`);
+      return new Response(
+        JSON.stringify({ 
+          error: "Trop de demandes. Veuillez réessayer plus tard.",
+          remaining: 0
+        }),
+        {
+          status: 429,
+          headers: {
+            "Content-Type": "application/json",
+            "X-RateLimit-Remaining": "0",
+            "X-RateLimit-Reset": String(rateLimitMap.get(clientIP)?.resetTime || Date.now()),
+            ...corsHeaders,
+          },
+        }
+      );
+    }
+
+    console.log(`Rate limit check passed for IP ${clientIP}: ${rateLimitCheck.remaining} requests remaining`);
+
     const requestData: QuoteConfirmationRequest = await req.json();
 
-    console.log(`Processing quote confirmation for: ${requestData.contactEmail}`);
+    // Validate quoteId exists in database
+    const supabaseClient = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
+    );
+
+    const { data: quoteExists, error: quoteError } = await supabaseClient
+      .from('quote_requests')
+      .select('id')
+      .eq('id', requestData.quoteId)
+      .single();
+
+    if (quoteError || !quoteExists) {
+      console.error(`Invalid quoteId: ${requestData.quoteId}`, quoteError);
+      return new Response(
+        JSON.stringify({ 
+          error: "ID de devis invalide",
+          quoteId: requestData.quoteId
+        }),
+        {
+          status: 400,
+          headers: {
+            "Content-Type": "application/json",
+            ...corsHeaders,
+          },
+        }
+      );
+    }
+
+    console.log(`Processing quote confirmation for: ${requestData.contactEmail} (quoteId: ${requestData.quoteId})`);
 
     // Get SMTP user email
     const smtpUser = Deno.env.get("SMTP_USER");
@@ -332,12 +416,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     console.log(`Using SMTP authenticated email: ${smtpUser}`);
 
-    // Initialize Supabase client to get email settings
-    const supabaseClient = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
-    );
-
+    // Get email settings (reuse supabaseClient from validation)
     const { data: emailSettings, error: settingsError } = await supabaseClient
       .from('email_settings')
       .select('*')
@@ -390,6 +469,7 @@ const handler = async (req: Request): Promise<Response> => {
         status: 200,
         headers: {
           "Content-Type": "application/json",
+          "X-RateLimit-Remaining": String(rateLimitCheck.remaining),
           ...corsHeaders,
         },
       }
