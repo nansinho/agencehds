@@ -5,10 +5,12 @@ import { Sparkles } from "lucide-react";
 interface PageHeroProps {
   title: string | { white?: string; gradient: string };
   subtitle?: string;
+  description?: string;
   icon?: ReactNode;
+  backgroundImage?: string;
 }
 
-const PageHero = ({ title, subtitle, icon }: PageHeroProps) => {
+const PageHero = ({ title, subtitle, description, icon, backgroundImage }: PageHeroProps) => {
   const renderTitle = () => {
     if (typeof title === 'string') {
       return <span className="text-gradient">{title}</span>;
@@ -23,6 +25,18 @@ const PageHero = ({ title, subtitle, icon }: PageHeroProps) => {
 
   return (
     <section className="relative py-24 md:py-32 overflow-hidden bg-gradient-to-b from-navy-dark via-navy-medium to-navy-dark">
+      {/* Background Image */}
+      {backgroundImage && (
+        <div className="absolute inset-0">
+          <img 
+            src={backgroundImage} 
+            alt="" 
+            className="w-full h-full object-cover opacity-30"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-navy-dark/80 via-navy-medium/90 to-navy-dark/80" />
+        </div>
+      )}
+      
       {/* Animated grid background */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#1e293b_1px,transparent_1px),linear-gradient(to_bottom,#1e293b_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_0%,#000_70%,transparent_110%)] opacity-20" />
       
@@ -133,7 +147,7 @@ const PageHero = ({ title, subtitle, icon }: PageHeroProps) => {
             {renderTitle()}
           </motion.h1>
           
-          {subtitle && (
+          {(subtitle || description) && (
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -141,7 +155,7 @@ const PageHero = ({ title, subtitle, icon }: PageHeroProps) => {
               className="relative"
             >
               <p className="text-xl md:text-2xl text-gray-300 max-w-3xl mx-auto leading-relaxed font-light">
-                {subtitle}
+                {subtitle || description}
               </p>
               {/* Underline accent */}
               <motion.div

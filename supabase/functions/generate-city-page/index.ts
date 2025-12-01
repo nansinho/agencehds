@@ -44,30 +44,55 @@ Génère du contenu optimisé SEO pour une page dédiée à la ville de ${nom} (
 
 Contexte :
 - HDS est une agence de développement web qui crée des sites internet et applications web sur mesure
-- Services : sites web sur mesure, e-commerce, applications web, maintenance
-- Technologies : React, WordPress, IA, solutions modernes
-- Zone d'intervention : toute la France, avec une présence dans ${nom}
+- Services : sites web sur mesure, e-commerce, applications web, maintenance, hébergement, SEO
+- Technologies : React, WordPress, IA, solutions modernes et performantes
+- Zone d'intervention : toute la France, avec une présence et expertise locale à ${nom}
+- Spécialités : design sur mesure, performance web, accessibilité, référencement naturel
 
 Génère un contenu structuré en HTML avec :
 
-1. Un titre principal H1 accrocheur (max 60 caractères)
-2. Une introduction de 2-3 paragraphes présentant HDS et son expertise à ${nom}
-3. Une section "Nos services à ${nom}" avec 4-5 services clés
-4. Une section "Pourquoi choisir HDS à ${nom}" avec 3-4 avantages
-5. Une section "Nos réalisations dans la région ${region}" 
-6. Un paragraphe de conclusion avec appel à l'action
+1. Un titre principal H1 accrocheur mentionnant ${nom} (max 60 caractères)
+2. Une introduction captivante de 3-4 paragraphes :
+   - Présenter HDS et sa mission
+   - Expliquer pourquoi nous sommes le partenaire idéal à ${nom}
+   - Mentionner des détails locaux pertinents (économie, tissu entrepreneurial de ${region})
+3. Une section "Nos services à ${nom}" avec 5-6 services détaillés :
+   - Création de sites vitrine et e-commerce
+   - Applications web sur mesure
+   - Refonte et modernisation
+   - Maintenance et support technique
+   - Hébergement et performance
+   - SEO et stratégie digitale
+4. Une section "Pourquoi choisir HDS à ${nom}" avec 4-5 avantages concrets :
+   - Expertise technique et créative
+   - Accompagnement personnalisé
+   - Technologies modernes et performantes
+   - Support réactif et proximité
+   - Tarifs transparents et compétitifs
+5. Une section "Notre expertise dans ${region}" :
+   - Types de projets réalisés dans la région
+   - Secteurs d'activité accompagnés
+   - Témoignages clients (génériques mais crédibles)
+6. Une section "Technologies et méthodologie" :
+   - React, TypeScript, Tailwind CSS
+   - WordPress, WooCommerce
+   - Hébergement performant
+   - Approche agile et itérative
+7. Un appel à l'action fort avec coordonnées et invitation au contact
 
 Important :
-- Utilise un ton professionnel mais accessible
-- Intègre naturellement des mots-clés locaux (${nom}, ${departement}, ${region})
-- Reste authentique et évite le sur-optimisation
-- Structure avec des balises HTML sémantiques (h2, h3, p, ul, li)
-- Max 800-1000 mots
-- Classes Tailwind : text-xl, font-semibold, mb-4 pour h2, etc.
+- Ton professionnel mais chaleureux et accessible
+- Intégration naturelle des mots-clés locaux (${nom}, ${departement}, ${region}, "agence web", "développement")
+- Exemples concrets et cas d'usage réels
+- Éviter le jargon technique excessif
+- Structure HTML sémantique (h1, h2, h3, p, ul, li, section)
+- Classes Tailwind : text-2xl font-bold mb-6 pour h2, text-xl font-semibold mb-4 pour h3, mb-4 pour p, etc.
+- Longueur : 1200-1500 mots pour un contenu riche
+- Aucun contenu générique type "Lorem ipsum" ou placeholder
 
 Retourne UNIQUEMENT le HTML, sans balises <html>, <head> ou <body>.`;
 
-    console.log('Calling Lovable AI...');
+    console.log('Calling Lovable AI for content generation...');
     const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
       method: 'POST',
       headers: {
@@ -77,7 +102,7 @@ Retourne UNIQUEMENT le HTML, sans balises <html>, <head> ou <body>.`;
       body: JSON.stringify({
         model: 'google/gemini-2.5-flash',
         messages: [
-          { role: 'system', content: 'Tu es un rédacteur web SEO expert. Réponds uniquement avec du HTML bien structuré.' },
+          { role: 'system', content: 'Tu es un rédacteur web SEO expert. Réponds uniquement avec du HTML bien structuré et professionnel.' },
           { role: 'user', content: prompt }
         ],
       }),
@@ -94,6 +119,37 @@ Retourne UNIQUEMENT le HTML, sans balises <html>, <head> ou <body>.`;
 
     const aiData = await aiResponse.json();
     const contenu = aiData.choices[0].message.content;
+
+    // Generate hero image with AI
+    console.log('Generating hero image...');
+    const heroImagePrompt = `Create a beautiful, professional hero image for a web agency landing page about ${nom}, France. 
+    Style: modern, clean, vibrant. 
+    Elements: abstract representation of ${nom} with digital/tech elements (code, web design), professional color palette (blues, purples, modern gradients).
+    No text, no logos, just visual atmosphere. High quality, 16:9 landscape format.`;
+
+    const heroImageResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${LOVABLE_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'google/gemini-2.5-flash-image',
+        messages: [
+          { role: 'user', content: heroImagePrompt }
+        ],
+        modalities: ['image', 'text']
+      }),
+    });
+
+    let heroImage = null;
+    if (heroImageResponse.ok) {
+      const heroImageData = await heroImageResponse.json();
+      heroImage = heroImageData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+      console.log('Hero image generated successfully');
+    } else {
+      console.error('Failed to generate hero image:', await heroImageResponse.text());
+    }
 
     // Generate meta title and description
     const metaTitle = `Agence Web HDS à ${nom} | Création de Sites Internet ${departement}`;
@@ -135,6 +191,8 @@ Retourne UNIQUEMENT le HTML, sans balises <html>, <head> ou <body>.`;
         meta_title: metaTitle,
         meta_description: metaDescription,
         liens_externes: liensExternes,
+        hero_image: heroImage,
+        service_images: [],
         statut: 'draft'
       })
       .select()

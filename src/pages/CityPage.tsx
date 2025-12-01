@@ -23,6 +23,8 @@ interface CityPage {
   meta_title: string;
   meta_description: string;
   liens_externes: any;
+  hero_image?: string;
+  service_images?: any;
 }
 
 const CityPage = () => {
@@ -129,6 +131,17 @@ const CityPage = () => {
                 </BreadcrumbItem>
               </BreadcrumbList>
             </Breadcrumb>
+
+            {/* Hero Image Section */}
+            {city.hero_image && (
+              <div className="mb-12 rounded-2xl overflow-hidden">
+                <img 
+                  src={city.hero_image} 
+                  alt={`Agence Web ${city.nom}`}
+                  className="w-full h-64 md:h-96 object-cover"
+                />
+              </div>
+            )}
 
             {/* Hero Header */}
             <div className="mb-12 text-center">
