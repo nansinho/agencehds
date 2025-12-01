@@ -65,29 +65,45 @@ Crawl-delay: 1`;
     setRobotsContent(robotsTxt);
   };
 
-  // Set proper content type for text
+  // Replace entire page with raw text
   useEffect(() => {
     if (robotsContent) {
-      // Replace page content with raw text
-      document.open();
-      document.write(`<pre style="font-family: monospace; white-space: pre-wrap;">${robotsContent}</pre>`);
-      document.close();
+      // Clear all HTML and write raw text
+      const html = document.documentElement;
+      html.innerHTML = '';
+      
+      const head = document.createElement('head');
+      const meta = document.createElement('meta');
+      meta.setAttribute('http-equiv', 'Content-Type');
+      meta.setAttribute('content', 'text/plain; charset=utf-8');
+      head.appendChild(meta);
+      
+      const body = document.createElement('body');
+      body.style.margin = '0';
+      body.style.padding = '20px';
+      body.style.fontFamily = 'monospace';
+      body.style.whiteSpace = 'pre-wrap';
+      body.textContent = robotsContent;
+      
+      html.appendChild(head);
+      html.appendChild(body);
     }
   }, [robotsContent]);
 
-  return (
-    <pre style={{ 
-      padding: '20px', 
-      backgroundColor: '#1e1e1e', 
-      color: '#d4d4d4',
-      fontFamily: 'monospace',
-      fontSize: '14px',
-      overflow: 'auto',
-      maxWidth: '100vw'
-    }}>
-      {robotsContent || 'Génération du robots.txt...'}
-    </pre>
-  );
+  if (!robotsContent) {
+    return (
+      <div style={{ 
+        padding: '20px', 
+        backgroundColor: '#1e1e1e', 
+        color: '#d4d4d4',
+        fontFamily: 'monospace'
+      }}>
+        Génération du robots.txt...
+      </div>
+    );
+  }
+
+  return null;
 };
 
 export default RobotsTxt;

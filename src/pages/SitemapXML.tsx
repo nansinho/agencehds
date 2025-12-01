@@ -122,29 +122,44 @@ ${routes.map(route => `  <url>
     }
   };
 
-  // Set proper content type for XML
+  // Replace entire page with raw XML
   useEffect(() => {
     if (xmlContent) {
-      // Replace page content with raw XML
-      document.open();
-      document.write(xmlContent);
-      document.close();
+      // Clear all HTML and write raw XML
+      const html = document.documentElement;
+      html.innerHTML = '';
+      
+      const head = document.createElement('head');
+      const meta = document.createElement('meta');
+      meta.setAttribute('http-equiv', 'Content-Type');
+      meta.setAttribute('content', 'application/xml; charset=utf-8');
+      head.appendChild(meta);
+      
+      const body = document.createElement('body');
+      body.style.margin = '0';
+      body.style.padding = '0';
+      body.style.fontFamily = 'monospace';
+      body.textContent = xmlContent;
+      
+      html.appendChild(head);
+      html.appendChild(body);
     }
   }, [xmlContent]);
 
-  return (
-    <pre style={{ 
-      padding: '20px', 
-      backgroundColor: '#1e1e1e', 
-      color: '#d4d4d4',
-      fontFamily: 'monospace',
-      fontSize: '14px',
-      overflow: 'auto',
-      maxWidth: '100vw'
-    }}>
-      {xmlContent || 'Génération du sitemap...'}
-    </pre>
-  );
+  if (!xmlContent) {
+    return (
+      <div style={{ 
+        padding: '20px', 
+        backgroundColor: '#1e1e1e', 
+        color: '#d4d4d4',
+        fontFamily: 'monospace'
+      }}>
+        Génération du sitemap XML...
+      </div>
+    );
+  }
+
+  return null;
 };
 
 export default SitemapXML;
