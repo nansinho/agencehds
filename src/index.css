@@ -462,3 +462,38 @@ All colors MUST be HSL.
     scrollbar-color: hsl(174 100% 40% / 0.3) hsl(215 45% 8%);
   }
 }
+
+/* High Contrast Mode */
+.high-contrast {
+  --background: 0 0% 0%;
+  --foreground: 0 0% 100%;
+  --card: 0 0% 10%;
+  --card-foreground: 0 0% 100%;
+  --primary: 174 100% 50%;
+  --muted: 0 0% 20%;
+  --muted-foreground: 0 0% 85%;
+  --border: 0 0% 30%;
+}
+
+.high-contrast body {
+  background: hsl(0 0% 0%);
+  color: hsl(0 0% 100%);
+}
+
+.high-contrast .text-gray-400,
+.high-contrast .text-gray-500,
+.high-contrast .text-gray-600 {
+  color: hsl(0 0% 90%) !important;
+}
+
+.high-contrast button,
+.high-contrast a {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+
+.high-contrast button:focus,
+.high-contrast a:focus {
+  outline: 3px solid hsl(174 100% 50%);
+  outline-offset: 2px;
+}

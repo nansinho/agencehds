@@ -1,6 +1,17 @@
-import { useState } from "react";
-import { Volume2, VolumeX, Accessibility } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Volume2, VolumeX, Settings, Type, Contrast, Gauge, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Slider } from "@/components/ui/slider";
+import { Switch } from "@/components/ui/switch";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Tooltip,
@@ -9,18 +20,82 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
+interface AccessibilitySettings {
+  fontSize: number;
+  lineHeight: number;
+  contrast: number;
+  dyslexicFont: boolean;
+  speechRate: number;
+  highContrast: boolean;
+}
+
+const STORAGE_KEY = 'accessibility-settings';
+
+const defaultSettings: AccessibilitySettings = {
+  fontSize: 16,
+  lineHeight: 1.6,
+  contrast: 1,
+  dyslexicFont: false,
+  speechRate: 0.9,
+  highContrast: false,
+};
+
 const AccessibilityButton = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [showPanel, setShowPanel] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [settings, setSettings] = useState<AccessibilitySettings>(() => {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved ? JSON.parse(saved) : defaultSettings;
+  });
+
+  // Appliquer les paramètres sauvegardés au chargement
+  useEffect(() => {
+    applySettings(settings);
+  }, []);
+
+  // Sauvegarder les paramètres
+  const saveSettings = (newSettings: AccessibilitySettings) => {
+    setSettings(newSettings);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(newSettings));
+    applySettings(newSettings);
+  };
+
+  // Appliquer les paramètres visuels
+  const applySettings = (settings: AccessibilitySettings) => {
+    const root = document.documentElement;
+    const body = document.body;
+
+    root.style.fontSize = `${settings.fontSize}px`;
+    body.style.lineHeight = `${settings.lineHeight}`;
+    body.style.filter = `contrast(${settings.contrast})`;
+
+    if (settings.dyslexicFont) {
+      body.style.fontFamily = "'Comic Sans MS', 'OpenDyslexic', cursive, sans-serif";
+    } else {
+      body.style.fontFamily = '';
+    }
+
+    if (settings.highContrast) {
+      root.classList.add('high-contrast');
+      body.style.filter = 'contrast(1.3) brightness(1.1)';
+    } else {
+      root.classList.remove('high-contrast');
+    }
+  };
+
+  // Réinitialiser les paramètres
+  const resetSettings = () => {
+    saveSettings(defaultSettings);
+  };
 
   const speak = (text: string) => {
     if ('speechSynthesis' in window) {
-      // Arrêter toute lecture en cours
       window.speechSynthesis.cancel();
       
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = 'fr-FR';
-      utterance.rate = 0.9;
+      utterance.rate = settings.speechRate;
       utterance.pitch = 1;
       
       utterance.onstart = () => setIsSpeaking(true);
@@ -41,101 +116,151 @@ const AccessibilityButton = () => {
   const readPage = () => {
     const mainContent = document.querySelector('main');
     if (mainContent) {
-      // Extraire le texte visible
       const text = mainContent.innerText
         .replace(/\s+/g, ' ')
         .trim()
-        .substring(0, 5000); // Limiter à 5000 caractères
+        .substring(0, 5000);
       speak(text);
     }
   };
 
-  const enableSimplifiedMode = () => {
-    // Augmenter la taille du texte
-    document.documentElement.style.fontSize = '18px';
-    // Augmenter l'espacement des lignes
-    document.body.style.lineHeight = '1.8';
-    // Améliorer le contraste
-    document.body.style.filter = 'contrast(1.1)';
-  };
-
-  const disableSimplifiedMode = () => {
-    document.documentElement.style.fontSize = '';
-    document.body.style.lineHeight = '';
-    document.body.style.filter = '';
-  };
-
   return (
     <TooltipProvider>
-      <div className="fixed bottom-6 left-6 z-50 flex flex-col gap-3">
+      <div className="fixed bottom-6 left-6 z-50 flex items-end gap-4">
+        {/* Panneau de paramètres */}
         <AnimatePresence>
-          {isOpen && (
-            <>
-              {/* Bouton Mode Simplifié */}
-              <motion.div
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-                transition={{ delay: 0.1 }}
-              >
-                <Tooltip>
-                  <TooltipTrigger asChild>
+          {showPanel && (
+            <motion.div
+              initial={{ opacity: 0, x: -20, scale: 0.95 }}
+              animate={{ opacity: 1, x: 0, scale: 1 }}
+              exit={{ opacity: 0, x: -20, scale: 0.95 }}
+              transition={{ duration: 0.2 }}
+            >
+              <Card className="w-80 p-6 bg-navy-light border-primary/30 shadow-2xl">
+                <div className="space-y-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                      <Eye className="h-5 w-5 text-primary" />
+                      Accessibilité
+                    </h3>
                     <Button
-                      size="icon"
-                      className="w-14 h-14 rounded-full bg-navy-light hover:bg-primary shadow-xl border-2 border-primary/50"
-                      onClick={() => {
-                        const isEnabled = document.documentElement.style.fontSize === '18px';
-                        if (isEnabled) {
-                          disableSimplifiedMode();
-                        } else {
-                          enableSimplifiedMode();
-                        }
-                      }}
-                      aria-label="Activer/désactiver le mode de lecture simplifié"
+                      variant="ghost"
+                      size="sm"
+                      onClick={resetSettings}
+                      className="text-xs text-gray-400 hover:text-white"
                     >
-                      <Accessibility className="h-6 w-6 text-white" />
+                      Réinitialiser
                     </Button>
-                  </TooltipTrigger>
-                  <TooltipContent side="right">
-                    <p>Mode lecture simplifiée</p>
-                  </TooltipContent>
-                </Tooltip>
-              </motion.div>
+                  </div>
 
-              {/* Bouton Lecture Audio */}
-              <motion.div
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-                transition={{ delay: 0.05 }}
-              >
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      size="icon"
-                      className="w-14 h-14 rounded-full bg-navy-light hover:bg-primary shadow-xl border-2 border-primary/50"
-                      onClick={() => {
-                        if (isSpeaking) {
-                          stopSpeaking();
-                        } else {
-                          readPage();
-                        }
-                      }}
-                      aria-label={isSpeaking ? "Arrêter la lecture audio" : "Lire le contenu de la page"}
-                    >
-                      {isSpeaking ? (
-                        <VolumeX className="h-6 w-6 text-white animate-pulse" />
-                      ) : (
-                        <Volume2 className="h-6 w-6 text-white" />
-                      )}
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent side="right">
-                    <p>{isSpeaking ? "Arrêter la lecture" : "Lire la page"}</p>
-                  </TooltipContent>
-                </Tooltip>
-              </motion.div>
-            </>
+                  {/* Taille de police */}
+                  <div className="space-y-3">
+                    <Label className="text-white flex items-center gap-2">
+                      <Type className="h-4 w-4" />
+                      Taille du texte: {settings.fontSize}px
+                    </Label>
+                    <Slider
+                      value={[settings.fontSize]}
+                      onValueChange={([value]) => saveSettings({ ...settings, fontSize: value })}
+                      min={14}
+                      max={24}
+                      step={1}
+                      className="w-full"
+                    />
+                  </div>
+
+                  {/* Espacement des lignes */}
+                  <div className="space-y-3">
+                    <Label className="text-white flex items-center gap-2">
+                      <Type className="h-4 w-4" />
+                      Espacement: {settings.lineHeight.toFixed(1)}
+                    </Label>
+                    <Slider
+                      value={[settings.lineHeight]}
+                      onValueChange={([value]) => saveSettings({ ...settings, lineHeight: value })}
+                      min={1.2}
+                      max={2.5}
+                      step={0.1}
+                      className="w-full"
+                    />
+                  </div>
+
+                  {/* Contraste */}
+                  <div className="space-y-3">
+                    <Label className="text-white flex items-center gap-2">
+                      <Contrast className="h-4 w-4" />
+                      Contraste: {settings.contrast.toFixed(1)}
+                    </Label>
+                    <Slider
+                      value={[settings.contrast]}
+                      onValueChange={([value]) => saveSettings({ ...settings, contrast: value })}
+                      min={0.8}
+                      max={1.5}
+                      step={0.1}
+                      className="w-full"
+                    />
+                  </div>
+
+                  {/* Vitesse de lecture */}
+                  <div className="space-y-3">
+                    <Label className="text-white flex items-center gap-2">
+                      <Gauge className="h-4 w-4" />
+                      Vitesse audio: {settings.speechRate.toFixed(1)}x
+                    </Label>
+                    <Slider
+                      value={[settings.speechRate]}
+                      onValueChange={([value]) => saveSettings({ ...settings, speechRate: value })}
+                      min={0.5}
+                      max={2}
+                      step={0.1}
+                      className="w-full"
+                    />
+                  </div>
+
+                  {/* Police dyslexie */}
+                  <div className="flex items-center justify-between">
+                    <Label className="text-white">Police dyslexie</Label>
+                    <Switch
+                      checked={settings.dyslexicFont}
+                      onCheckedChange={(checked) => saveSettings({ ...settings, dyslexicFont: checked })}
+                    />
+                  </div>
+
+                  {/* Contraste élevé */}
+                  <div className="flex items-center justify-between">
+                    <Label className="text-white">Contraste élevé</Label>
+                    <Switch
+                      checked={settings.highContrast}
+                      onCheckedChange={(checked) => saveSettings({ ...settings, highContrast: checked })}
+                    />
+                  </div>
+
+                  {/* Bouton lecture audio */}
+                  <Button
+                    className="w-full bg-primary hover:bg-primary/90"
+                    onClick={() => {
+                      if (isSpeaking) {
+                        stopSpeaking();
+                      } else {
+                        readPage();
+                      }
+                    }}
+                  >
+                    {isSpeaking ? (
+                      <>
+                        <VolumeX className="h-4 w-4 mr-2" />
+                        Arrêter la lecture
+                      </>
+                    ) : (
+                      <>
+                        <Volume2 className="h-4 w-4 mr-2" />
+                        Lire la page
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </Card>
+            </motion.div>
           )}
         </AnimatePresence>
 
@@ -149,16 +274,16 @@ const AccessibilityButton = () => {
               <Button
                 size="icon"
                 className="w-16 h-16 rounded-full bg-primary hover:bg-primary/90 shadow-2xl border-2 border-white/20"
-                onClick={() => setIsOpen(!isOpen)}
-                aria-label="Ouvrir le menu d'accessibilité"
-                aria-expanded={isOpen}
+                onClick={() => setShowPanel(!showPanel)}
+                aria-label="Ouvrir les paramètres d'accessibilité"
+                aria-expanded={showPanel}
               >
-                <Accessibility className="h-8 w-8 text-white" />
+                <Settings className="h-7 w-7 text-white" />
               </Button>
             </motion.div>
           </TooltipTrigger>
           <TooltipContent side="right">
-            <p>Options d'accessibilité</p>
+            <p>Paramètres d'accessibilité</p>
           </TooltipContent>
         </Tooltip>
       </div>
