@@ -10,8 +10,11 @@
 /*  https://hqjyxnjrcbrmklzidkqy.supabase.co/functions/v1/seo-prerender/:splat  200  User-Agent: linkedinbot
 /*  https://hqjyxnjrcbrmklzidkqy.supabase.co/functions/v1/seo-prerender/:splat  200  User-Agent: whatsapp
 
-# Sitemap dynamique via edge function (PROJECT ID CORRIGÉ)
+# Sitemap XML pour robots - DOIT être avant le SPA fallback
 /sitemap.xml https://hqjyxnjrcbrmklzidkqy.supabase.co/functions/v1/generate-sitemap 200!
 
-# SPA fallback pour les utilisateurs normaux
+# Robots.txt dynamique
+/robots.txt https://hqjyxnjrcbrmklzidkqy.supabase.co/functions/v1/generate-robots 200!
+
+# SPA fallback pour les utilisateurs normaux (DOIT être en dernier)
 /*  /index.html  200
