@@ -9,7 +9,8 @@ const AdminDashboard = () => {
   const { data: stats } = useQuery({
     queryKey: ["admin-stats"],
     queryFn: async () => {
-      const [orders, tickets, invoices, blog, newsletter, analytics] = await Promise.all([
+      // Use Promise.allSettled to handle potential permission errors gracefully
+      const results = await Promise.allSettled([
         supabase.from("orders").select("*", { count: "exact" }),
         supabase.from("tickets").select("*", { count: "exact" }),
         supabase.from("invoices").select("total_amount"),
@@ -18,8 +19,23 @@ const AdminDashboard = () => {
         supabase.from("analytics_events").select("*").gte("created_at", new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()),
       ]);
 
-      const totalRevenue = invoices.data?.reduce((sum, inv) => sum + Number(inv.total_amount), 0) || 0;
-      const pendingTickets = tickets.data?.filter(t => t.status === 'open').length || 0;
+      // Extract data safely, defaulting to empty arrays/0 if access denied
+      const orders = results[0].status === 'fulfilled' ? results[0].value : { data: [], count: 0 };
+      const tickets = results[1].status === 'fulfilled' ? results[1].value : { data: [], count: 0 };
+      const invoices = results[2].status === 'fulfilled' ? results[2].value : { data: [], count: 0 };
+      const blog = results[3].status === 'fulfilled' ? results[3].value : { data: [], count: 0 };
+      const newsletter = results[4].status === 'fulfilled' ? results[4].value : { data: [], count: 0 };
+      const analytics = results[5].status === 'fulfilled' ? results[5].value : { data: [], count: 0 };
+
+      let totalRevenue = 0;
+      if (Array.isArray(invoices.data)) {
+        for (const inv of invoices.data) {
+          totalRevenue += Number((inv as any).total_amount || 0);
+        }
+      }
+      const pendingTickets = Array.isArray(tickets.data)
+        ? tickets.data.filter((t: any) => t.status === 'open').length 
+        : 0;
 
       return {
         totalRevenue,
@@ -48,13 +64,14 @@ const AdminDashboard = () => {
   const { data: revenueChart } = useQuery({
     queryKey: ["revenue-chart"],
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("invoices")
         .select("created_at, total_amount")
         .gte("created_at", new Date(Date.now() - 6 * 30 * 24 * 60 * 60 * 1000).toISOString())
         .order("created_at", { ascending: true });
 
-      if (!data) return [];
+      // Return empty array if access denied
+      if (error || !data) return [];
 
       // Group by month
       const monthlyData: Record<string, number> = {};
