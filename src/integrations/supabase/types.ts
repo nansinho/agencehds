@@ -223,12 +223,14 @@ export type Database = {
           contenu: string
           created_at: string | null
           departement: string
+          hero_image: string | null
           id: string
           liens_externes: Json | null
           meta_description: string
           meta_title: string
           nom: string
           region: string
+          service_images: Json | null
           slug: string
           statut: string
           updated_at: string | null
@@ -238,12 +240,14 @@ export type Database = {
           contenu: string
           created_at?: string | null
           departement: string
+          hero_image?: string | null
           id?: string
           liens_externes?: Json | null
           meta_description: string
           meta_title: string
           nom: string
           region: string
+          service_images?: Json | null
           slug: string
           statut?: string
           updated_at?: string | null
@@ -253,12 +257,14 @@ export type Database = {
           contenu?: string
           created_at?: string | null
           departement?: string
+          hero_image?: string | null
           id?: string
           liens_externes?: Json | null
           meta_description?: string
           meta_title?: string
           nom?: string
           region?: string
+          service_images?: Json | null
           slug?: string
           statut?: string
           updated_at?: string | null

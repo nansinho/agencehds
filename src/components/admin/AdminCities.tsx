@@ -28,7 +28,7 @@ import {
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Edit, Trash2, Eye, Loader2, MapPin } from "lucide-react";
+import { Plus, Edit, Trash2, Eye, Loader2, MapPin, Globe } from "lucide-react";
 import { Label } from "@/components/ui/label";
 
 interface CityPage {
@@ -65,6 +65,7 @@ export const AdminCities = () => {
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
   const [openDialog, setOpenDialog] = useState(false);
+  const [previewCity, setPreviewCity] = useState<any>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterRegion, setFilterRegion] = useState<string>("all");
   const [filterStatut, setFilterStatut] = useState<string>("all");
@@ -345,12 +346,12 @@ export const AdminCities = () => {
                       {city.statut === "published" ? "Publiée" : "Brouillon"}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-right">
+                   <TableCell className="text-right">
                     <div className="flex justify-end gap-2">
                       <Button
                         size="sm"
                         variant="ghost"
-                        onClick={() => window.open(`/agence-web-${city.slug}`, "_blank")}
+                        onClick={() => setPreviewCity(city)}
                       >
                         <Eye className="h-4 w-4" />
                       </Button>
@@ -433,6 +434,89 @@ export const AdminCities = () => {
               Générer
             </Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Preview Dialog */}
+      <Dialog open={!!previewCity} onOpenChange={(open) => !open && setPreviewCity(null)}>
+        <DialogContent className="max-w-5xl max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-2xl">Prévisualisation : {previewCity?.nom}</DialogTitle>
+            <DialogDescription>
+              Vérifiez le contenu avant publication
+            </DialogDescription>
+          </DialogHeader>
+          
+          {previewCity && (
+            <div className="space-y-6">
+              {/* Hero Image */}
+              {previewCity.hero_image && (
+                <div className="w-full h-72 rounded-lg overflow-hidden border">
+                  <img 
+                    src={previewCity.hero_image} 
+                    alt={`Hero ${previewCity.nom}`}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              )}
+
+              {/* Meta Info */}
+              <div className="space-y-3 border-b pb-4">
+                <div>
+                  <div className="text-sm font-semibold text-muted-foreground mb-1">Meta Title</div>
+                  <p className="text-sm">{previewCity.meta_title}</p>
+                </div>
+                <div>
+                  <div className="text-sm font-semibold text-muted-foreground mb-1">Meta Description</div>
+                  <p className="text-sm text-muted-foreground">{previewCity.meta_description}</p>
+                </div>
+                <div className="flex gap-2">
+                  <Badge variant="outline">{previewCity.departement}</Badge>
+                  <Badge variant="outline">{previewCity.region}</Badge>
+                  <Badge variant={previewCity.statut === "published" ? "default" : "secondary"}>
+                    {previewCity.statut === "published" ? "Publiée" : "Brouillon"}
+                  </Badge>
+                </div>
+              </div>
+
+              {/* Content */}
+              <div className="border rounded-lg p-6 bg-muted/30">
+                <div className="text-sm font-semibold text-muted-foreground mb-3">Contenu généré</div>
+                <div 
+                  className="prose prose-sm max-w-none dark:prose-invert"
+                  dangerouslySetInnerHTML={{ __html: previewCity.contenu }}
+                />
+              </div>
+
+              {/* Actions */}
+              <div className="flex gap-3 pt-4 border-t">
+                {previewCity.statut !== 'published' && (
+                  <Button
+                    onClick={() => {
+                      handleToggleStatus(previewCity.id, previewCity.statut);
+                      setPreviewCity(null);
+                    }}
+                    className="gap-2"
+                  >
+                    <Globe className="w-4 h-4" />
+                    Publier
+                  </Button>
+                )}
+                <Button
+                  variant="outline"
+                  onClick={() => window.open(`/agence-web-${previewCity.slug}`, '_blank')}
+                >
+                  Voir la page
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => setPreviewCity(null)}
+                >
+                  Fermer
+                </Button>
+              </div>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
     </div>
