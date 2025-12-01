@@ -11,6 +11,8 @@ interface CompanySearchProps {
     name: string;
     siret: string;
     address: string;
+    postalCode: string;
+    city: string;
   }) => void;
 }
 
@@ -61,13 +63,25 @@ export const CompanySearch = ({ onCompanySelect }: CompanySearchProps) => {
   };
 
   const handleSelect = (result: any) => {
+    const siret = result.siege?.siret || result.siret || "";
+    const address = result.siege?.adresse || "";
+    const postalCode = result.siege?.code_postal || "";
+    const city = result.siege?.libelle_commune || "";
+    
     onCompanySelect({
       name: result.nom_complet || result.nom_raison_sociale,
-      siret: result.siege?.siret || result.siret,
-      address: `${result.siege?.adresse || ""} ${result.siege?.code_postal || ""} ${result.siege?.libelle_commune || ""}`.trim()
+      siret: siret,
+      address: address,
+      postalCode: postalCode,
+      city: city
     });
     setResults([]);
     setSearchTerm("");
+    
+    toast({
+      title: "✓ Entreprise sélectionnée",
+      description: `Les informations ont été automatiquement remplies`,
+    });
   };
 
   return (

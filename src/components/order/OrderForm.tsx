@@ -44,6 +44,8 @@ export const OrderForm = ({ selectedOffer, selectedOptions, pricing }: OrderForm
   const [formData, setFormData] = useState({
     // Step 1
     companyName: "",
+    companySiret: "",
+    companyAddress: "",
     contactName: "",
     contactEmail: "",
     contactPhone: "",
@@ -148,6 +150,8 @@ export const OrderForm = ({ selectedOffer, selectedOptions, pricing }: OrderForm
       // Reset form
       setFormData({
         companyName: "",
+        companySiret: "",
+        companyAddress: "",
         contactName: "",
         contactEmail: "",
         contactPhone: "",
@@ -197,25 +201,51 @@ export const OrderForm = ({ selectedOffer, selectedOptions, pricing }: OrderForm
                 setFormData({
                   ...formData,
                   companyName: company.name,
-                });
-                toast({
-                  title: "Entreprise sélectionnée",
-                  description: `${company.name} - SIRET: ${company.siret}`,
+                  companySiret: company.siret,
+                  companyAddress: `${company.address} ${company.postalCode} ${company.city}`.trim(),
                 });
               }}
             />
 
+            <div className="grid md:grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="companyName" className="text-foreground font-medium mb-2 block">
+                  Nom de l'entreprise <span className="text-primary">*</span>
+                </Label>
+                <Input
+                  id="companyName"
+                  value={formData.companyName}
+                  onChange={(e) => setFormData({ ...formData, companyName: e.target.value })}
+                  className="bg-background border-border text-foreground focus:border-primary h-12"
+                  placeholder="Votre Entreprise SARL"
+                  required
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="companySiret" className="text-foreground font-medium mb-2 block">
+                  SIRET
+                </Label>
+                <Input
+                  id="companySiret"
+                  value={formData.companySiret}
+                  onChange={(e) => setFormData({ ...formData, companySiret: e.target.value })}
+                  className="bg-background border-border text-foreground focus:border-primary h-12"
+                  placeholder="123 456 789 00010"
+                />
+              </div>
+            </div>
+
             <div>
-              <Label htmlFor="companyName" className="text-foreground font-medium mb-2 block">
-                Nom de l'entreprise <span className="text-primary">*</span>
+              <Label htmlFor="companyAddress" className="text-foreground font-medium mb-2 block">
+                Adresse de l'entreprise
               </Label>
               <Input
-                id="companyName"
-                value={formData.companyName}
-                onChange={(e) => setFormData({ ...formData, companyName: e.target.value })}
+                id="companyAddress"
+                value={formData.companyAddress}
+                onChange={(e) => setFormData({ ...formData, companyAddress: e.target.value })}
                 className="bg-background border-border text-foreground focus:border-primary h-12"
-                placeholder="Votre Entreprise SARL"
-                required
+                placeholder="123 Rue Example, 75001 Paris"
               />
             </div>
 
@@ -392,8 +422,14 @@ export const OrderForm = ({ selectedOffer, selectedOptions, pricing }: OrderForm
             <div className="bg-background border border-border p-6 rounded-lg space-y-4">
               <div>
                 <h4 className="text-sm font-semibold text-muted-foreground mb-2">Entreprise</h4>
-                <p className="text-foreground">{formData.companyName}</p>
-                <p className="text-muted-foreground text-sm">{formData.contactName}</p>
+                <p className="text-foreground font-semibold">{formData.companyName}</p>
+                {formData.companySiret && (
+                  <p className="text-muted-foreground text-sm">SIRET: {formData.companySiret}</p>
+                )}
+                {formData.companyAddress && (
+                  <p className="text-muted-foreground text-sm">{formData.companyAddress}</p>
+                )}
+                <p className="text-muted-foreground text-sm mt-2">{formData.contactName}</p>
                 <p className="text-muted-foreground text-sm">{formData.contactEmail}</p>
               </div>
 
