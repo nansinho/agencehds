@@ -1,109 +1,27 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 const RobotsTxt = () => {
-  const [robotsContent, setRobotsContent] = useState<string>("");
-
   useEffect(() => {
-    generateRobotsTxt();
+    // Redirect to edge function that serves pure text
+    window.location.replace('https://hqjyxnjrcbrmklzidkqy.supabase.co/functions/v1/generate-robots');
   }, []);
 
-  const generateRobotsTxt = () => {
-    const baseUrl = window.location.origin;
-    const isProduction = baseUrl.includes('agencehds.fr');
-
-    let robotsTxt = `# Robots.txt pour Agence HDS
-# ${baseUrl}
-
-`;
-
-    if (isProduction) {
-      // En production : autoriser tous les bots
-      robotsTxt += `# Autoriser tous les bots sur les pages publiques
-User-agent: *
-Allow: /
-Disallow: /admin/
-Disallow: /admin-new/
-Disallow: /login
-Disallow: /auth
-Disallow: /client-login
-Disallow: /client-dashboard/
-Disallow: /security-settings/
-
-# Bots spécifiques
-User-agent: Googlebot
-Allow: /
-Disallow: /admin/
-Disallow: /client-dashboard/
-
-User-agent: Bingbot
-Allow: /
-Disallow: /admin/
-Disallow: /client-dashboard/
-
-User-agent: Twitterbot
-Allow: /
-
-User-agent: facebookexternalhit
-Allow: /
-
-# Sitemap
-Sitemap: ${baseUrl}/sitemap.xml
-
-`;
-    } else {
-      // En staging/dev : bloquer tous les bots
-      robotsTxt += `# Environnement de développement - bloquer l'indexation
-User-agent: *
-Disallow: /
-
-`;
-    }
-
-    robotsTxt += `# Crawl-delay pour éviter la surcharge
-Crawl-delay: 1`;
-
-    setRobotsContent(robotsTxt);
-  };
-
-  // Replace entire page with raw text
-  useEffect(() => {
-    if (robotsContent) {
-      // Clear all HTML and write raw text
-      const html = document.documentElement;
-      html.innerHTML = '';
-      
-      const head = document.createElement('head');
-      const meta = document.createElement('meta');
-      meta.setAttribute('http-equiv', 'Content-Type');
-      meta.setAttribute('content', 'text/plain; charset=utf-8');
-      head.appendChild(meta);
-      
-      const body = document.createElement('body');
-      body.style.margin = '0';
-      body.style.padding = '20px';
-      body.style.fontFamily = 'monospace';
-      body.style.whiteSpace = 'pre-wrap';
-      body.textContent = robotsContent;
-      
-      html.appendChild(head);
-      html.appendChild(body);
-    }
-  }, [robotsContent]);
-
-  if (!robotsContent) {
-    return (
-      <div style={{ 
-        padding: '20px', 
-        backgroundColor: '#1e1e1e', 
-        color: '#d4d4d4',
-        fontFamily: 'monospace'
-      }}>
-        Génération du robots.txt...
+  return (
+    <div style={{ 
+      minHeight: '100vh',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: '#0f172a',
+      color: '#e2e8f0',
+      fontFamily: 'monospace'
+    }}>
+      <div style={{ textAlign: 'center' }}>
+        <div style={{ fontSize: '48px', marginBottom: '16px' }}>🤖</div>
+        <p>Génération du robots.txt...</p>
       </div>
-    );
-  }
-
-  return null;
+    </div>
+  );
 };
 
 export default RobotsTxt;
