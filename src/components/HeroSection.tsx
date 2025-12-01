@@ -208,7 +208,7 @@ const HeroSection = () => {
               delay: 0.5,
             }}
           >
-            <div className="relative rounded-3xl overflow-hidden shadow-2xl aspect-video">
+            <div className="relative rounded-3xl overflow-hidden shadow-2xl h-[250px] sm:h-[350px] md:h-[450px] lg:h-[550px] xl:h-[600px]">
               {/* YouTube Video Embed */}
               <iframe
                 src="https://www.youtube.com/embed/HVedbgaF6Zc?autoplay=1&mute=1&loop=1&playlist=HVedbgaF6Zc&controls=0&modestbranding=1"
