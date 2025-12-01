@@ -122,7 +122,8 @@ ${routes.map(route => `  <url>
       headers: {
         ...corsHeaders,
         'Content-Type': 'application/xml',
-        'Cache-Control': 'public, max-age=3600',
+        'Cache-Control': 'public, max-age=3600, s-maxage=3600', // Cache 1h côté client et CDN
+        'X-Sitemap-Generated': new Date().toISOString(),
       },
     });
   } catch (error) {
