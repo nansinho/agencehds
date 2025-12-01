@@ -860,7 +860,8 @@ const AdminProjects = () => {
         review={currentReview}
         onApplyImprovements={handleApplyReviewImprovements}
       />
-    </Card>
+      </Card>
+    </>
   );
 };
 
