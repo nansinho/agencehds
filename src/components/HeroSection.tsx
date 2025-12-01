@@ -7,6 +7,8 @@ import logoHostinger from "@/assets/logo-hostinger.svg";
 import logoLitespeed from "@/assets/logo-litespeed.svg";
 import logoSupabase from "@/assets/logo-supabase.svg";
 import logoWordpress from "@/assets/logo-wordpress.svg";
+import { getExperienceNumber } from "@/utils/experienceCalculator";
+
 const HeroSection = () => {
   const clients = [
     { name: "Lovable", logo: logoLovable },
@@ -138,7 +140,7 @@ const HeroSection = () => {
                       delay: 0.6,
                     }}
                   >
-                    <div className="text-3xl font-bold text-white mb-1">12 +</div>
+                    <div className="text-3xl font-bold text-white mb-1">{getExperienceNumber()}</div>
                     <div className="text-gray-400 text-xs leading-tight">
                       Années
                       <br />

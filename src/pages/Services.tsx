@@ -28,6 +28,7 @@ import aiChatbot from "@/assets/ai-chatbot.jpg";
 import aiContent from "@/assets/ai-content.jpg";
 import projectDashboard from "@/assets/project-dashboard.jpg";
 import heroTeam from "@/assets/hero-team.jpg";
+import { getExperienceNumber } from "@/utils/experienceCalculator";
 import whyChoose from "@/assets/why-choose.jpg";
 import bookingCalendar from "@/assets/booking-calendar.jpg";
 import maintenanceDashboard from "@/assets/maintenance-dashboard.jpg";
@@ -426,7 +427,7 @@ const Services = () => {
                         viewport={{ once: true }}
                         transition={{ duration: 0.5, delay: 0.1 }}
                       >
-                        <div className="text-3xl font-bold text-primary mb-1">10+</div>
+                        <div className="text-3xl font-bold text-primary mb-1">{getExperienceNumber()}</div>
                         <div className="text-sm text-gray-600">Années d'expérience</div>
                       </motion.div>
                       <motion.div
