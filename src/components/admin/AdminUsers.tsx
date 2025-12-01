@@ -83,14 +83,9 @@ const AdminUsers = () => {
   };
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold text-navy-dark mb-2">Utilisateurs</h1>
-        <p className="text-gray-600">Gérez les utilisateurs et leurs permissions</p>
-      </div>
-
+    <>
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium">Total Utilisateurs</CardTitle>
@@ -123,8 +118,8 @@ const AdminUsers = () => {
       {/* Users Table */}
       <Card>
         <CardHeader>
-          <CardTitle>Tous les Utilisateurs</CardTitle>
-          <CardDescription>Liste complète des utilisateurs inscrits</CardDescription>
+          <CardTitle>Gestion des Utilisateurs</CardTitle>
+          <CardDescription>Gérez les utilisateurs et leurs permissions</CardDescription>
           <div className="flex items-center gap-2 mt-4">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -201,7 +196,7 @@ const AdminUsers = () => {
           )}
         </CardContent>
       </Card>
-    </div>
+    </>
   );
 };
 

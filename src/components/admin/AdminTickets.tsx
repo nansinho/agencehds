@@ -97,18 +97,12 @@ const AdminTickets = () => {
   };
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold text-navy-dark mb-2">Tickets Support</h1>
-        <p className="text-gray-600">Gérez les demandes d'assistance des clients</p>
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Tous les Tickets</CardTitle>
-          <CardDescription>Liste complète des tickets de support</CardDescription>
-        </CardHeader>
-        <CardContent>
+    <Card>
+      <CardHeader>
+        <CardTitle>Gestion des Tickets</CardTitle>
+        <CardDescription>Gérez les demandes d'assistance des clients</CardDescription>
+      </CardHeader>
+      <CardContent>
           {isLoading ? (
             <p>Chargement...</p>
           ) : (
@@ -210,8 +204,7 @@ const AdminTickets = () => {
             </Table>
           )}
         </CardContent>
-      </Card>
-    </div>
+    </Card>
   );
 };
 
