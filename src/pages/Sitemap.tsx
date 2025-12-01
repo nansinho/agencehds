@@ -112,12 +112,25 @@ ${allPages.map(page => `  <url>
               Plan du <span className="text-gradient">Site</span>
             </h1>
             <p className="text-gray-400 max-w-2xl mx-auto mb-6">
-              Découvrez toutes les pages de notre site web
+              Découvrez toutes les pages de notre site web organisées par catégories
             </p>
-            <Button onClick={downloadXMLSitemap} className="bg-primary hover:bg-primary/90">
-              <Download className="mr-2 h-4 w-4" />
-              Télécharger sitemap.xml
-            </Button>
+            <div className="flex gap-4 justify-center">
+              <Button 
+                onClick={downloadXMLSitemap} 
+                variant="outline"
+                className="border-primary text-primary hover:bg-primary hover:text-white"
+              >
+                <Download className="mr-2 h-4 w-4" />
+                Télécharger sitemap.xml
+              </Button>
+              <Button
+                onClick={() => window.open('/sitemap.xml', '_blank')}
+                className="bg-primary hover:bg-primary/90"
+              >
+                <ExternalLink className="mr-2 h-4 w-4" />
+                Voir sitemap.xml
+              </Button>
+            </div>
           </motion.div>
 
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">

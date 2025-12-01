@@ -24,8 +24,6 @@ import ProjetDetail from "./pages/ProjetDetail";
 import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
 import Sitemap from "./pages/Sitemap";
-import SitemapXML from "./pages/SitemapXML";
-import RobotsTxt from "./pages/RobotsTxt";
 import Prerender from "./pages/Prerender";
 import CityPage from "./pages/CityPage";
 import VillesCouvertes from "./pages/VillesCouvertes";
@@ -61,8 +59,6 @@ const AnimatedRoutes = () => {
         <Route path="/tarifs" element={<Tarifs />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/sitemap" element={<Sitemap />} />
-        <Route path="/sitemap.xml" element={<SitemapXML />} />
-        <Route path="/robots.txt" element={<RobotsTxt />} />
         <Route path="/prerender/*" element={<Prerender />} />
         <Route path="/villes-couvertes" element={<VillesCouvertes />} />
         <Route path="/ville/:slug" element={<CityPage />} />
