@@ -5,3 +5,6 @@ verify_jwt = true
 
 [functions.send-quote-confirmation]
 verify_jwt = false
+
+[functions.generate-sitemap]
+verify_jwt = false
