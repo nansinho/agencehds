@@ -6,50 +6,26 @@ import { UniversalSEO } from "@/components/seo/UniversalSEO";
 import { StructuredData } from "@/components/seo/StructuredData";
 import Breadcrumb from "@/components/Breadcrumb";
 import { OfferCard } from "@/components/order/OfferCard";
-import { OrderForm } from "@/components/order/OrderForm";
-import { PriceSummary } from "@/components/order/PriceSummary";
-import { ScalableConfigurator } from "@/components/order/ScalableConfigurator";
+import { OfferSelectionDialog } from "@/components/order/OfferSelectionDialog";
 import { offers, type Offer } from "@/data/offers";
-import { additionalOptions } from "@/data/additionalOptions";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Sparkles, Globe, Calendar } from "lucide-react";
 
 const Commander = () => {
   const [selectedOffer, setSelectedOffer] = useState<Offer | null>(null);
-  const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
-  const [scalablePrice, setScalablePrice] = useState<number>(0);
-  const [scalableMonthlyPrice, setScalableMonthlyPrice] = useState<number>(0);
-  const [scalableFeatures, setScalableFeatures] = useState<string[]>([]);
+  const [dialogOpen, setDialogOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState<"IA" | "WordPress" | "Réservation">("IA");
+
+  const handleOfferClick = (offer: Offer) => {
+    setSelectedOffer(offer);
+    setDialogOpen(true);
+  };
 
   const offersByCategory = {
     IA: offers.filter(offer => offer.category === "IA"),
     WordPress: offers.filter(offer => offer.category === "WordPress"),
     Réservation: offers.filter(offer => offer.category === "Réservation"),
   };
-
-  const handleScalablePriceChange = (totalPrice: number, totalMonthlyPrice: number, selectedFeatures: string[]) => {
-    setScalablePrice(totalPrice);
-    setScalableMonthlyPrice(totalMonthlyPrice);
-    setScalableFeatures(selectedFeatures);
-  };
-
-  const calculateTotal = () => {
-    if (!selectedOffer) return { setup: 0, monthly: 0, firstPayment: 0 };
-    
-    // For scalable offers, use the scalable price
-    const isScalable = selectedOffer.id.includes("_scalable");
-    const setupPrice = isScalable ? scalablePrice : selectedOffer.setupPrice;
-    const monthlyPrice = isScalable ? scalableMonthlyPrice : selectedOffer.monthlyPrice;
-    
-    return {
-      setup: setupPrice,
-      monthly: monthlyPrice,
-      firstPayment: setupPrice + monthlyPrice
-    };
-  };
-
-  const pricing = calculateTotal();
 
   return (
     <div className="min-h-screen bg-navy-dark">
@@ -106,71 +82,29 @@ const Commander = () => {
               </TabsList>
 
               <TabsContent value="IA" className="mt-0">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {offersByCategory.IA.map((offer) => (
                     <OfferCard
                       key={offer.id}
                       offer={offer}
-                      isSelected={selectedOffer?.id === offer.id}
-                      onSelect={() => {
-                        setSelectedOffer(offer);
-                        setScalablePrice(offer.setupPrice);
-                      }}
+                      isSelected={false}
+                      onSelect={() => handleOfferClick(offer)}
                     />
                   ))}
                 </div>
-                
-                {/* Scalable Configurator */}
-                {selectedOffer && (selectedOffer.id === "vitrine_ia_scalable" || selectedOffer.id === "ecommerce_ia_scalable") && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="mb-8"
-                  >
-                    <ScalableConfigurator
-                      offerType={selectedOffer.id === "vitrine_ia_scalable" ? "vitrine" : "ecommerce"}
-                      basePrice={selectedOffer.setupPrice}
-                      baseMonthlyPrice={selectedOffer.id === "ecommerce_ia_scalable" ? 50 : 0}
-                      onPriceChange={handleScalablePriceChange}
-                    />
-                  </motion.div>
-                )}
               </TabsContent>
 
               <TabsContent value="WordPress" className="mt-0">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   {offersByCategory.WordPress.map((offer) => (
                     <OfferCard
                       key={offer.id}
                       offer={offer}
-                      isSelected={selectedOffer?.id === offer.id}
-                      onSelect={() => {
-                        setSelectedOffer(offer);
-                        setScalablePrice(offer.setupPrice);
-                      }}
+                      isSelected={false}
+                      onSelect={() => handleOfferClick(offer)}
                     />
                   ))}
                 </div>
-                
-                {/* Scalable Configurator for WordPress */}
-                {selectedOffer && selectedOffer.id.includes("wordpress") && selectedOffer.id.includes("_scalable") && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="mb-8"
-                  >
-                    <ScalableConfigurator
-                      offerType={
-                        selectedOffer.id === "wordpress_onepage_scalable" ? "wordpress_onepage" :
-                        selectedOffer.id === "wordpress_vitrine_scalable" ? "wordpress_vitrine" :
-                        "wordpress_ecommerce"
-                      }
-                      basePrice={selectedOffer.setupPrice}
-                      baseMonthlyPrice={selectedOffer.monthlyPrice}
-                      onPriceChange={handleScalablePriceChange}
-                    />
-                  </motion.div>
-                )}
               </TabsContent>
 
               <TabsContent value="Réservation" className="mt-0">
@@ -179,8 +113,8 @@ const Commander = () => {
                     <OfferCard
                       key={offer.id}
                       offer={offer}
-                      isSelected={selectedOffer?.id === offer.id}
-                      onSelect={() => setSelectedOffer(offer)}
+                      isSelected={false}
+                      onSelect={() => handleOfferClick(offer)}
                     />
                   ))}
                 </div>
@@ -188,41 +122,15 @@ const Commander = () => {
             </Tabs>
           </motion.div>
 
-
-          {/* Price Summary & Order Form */}
-          {selectedOffer && (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              <motion.div
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.6 }}
-                className="lg:col-span-2"
-              >
-                <h2 className="text-2xl font-bold text-white mb-6">2. Vos informations</h2>
-                <OrderForm
-                  selectedOffer={selectedOffer}
-                  selectedOptions={selectedOptions}
-                  pricing={pricing}
-                />
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.6 }}
-              >
-                <PriceSummary
-                  selectedOffer={selectedOffer}
-                  selectedOptions={[]}
-                  additionalOptions={additionalOptions}
-                  pricing={pricing}
-                />
-              </motion.div>
-            </div>
-          )}
+          {/* Offer Selection Dialog */}
+          <OfferSelectionDialog
+            offer={selectedOffer}
+            open={dialogOpen}
+            onOpenChange={setDialogOpen}
+          />
         </div>
       </main>
-
+      
       <Footer />
     </div>
   );
