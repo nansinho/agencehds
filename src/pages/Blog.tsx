@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { DynamicSEO } from "@/components/seo/DynamicSEO";
+import { UniversalSEO } from "@/components/seo/UniversalSEO";
 import { StructuredData } from "@/components/seo/StructuredData";
 import Breadcrumb from "@/components/Breadcrumb";
 import PageHero from "@/components/PageHero";
@@ -98,7 +98,10 @@ const Blog = () => {
 
   return (
     <div className="min-h-screen bg-navy-dark">
-      <DynamicSEO />
+      <UniversalSEO 
+        title="Blog Développement Web & IA | Agence HDS"
+        description="Articles sur le développement web, WordPress, React, intelligence artificielle, SEO et les dernières tendances du digital."
+      />
       <StructuredData type="organization" />
       <Header />
       <Breadcrumb />

@@ -1,7 +1,7 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { DynamicSEO } from "@/components/seo/DynamicSEO";
+import { UniversalSEO } from "@/components/seo/UniversalSEO";
 import { StructuredData } from "@/components/seo/StructuredData";
 import Breadcrumb from "@/components/Breadcrumb";
 import PageHero from "@/components/PageHero";
@@ -159,7 +159,10 @@ const Services = () => {
 
   return (
     <>
-      <DynamicSEO />
+      <UniversalSEO 
+        title="Services de Développement Web & IA | Agence HDS"
+        description="Découvrez nos services : création de sites web, développement WordPress/WooCommerce, intelligence artificielle, SEO, maintenance et support technique."
+      />
       <StructuredData type="organization" />
       <StructuredData type="website" />
       <div className="min-h-screen bg-navy-dark">

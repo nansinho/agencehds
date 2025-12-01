@@ -3,7 +3,7 @@ import { Check, Clock, Shield, Zap, Calendar, DollarSign, Bot, Wrench, Sparkles,
 import { useState } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { DynamicSEO } from "@/components/seo/DynamicSEO";
+import { UniversalSEO } from "@/components/seo/UniversalSEO";
 import { StructuredData } from "@/components/seo/StructuredData";
 import Breadcrumb from "@/components/Breadcrumb";
 import PageHero from "@/components/PageHero";
@@ -112,7 +112,10 @@ const Tarifs = () => {
 
   return (
     <>
-      <DynamicSEO />
+      <UniversalSEO 
+        title="Tarifs & Prix - Sites Web à partir de 990€ | Agence HDS"
+        description="Tarifs transparents pour la création de sites web : sites vitrine dès 990€, e-commerce dès 4990€, applications sur mesure. Maintenance incluse dès 190€/mois."
+      />
       <StructuredData type="organization" />
       <div className="min-h-screen bg-navy-dark">
         <Header />
