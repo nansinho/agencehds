@@ -1,6 +1,4 @@
 import { Button } from "@/components/ui/button";
-import heroTeam from "@/assets/hero-team.jpg";
-import heroVideo from "@/assets/hero-video.mp4";
 import { motion } from "framer-motion";
 import logoLovable from "@/assets/logo-lovable.svg";
 import logoWoocommerce from "@/assets/logo-woocommerce.svg";
@@ -210,20 +208,18 @@ const HeroSection = () => {
               delay: 0.5,
             }}
           >
-            <div className="relative rounded-3xl overflow-hidden shadow-2xl">
-              {/* Video with Image Poster */}
-              <video
-                src={heroVideo}
-                poster={heroTeam}
-                className="w-full h-[500px] object-cover"
-                autoPlay
-                loop
-                muted
-                playsInline
-                aria-label="Vidéo de présentation de l'équipe HDS"
+            <div className="relative rounded-3xl overflow-hidden shadow-2xl aspect-video">
+              {/* YouTube Video Embed */}
+              <iframe
+                src="https://www.youtube.com/embed/HVedbgaF6Zc"
+                title="Vidéo de présentation de l'équipe HDS"
+                className="w-full h-full"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                loading="lazy"
               />
               
-              <div className="absolute inset-0 bg-gradient-to-t from-navy-dark/40 to-transparent"></div>
+              <div className="absolute inset-0 bg-gradient-to-t from-navy-dark/40 to-transparent pointer-events-none"></div>
             </div>
           </motion.div>
 
