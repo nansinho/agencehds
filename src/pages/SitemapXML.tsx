@@ -116,19 +116,6 @@ ${urlEntries}
     }
   };
 
-  const highlightXML = (xml: string) => {
-    return xml
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/(&lt;\?xml.*?\?&gt;)/g, '<span style="color: #569cd6;">$1</span>')
-      .replace(/(&lt;\/?)(\w+)/g, '<span style="color: #4ec9b0;">$1$2</span>')
-      .replace(/(&gt;)/g, '<span style="color: #4ec9b0;">$1</span>')
-      .replace(/(\w+)=/g, '<span style="color: #9cdcfe;">$1</span>=')
-      .replace(/="([^"]*)"/g, '=<span style="color: #ce9178;">"$1"</span>')
-      .replace(/(https?:\/\/[^\s<]+)/g, '<span style="color: #ce9178;">$1</span>');
-  };
-
   if (loading) {
     return (
       <div style={{ 
@@ -137,83 +124,29 @@ ${urlEntries}
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: '#1e1e1e',
-        fontFamily: "'Consolas', 'Monaco', 'Courier New', monospace"
+        color: '#d4d4d4',
+        fontFamily: 'monospace'
       }}>
-        <div style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: '48px', marginBottom: '16px' }}>⚙️</div>
-          <p style={{ color: '#cccccc' }}>Génération du sitemap XML...</p>
-        </div>
+        <p>Génération du sitemap XML...</p>
       </div>
     );
   }
 
   return (
-    <div style={{
+    <pre style={{
+      margin: 0,
+      padding: '20px',
       minHeight: '100vh',
       backgroundColor: '#1e1e1e',
       color: '#d4d4d4',
       fontFamily: "'Consolas', 'Monaco', 'Courier New', monospace",
       fontSize: '14px',
       lineHeight: '1.6',
-      padding: '20px',
-      overflow: 'auto'
+      whiteSpace: 'pre',
+      overflowX: 'auto'
     }}>
-      <div style={{
-        maxWidth: '1200px',
-        margin: '0 auto'
-      }}>
-        <div style={{
-          backgroundColor: '#252526',
-          borderRadius: '6px',
-          padding: '20px',
-          boxShadow: '0 2px 8px rgba(0,0,0,0.3)'
-        }}>
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '12px',
-            marginBottom: '16px',
-            paddingBottom: '12px',
-            borderBottom: '1px solid #3e3e42'
-          }}>
-            <span style={{
-              width: '12px',
-              height: '12px',
-              borderRadius: '50%',
-              backgroundColor: '#ff5f56'
-            }}></span>
-            <span style={{
-              width: '12px',
-              height: '12px',
-              borderRadius: '50%',
-              backgroundColor: '#ffbd2e'
-            }}></span>
-            <span style={{
-              width: '12px',
-              height: '12px',
-              borderRadius: '50%',
-              backgroundColor: '#27c93f'
-            }}></span>
-            <span style={{
-              marginLeft: '12px',
-              color: '#cccccc',
-              fontSize: '13px'
-            }}>sitemap.xml</span>
-          </div>
-          <pre
-            style={{
-              margin: 0,
-              padding: 0,
-              whiteSpace: 'pre',
-              wordWrap: 'normal',
-              overflowX: 'auto',
-              color: '#d4d4d4'
-            }}
-            dangerouslySetInnerHTML={{ __html: highlightXML(xmlContent) }}
-          />
-        </div>
-      </div>
-    </div>
+      {xmlContent}
+    </pre>
   );
 };
 
