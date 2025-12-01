@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ExternalLink, MapPin, ArrowRight } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { motion } from "framer-motion";
 
 interface City {
   id: string;
@@ -143,18 +144,24 @@ const CityPage = () => {
               </div>
             )}
 
-            {/* Hero Header */}
-            <div className="mb-12 text-center">
-              <div className="inline-flex items-center gap-2 bg-gradient-to-r from-primary/20 to-primary/10 text-primary px-5 py-2.5 rounded-full mb-6 border border-primary/30">
-                <MapPin className="h-4 w-4" />
-                <span className="text-sm font-semibold">{city.departement} • {city.region}</span>
-              </div>
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-foreground mb-6 leading-tight">
-                Agence Web à <span className="bg-gradient-to-r from-primary to-teal-400 bg-clip-text text-transparent">{city.nom}</span>
-              </h1>
-              <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-                Création de sites internet et applications web sur mesure à {city.nom}
-              </p>
+            {/* Hero Header - Style page d'accueil */}
+            <div className="mb-16 text-center relative">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6 }}
+              >
+                <div className="inline-flex items-center gap-2 bg-gradient-to-r from-primary/20 to-primary/10 text-primary px-5 py-2.5 rounded-full mb-6 border border-primary/30 backdrop-blur-sm">
+                  <MapPin className="h-4 w-4" />
+                  <span className="text-sm font-semibold tracking-wide">{city.departement} • {city.region}</span>
+                </div>
+                <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-foreground mb-6 leading-tight">
+                  Agence Web à <span className="bg-gradient-to-r from-primary to-teal-400 bg-clip-text text-transparent">{city.nom}</span>
+                </h1>
+                <p className="text-xl md:text-2xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
+                  Création de sites internet et applications web sur mesure à {city.nom}
+                </p>
+              </motion.div>
             </div>
 
             {/* Main Content */}
