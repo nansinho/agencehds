@@ -184,7 +184,10 @@ const handler = async (req: Request): Promise<Response> => {
       .single();
 
     const siteName = siteSettings?.setting_value?.siteName || 'Agence Web HDS';
-    const footerText = emailSettings.footer_text || 'Agence Web HDS - Agence digitale spécialisée dans le développement web';
+    const siteUrl = siteSettings?.setting_value?.siteUrl || 'https://agencehds.fr';
+    const contactEmail = siteSettings?.setting_value?.contactEmail || 'contact@agencehds.fr';
+    const phoneNumber = siteSettings?.setting_value?.phone || '06 24 63 30 54';
+    const siteAddress = siteSettings?.setting_value?.address || 'Aix-en-Provence, France';
 
     console.log("Rendering confirmation email with React Email...");
     
@@ -195,7 +198,10 @@ const handler = async (req: Request): Promise<Response> => {
         subject,
         message,
         siteName,
-        footerText,
+        siteUrl,
+        contactEmail,
+        phone: phoneNumber,
+        address: siteAddress,
       })
     );
 
@@ -229,6 +235,8 @@ const handler = async (req: Request): Promise<Response> => {
         subject,
         message,
         timestamp,
+        siteName,
+        siteUrl,
       })
     );
 

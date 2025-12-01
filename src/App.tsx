@@ -58,6 +58,7 @@ const AnimatedRoutes = () => {
         <Route path="/commander-heures" element={<CommanderHeures />} />
         <Route path="/tarifs" element={<Tarifs />} />
         <Route path="/contact" element={<Contact />} />
+        <Route path="/sitemap" element={<Sitemap />} />
         <Route path="/sitemap.xml" element={<Sitemap />} />
         <Route path="/prerender/*" element={<Prerender />} />
         <Route path="/villes-couvertes" element={<VillesCouvertes />} />
