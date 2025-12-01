@@ -110,6 +110,39 @@ export const OrderForm = ({
     setCurrentStep(prev => Math.max(prev - 1, 1));
   };
 
+  const sendQuoteConfirmationEmail = async (quoteData: any, quoteId: string) => {
+    try {
+      const { data: siteSettings } = await supabase
+        .from('site_settings')
+        .select('setting_value')
+        .eq('setting_key', 'site_info')
+        .single();
+
+      const settingValue = siteSettings?.setting_value as { adminEmail?: string } | null;
+      const adminEmail = settingValue?.adminEmail || 'contact@hds.agency';
+
+      await supabase.functions.invoke('send-quote-confirmation', {
+        body: {
+          quoteId: quoteId,
+          contactEmail: quoteData.contact_email,
+          contactName: quoteData.contact_name,
+          companyName: quoteData.company_name,
+          offerName: quoteData.offer_name,
+          setupPrice: quoteData.setup_price,
+          monthlyPrice: quoteData.monthly_price,
+          totalEstimate: quoteData.total_estimate,
+          selectedOptions: quoteData.selected_options,
+          adminEmail: adminEmail
+        }
+      });
+      
+      console.log('Confirmation emails sent successfully');
+    } catch (emailError) {
+      console.error('Error sending confirmation emails:', emailError);
+      // Don't fail the whole operation if email fails
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
@@ -172,6 +205,18 @@ export const OrderForm = ({
             .single();
 
           if (error) throw error;
+
+          // Send confirmation emails
+          await sendQuoteConfirmationEmail({
+            contact_email: validation.data.contactEmail,
+            contact_name: validation.data.contactName,
+            company_name: validation.data.companyName,
+            offer_name: selectedOffer.name,
+            setup_price: pricing.setup,
+            monthly_price: pricing.monthly,
+            total_estimate: pricing.firstPayment,
+            selected_options: selectedOptionsData
+          }, data.id);
 
           // Call success handler with quote ID
           if (onSubmissionSuccess && data) {
@@ -256,6 +301,18 @@ export const OrderForm = ({
           .single();
 
         if (error) throw error;
+
+        // Send confirmation emails
+        await sendQuoteConfirmationEmail({
+          contact_email: validation.data.contactEmail,
+          contact_name: validation.data.contactName,
+          company_name: validation.data.companyName,
+          offer_name: selectedOffer.name,
+          setup_price: pricing.setup,
+          monthly_price: pricing.monthly,
+          total_estimate: pricing.firstPayment,
+          selected_options: selectedOptions
+        }, data.id);
 
         toast({
           title: "Demande envoyée !",
