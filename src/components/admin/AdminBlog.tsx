@@ -163,19 +163,20 @@ const AdminBlog = () => {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-foreground mb-2">Blog</h1>
-          <p className="text-muted-foreground">Gérez les articles de votre blog</p>
-        </div>
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogTrigger asChild>
-            <Button onClick={() => { resetForm(); setEditingPost(null); }}>
-              <Plus className="w-4 h-4 mr-2" />
-              Nouvel Article
-            </Button>
-          </DialogTrigger>
+    <Card>
+      <CardHeader>
+        <div className="flex items-center justify-between">
+          <div>
+            <CardTitle>Blog</CardTitle>
+            <CardDescription>Gérez les articles de votre blog</CardDescription>
+          </div>
+          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+            <DialogTrigger asChild>
+              <Button onClick={() => { resetForm(); setEditingPost(null); }}>
+                <Plus className="w-4 h-4 mr-2" />
+                Nouvel Article
+              </Button>
+            </DialogTrigger>
           <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>{editingPost ? "Modifier l'article" : "Nouvel article"}</DialogTitle>
@@ -421,14 +422,9 @@ const AdminBlog = () => {
             </Tabs>
           </DialogContent>
         </Dialog>
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Tous les Articles</CardTitle>
-          <CardDescription>Liste complète des articles du blog</CardDescription>
-        </CardHeader>
-        <CardContent>
+        </div>
+      </CardHeader>
+      <CardContent>
           {isLoading ? (
             <p>Chargement...</p>
           ) : (
@@ -473,8 +469,7 @@ const AdminBlog = () => {
             </Table>
           )}
         </CardContent>
-      </Card>
-    </div>
+    </Card>
   );
 };
 

@@ -82,13 +82,9 @@ const AdminNewsletter = () => {
   const activeSubscribers = subscribers?.filter(s => s.status === 'active').length || 0;
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold text-foreground mb-2">Newsletter</h1>
-        <p className="text-muted-foreground">Gérez vos abonnés et campagnes email</p>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <>
+      {/* Stats Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium">Total Abonnés</CardTitle>
@@ -305,7 +301,7 @@ const AdminNewsletter = () => {
           </Card>
         </TabsContent>
       </Tabs>
-    </div>
+    </>
   );
 };
 
