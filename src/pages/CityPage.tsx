@@ -12,7 +12,7 @@ import { Card } from "@/components/ui/card";
 import { ExternalLink, MapPin, ArrowRight } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 
-interface CityPage {
+interface City {
   id: string;
   nom: string;
   slug: string;
@@ -29,7 +29,7 @@ interface CityPage {
 
 const CityPage = () => {
   const { slug } = useParams<{ slug: string }>();
-  const [city, setCity] = useState<CityPage | null>(null);
+  const [city, setCity] = useState<City | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
 
