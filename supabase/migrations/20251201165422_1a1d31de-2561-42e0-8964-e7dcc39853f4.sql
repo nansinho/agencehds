@@ -1,0 +1,1 @@
+ALTER TABLE public.city_pages DISABLE ROW LEVEL SECURITY
