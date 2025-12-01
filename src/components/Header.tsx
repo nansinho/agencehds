@@ -1,9 +1,18 @@
 import { Button } from "@/components/ui/button";
-import { Menu, Shield, User } from "lucide-react";
+import { Menu, Shield, User, Building2, Briefcase, BookOpen, MapPin, ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import logoOfficial from "@/assets/logo-official.svg";
 import { useAuth } from "@/hooks/useAuth";
+import {
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  NavigationMenuTrigger,
+} from "@/components/ui/navigation-menu";
+import { cn } from "@/lib/utils";
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -26,29 +35,114 @@ const Header = () => {
             </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-8">
-            {location.pathname === '/' ? (
-              <>
-                <a href="#home" className="text-white hover:text-primary transition-colors text-sm">Accueil</a>
-                <Link to="/services" className="text-gray-400 hover:text-primary transition-colors text-sm">Services</Link>
-                <Link to="/a-propos" className="text-gray-400 hover:text-primary transition-colors text-sm">À Propos</Link>
-                <Link to="/tarifs" className="text-gray-400 hover:text-primary transition-colors text-sm">Tarifs</Link>
-                <Link to="/projets" className="text-gray-400 hover:text-primary transition-colors text-sm">Projets</Link>
-                <Link to="/blog" className="text-gray-400 hover:text-primary transition-colors text-sm">Blog</Link>
-                <Link to="/contact" className="text-gray-400 hover:text-primary transition-colors text-sm">Contact</Link>
-              </>
-            ) : (
-              <>
-                <Link to="/" className="text-white hover:text-primary transition-colors text-sm">Accueil</Link>
-                <Link to="/services" className="text-gray-400 hover:text-primary transition-colors text-sm">Services</Link>
-                <Link to="/a-propos" className="text-gray-400 hover:text-primary transition-colors text-sm">À Propos</Link>
-                <Link to="/tarifs" className="text-gray-400 hover:text-primary transition-colors text-sm">Tarifs</Link>
-                <Link to="/projets" className="text-gray-400 hover:text-primary transition-colors text-sm">Projets</Link>
-                <Link to="/blog" className="text-gray-400 hover:text-primary transition-colors text-sm">Blog</Link>
-                <Link to="/contact" className="text-gray-400 hover:text-primary transition-colors text-sm">Contact</Link>
-              </>
-            )}
-          </nav>
+          <NavigationMenu className="hidden md:flex">
+            <NavigationMenuList className="gap-1">
+              <NavigationMenuItem>
+                {location.pathname === '/' ? (
+                  <a href="#home" className="text-white hover:text-primary transition-colors text-sm font-medium px-3 py-2">
+                    Accueil
+                  </a>
+                ) : (
+                  <Link to="/" className="text-foreground hover:text-primary transition-colors text-sm font-medium px-3 py-2">
+                    Accueil
+                  </Link>
+                )}
+              </NavigationMenuItem>
+
+              <NavigationMenuItem>
+                <NavigationMenuTrigger className="text-sm font-medium bg-transparent hover:bg-muted/50 data-[state=open]:bg-muted/50">
+                  À propos
+                </NavigationMenuTrigger>
+                <NavigationMenuContent>
+                  <div className="w-[600px] p-4">
+                    <div className="grid grid-cols-2 gap-3">
+                      <Link to="/a-propos">
+                        <div className="group flex flex-col gap-2 rounded-lg border border-border bg-card p-4 hover:border-primary/40 hover:bg-card/80 transition-all duration-300">
+                          <div className="flex items-center gap-3">
+                            <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
+                              <Building2 className="h-5 w-5 text-primary" />
+                            </div>
+                            <h3 className="text-base font-semibold text-foreground group-hover:text-primary transition-colors">
+                              L'entreprise
+                            </h3>
+                          </div>
+                          <p className="text-sm text-muted-foreground leading-relaxed">
+                            Découvrez notre histoire, nos valeurs et notre équipe passionnée
+                          </p>
+                        </div>
+                      </Link>
+
+                      <Link to="/services">
+                        <div className="group flex flex-col gap-2 rounded-lg border border-border bg-card p-4 hover:border-primary/40 hover:bg-card/80 transition-all duration-300">
+                          <div className="flex items-center gap-3">
+                            <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
+                              <Briefcase className="h-5 w-5 text-primary" />
+                            </div>
+                            <h3 className="text-base font-semibold text-foreground group-hover:text-primary transition-colors">
+                              Services
+                            </h3>
+                          </div>
+                          <p className="text-sm text-muted-foreground leading-relaxed">
+                            Nos solutions web sur mesure pour votre réussite digitale
+                          </p>
+                        </div>
+                      </Link>
+
+                      <Link to="/blog">
+                        <div className="group flex flex-col gap-2 rounded-lg border border-border bg-card p-4 hover:border-primary/40 hover:bg-card/80 transition-all duration-300">
+                          <div className="flex items-center gap-3">
+                            <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
+                              <BookOpen className="h-5 w-5 text-primary" />
+                            </div>
+                            <h3 className="text-base font-semibold text-foreground group-hover:text-primary transition-colors">
+                              Blog
+                            </h3>
+                          </div>
+                          <p className="text-sm text-muted-foreground leading-relaxed">
+                            Actualités, conseils et tendances du web et du digital
+                          </p>
+                        </div>
+                      </Link>
+
+                      <Link to="/villes-couvertes">
+                        <div className="group flex flex-col gap-2 rounded-lg border border-border bg-card p-4 hover:border-primary/40 hover:bg-card/80 transition-all duration-300">
+                          <div className="flex items-center gap-3">
+                            <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
+                              <MapPin className="h-5 w-5 text-primary" />
+                            </div>
+                            <h3 className="text-base font-semibold text-foreground group-hover:text-primary transition-colors">
+                              Villes couvertes
+                            </h3>
+                          </div>
+                          <p className="text-sm text-muted-foreground leading-relaxed">
+                            Notre présence locale dans toute la France
+                          </p>
+                        </div>
+                      </Link>
+                    </div>
+                  </div>
+                </NavigationMenuContent>
+              </NavigationMenuItem>
+
+              <NavigationMenuItem>
+                <Link to="/projets" className="text-foreground hover:text-primary transition-colors text-sm font-medium px-3 py-2">
+                  Projets
+                </Link>
+              </NavigationMenuItem>
+
+              <NavigationMenuItem>
+                <Link to="/tarifs" className="text-foreground hover:text-primary transition-colors text-sm font-medium px-3 py-2">
+                  Tarifs
+                </Link>
+              </NavigationMenuItem>
+
+              <NavigationMenuItem>
+                <Link to="/contact" className="text-foreground hover:text-primary transition-colors text-sm font-medium px-3 py-2">
+                  Contact
+                </Link>
+              </NavigationMenuItem>
+            </NavigationMenuList>
+          </NavigationMenu>
 
           {/* Desktop Actions */}
           <div className="hidden md:flex items-center gap-3">
@@ -93,29 +187,37 @@ const Header = () => {
 
         {/* Mobile Menu */}
         {isMenuOpen && (
-          <div className="md:hidden py-4 border-t border-navy-light">
-            <nav className="flex flex-col gap-4">
+          <div className="md:hidden py-4 border-t border-border">
+            <nav className="flex flex-col gap-3">
               {location.pathname === '/' ? (
-                <>
-                  <a href="#home" className="text-white hover:text-primary transition-colors">Accueil</a>
-                  <Link to="/services" className="text-white hover:text-primary transition-colors">Services</Link>
-                  <Link to="/a-propos" className="text-white hover:text-primary transition-colors">À Propos</Link>
-                  <Link to="/tarifs" className="text-white hover:text-primary transition-colors">Tarifs</Link>
-                  <Link to="/projets" className="text-white hover:text-primary transition-colors">Projets</Link>
-                  <Link to="/blog" className="text-white hover:text-primary transition-colors">Blog</Link>
-                  <Link to="/contact" className="text-white hover:text-primary transition-colors">Contact</Link>
-                </>
+                <a href="#home" className="text-foreground hover:text-primary transition-colors font-medium">Accueil</a>
               ) : (
-                <>
-                  <Link to="/" className="text-white hover:text-primary transition-colors">Accueil</Link>
-                  <Link to="/services" className="text-white hover:text-primary transition-colors">Services</Link>
-                  <Link to="/a-propos" className="text-white hover:text-primary transition-colors">À Propos</Link>
-                  <Link to="/tarifs" className="text-white hover:text-primary transition-colors">Tarifs</Link>
-                  <Link to="/projets" className="text-white hover:text-primary transition-colors">Projets</Link>
-                  <Link to="/blog" className="text-white hover:text-primary transition-colors">Blog</Link>
-                  <Link to="/contact" className="text-white hover:text-primary transition-colors">Contact</Link>
-                </>
+                <Link to="/" className="text-foreground hover:text-primary transition-colors font-medium">Accueil</Link>
               )}
+              
+              <div className="space-y-2">
+                <div className="text-foreground font-semibold flex items-center gap-2">
+                  À propos <ChevronDown className="h-4 w-4" />
+                </div>
+                <div className="pl-4 space-y-2 border-l-2 border-primary/20">
+                  <Link to="/a-propos" className="block text-muted-foreground hover:text-primary transition-colors text-sm">
+                    L'entreprise
+                  </Link>
+                  <Link to="/services" className="block text-muted-foreground hover:text-primary transition-colors text-sm">
+                    Services
+                  </Link>
+                  <Link to="/blog" className="block text-muted-foreground hover:text-primary transition-colors text-sm">
+                    Blog
+                  </Link>
+                  <Link to="/villes-couvertes" className="block text-muted-foreground hover:text-primary transition-colors text-sm">
+                    Villes couvertes
+                  </Link>
+                </div>
+              </div>
+
+              <Link to="/projets" className="text-foreground hover:text-primary transition-colors font-medium">Projets</Link>
+              <Link to="/tarifs" className="text-foreground hover:text-primary transition-colors font-medium">Tarifs</Link>
+              <Link to="/contact" className="text-foreground hover:text-primary transition-colors font-medium">Contact</Link>
               <div className="flex flex-col gap-2 pt-4">
                 {user && !isAdmin && (
                   <Link to="/client-dashboard">
