@@ -1,11 +1,35 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Facebook, Twitter, Instagram, Linkedin } from "lucide-react";
+import { Facebook, Twitter, Instagram, Linkedin, MapPin } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+
+interface City {
+  nom: string;
+  slug: string;
+  region: string;
+}
 
 const Footer = () => {
   const { settings } = useSiteSettings();
+  const [featuredCities, setFeaturedCities] = useState<City[]>([]);
+
+  useEffect(() => {
+    const fetchFeaturedCities = async () => {
+      const { data } = await supabase
+        .from("city_pages")
+        .select("nom, slug, region")
+        .eq("statut", "published")
+        .order("nom", { ascending: true })
+        .limit(6);
+      
+      if (data) setFeaturedCities(data);
+    };
+    
+    fetchFeaturedCities();
+  }, []);
   return (
     <footer className="section-dark">
       {/* CTA Section */}
@@ -29,7 +53,7 @@ const Footer = () => {
 
       {/* Footer Content */}
       <div className="container mx-auto px-4 py-16">
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-12">
+        <div className="grid md:grid-cols-2 lg:grid-cols-5 gap-12">
           {/* About */}
           <div className="space-y-6">
             <div className="flex items-center gap-2">
@@ -75,7 +99,36 @@ const Footer = () => {
               <li><Link to="/blog" className="text-gray-400 hover:text-primary transition-colors">Blog</Link></li>
               <li><Link to="/tarifs" className="text-gray-400 hover:text-primary transition-colors">Tarifs</Link></li>
               <li><Link to="/contact" className="text-gray-400 hover:text-primary transition-colors">Support</Link></li>
+              <li><Link to="/villes-couvertes" className="text-gray-400 hover:text-primary transition-colors">Villes couvertes</Link></li>
               <li><Link to="/sitemap" className="text-gray-400 hover:text-primary transition-colors">Plan du site</Link></li>
+            </ul>
+          </div>
+
+          {/* Villes */}
+          <div>
+            <h3 className="text-white font-bold text-lg mb-6 flex items-center gap-2">
+              <MapPin className="h-5 w-5 text-primary" />
+              Nos Villes
+            </h3>
+            <ul className="space-y-3">
+              {featuredCities.map((city) => (
+                <li key={city.slug}>
+                  <Link 
+                    to={`/agence-web-${city.slug}`} 
+                    className="text-gray-400 hover:text-primary transition-colors text-sm"
+                  >
+                    {city.nom}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <Link 
+                  to="/villes-couvertes" 
+                  className="text-primary hover:text-primary/80 transition-colors text-sm font-semibold inline-flex items-center gap-1"
+                >
+                  Voir toutes les villes →
+                </Link>
+              </li>
             </ul>
           </div>
 
