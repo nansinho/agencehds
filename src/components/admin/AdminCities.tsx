@@ -73,7 +73,8 @@ export const AdminCities = () => {
   const [formData, setFormData] = useState({
     nom: "",
   });
-  const [cityInfo, setCityInfo] = useState<any>(null);
+  const [cityInfo, setCityInfo] = useState<any[]>([]);
+  const [selectedCity, setSelectedCity] = useState<any>(null);
   const [searchingCity, setSearchingCity] = useState(false);
 
   useEffect(() => {
@@ -136,18 +137,19 @@ export const AdminCities = () => {
     setSearchingCity(true);
     try {
       const response = await fetch(
-        `https://geo.api.gouv.fr/communes?nom=${encodeURIComponent(cityName)}&fields=nom,code,codesPostaux,codeDepartement,codeRegion,departement,region&limit=1`
+        `https://geo.api.gouv.fr/communes?nom=${encodeURIComponent(cityName)}&fields=nom,code,codesPostaux,codeDepartement,codeRegion,departement,region&limit=5`
       );
       const data = await response.json();
       
       if (data && data.length > 0) {
-        const city = data[0];
-        setCityInfo({
+        // Map all results to display as options
+        const cities = data.map((city: any) => ({
           nom: city.nom,
           departement: `${city.codeDepartement} - ${city.departement.nom}`,
           region: city.region.nom,
           code_postal: city.codesPostaux[0] || "",
-        });
+        }));
+        setCityInfo(cities);
       } else {
         setCityInfo(null);
         toast({
@@ -165,10 +167,10 @@ export const AdminCities = () => {
   };
 
   const handleGenerate = async () => {
-    if (!cityInfo) {
+    if (!selectedCity) {
       toast({
         title: "Erreur",
-        description: "Veuillez d'abord rechercher une ville valide",
+        description: "Veuillez d'abord sélectionner une ville",
         variant: "destructive",
       });
       return;
@@ -177,7 +179,7 @@ export const AdminCities = () => {
     setGenerating(true);
     try {
       const { data, error } = await supabase.functions.invoke("generate-city-page", {
-        body: cityInfo,
+        body: selectedCity,
       });
 
       if (error) throw error;
@@ -189,7 +191,8 @@ export const AdminCities = () => {
 
       setOpenDialog(false);
       setFormData({ nom: "" });
-      setCityInfo(null);
+      setCityInfo([]);
+      setSelectedCity(null);
       fetchCities();
     } catch (error) {
       console.error("Error generating city:", error);
@@ -438,20 +441,37 @@ export const AdminCities = () => {
               )}
             </div>
 
-            {cityInfo && (
-              <Card className="p-4 bg-primary/5 border-primary/20">
-                <div className="space-y-2 text-sm">
-                  <div className="flex items-center gap-2">
-                    <MapPin className="h-4 w-4 text-primary" />
-                    <span className="font-semibold">{cityInfo.nom}</span>
-                  </div>
-                  <div className="text-muted-foreground space-y-1 pl-6">
-                    <p>📍 {cityInfo.departement}</p>
-                    <p>🗺️ {cityInfo.region}</p>
-                    {cityInfo.code_postal && <p>📮 {cityInfo.code_postal}</p>}
-                  </div>
+            {cityInfo.length > 0 && (
+              <div className="space-y-2">
+                <Label className="text-sm text-muted-foreground">
+                  Sélectionnez la bonne ville ({cityInfo.length} résultat{cityInfo.length > 1 ? 's' : ''})
+                </Label>
+                <div className="space-y-2 max-h-64 overflow-y-auto">
+                  {cityInfo.map((city, index) => (
+                    <Card
+                      key={index}
+                      className={`p-4 cursor-pointer transition-all hover:border-primary ${
+                        selectedCity?.nom === city.nom && selectedCity?.departement === city.departement
+                          ? 'bg-primary/10 border-primary'
+                          : 'bg-card border-border'
+                      }`}
+                      onClick={() => setSelectedCity(city)}
+                    >
+                      <div className="space-y-2 text-sm">
+                        <div className="flex items-center gap-2">
+                          <MapPin className="h-4 w-4 text-primary flex-shrink-0" />
+                          <span className="font-semibold text-base">{city.nom}</span>
+                        </div>
+                        <div className="text-muted-foreground space-y-1 pl-6">
+                          <p>📍 {city.departement}</p>
+                          <p>🗺️ {city.region}</p>
+                          {city.code_postal && <p>📮 {city.code_postal}</p>}
+                        </div>
+                      </div>
+                    </Card>
+                  ))}
                 </div>
-              </Card>
+              </div>
             )}
           </div>
           <DialogFooter>
@@ -460,13 +480,14 @@ export const AdminCities = () => {
               onClick={() => {
                 setOpenDialog(false);
                 setFormData({ nom: "" });
-                setCityInfo(null);
+                setCityInfo([]);
+                setSelectedCity(null);
               }} 
               disabled={generating}
             >
               Annuler
             </Button>
-            <Button onClick={handleGenerate} disabled={generating || !cityInfo}>
+            <Button onClick={handleGenerate} disabled={generating || !selectedCity}>
               {generating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Générer
             </Button>
