@@ -1,4 +1,5 @@
 import whyChoose from "@/assets/why-choose.jpg";
+import { getExperienceNumber } from "@/utils/experienceCalculator";
 
 const WhyChooseSection = () => {
   return (
@@ -39,7 +40,7 @@ const WhyChooseSection = () => {
 
             <div className="grid grid-cols-2 gap-6 pt-6">
               <div>
-                <div className="text-3xl font-bold text-navy-dark">10+</div>
+                <div className="text-3xl font-bold text-navy-dark">{getExperienceNumber()}</div>
                 <div className="text-gray-600">Années d'Expérience</div>
               </div>
               <div>
