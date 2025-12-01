@@ -29,15 +29,27 @@ const quoteSchema = z.object({
 
 interface OrderFormProps {
   selectedOffer: Offer;
-  selectedOptions: string[];
+  selectedAdditionalOptions?: any[];
+  selectedMaintenance?: any;
+  maintenanceDuration?: string;
   pricing: {
     setup: number;
     monthly: number;
     firstPayment: number;
   };
+  selectedOptions?: string[]; // Legacy support for Commander.tsx
+  onReadyToSubmit?: (submitCallback: () => void) => void;
 }
 
-export const OrderForm = ({ selectedOffer, selectedOptions, pricing }: OrderFormProps) => {
+export const OrderForm = ({ 
+  selectedOffer, 
+  selectedAdditionalOptions = [], 
+  selectedMaintenance = null,
+  maintenanceDuration = "monthly",
+  pricing,
+  selectedOptions = [],
+  onReadyToSubmit 
+}: OrderFormProps) => {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
@@ -100,79 +112,179 @@ export const OrderForm = ({ selectedOffer, selectedOptions, pricing }: OrderForm
     e.preventDefault();
     
     if (!validateStep(currentStep)) return;
-    
-    setLoading(true);
 
-    try {
-      const validation = quoteSchema.safeParse(formData);
-      if (!validation.success) {
-        const firstError = validation.error.errors[0];
+    // On last step, trigger captcha if handler exists
+    if (currentStep === totalSteps && onReadyToSubmit) {
+      const submitCallback = async () => {
+        setLoading(true);
+        try {
+          const validation = quoteSchema.safeParse(formData);
+          if (!validation.success) {
+            const firstError = validation.error.errors[0];
+            toast({
+              title: "Erreur de validation",
+              description: firstError.message,
+              variant: "destructive"
+            });
+            setLoading(false);
+            return;
+          }
+
+          const selectedOptionsData = {
+            additionalOptions: selectedAdditionalOptions.map(opt => ({
+              id: opt.id,
+              name: opt.name,
+              setupPrice: opt.setupPrice,
+              monthlyPrice: opt.monthlyPrice
+            })),
+            maintenance: selectedMaintenance ? {
+              id: selectedMaintenance.id,
+              name: selectedMaintenance.name,
+              duration: maintenanceDuration,
+              monthlyPrice: selectedMaintenance[`monthlyPrice${maintenanceDuration === 'monthly' ? '' : maintenanceDuration === '6months' ? '6Months' : maintenanceDuration === '12months' ? '12Months' : '24Months'}`]
+            } : null,
+            legacyOptions: selectedOptions // For backward compatibility
+          };
+
+          const { data, error } = await supabase
+            .from('quote_requests')
+            .insert({
+              company_name: validation.data.companyName,
+              contact_name: validation.data.contactName,
+              contact_email: validation.data.contactEmail,
+              contact_phone: validation.data.contactPhone || null,
+              website_url: validation.data.websiteUrl || null,
+              company_size: validation.data.companySize || null,
+              offer_type: selectedOffer.id,
+              offer_name: selectedOffer.name,
+              selected_options: selectedOptionsData,
+              project_description: validation.data.projectDescription,
+              desired_deadline: validation.data.desiredDeadline || null,
+              estimated_budget: validation.data.estimatedBudget || null,
+              setup_price: pricing.setup,
+              monthly_price: pricing.monthly,
+              total_estimate: pricing.firstPayment,
+              status: 'new',
+              priority: 'normal',
+            })
+            .select()
+            .single();
+
+          if (error) throw error;
+
+          toast({
+            title: "Demande envoyée !",
+            description: "Nous vous contacterons dans les plus brefs délais.",
+          });
+
+          // Reset form
+          setFormData({
+            companyName: "",
+            companySiret: "",
+            companyAddress: "",
+            contactName: "",
+            contactEmail: "",
+            contactPhone: "",
+            websiteUrl: "",
+            companySize: "",
+            projectDescription: "",
+            desiredDeadline: "",
+            estimatedBudget: "",
+          });
+          setCurrentStep(1);
+          
+        } catch (error: any) {
+          console.error('Error creating quote request:', error);
+          toast({
+            title: "Erreur",
+            description: "Une erreur est survenue lors de l'envoi de votre demande",
+            variant: "destructive"
+          });
+        } finally {
+          setLoading(false);
+        }
+      };
+
+      onReadyToSubmit(submitCallback);
+      return;
+    }
+
+    // If no captcha handler (legacy mode), submit directly
+    if (currentStep === totalSteps && !onReadyToSubmit) {
+      setLoading(true);
+      try {
+        const validation = quoteSchema.safeParse(formData);
+        if (!validation.success) {
+          const firstError = validation.error.errors[0];
+          toast({
+            title: "Erreur de validation",
+            description: firstError.message,
+            variant: "destructive"
+          });
+          setLoading(false);
+          return;
+        }
+
+        const { data, error } = await supabase
+          .from('quote_requests')
+          .insert({
+            company_name: validation.data.companyName,
+            contact_name: validation.data.contactName,
+            contact_email: validation.data.contactEmail,
+            contact_phone: validation.data.contactPhone || null,
+            website_url: validation.data.websiteUrl || null,
+            company_size: validation.data.companySize || null,
+            offer_type: selectedOffer.id,
+            offer_name: selectedOffer.name,
+            selected_options: selectedOptions,
+            project_description: validation.data.projectDescription,
+            desired_deadline: validation.data.desiredDeadline || null,
+            estimated_budget: validation.data.estimatedBudget || null,
+            setup_price: pricing.setup,
+            monthly_price: pricing.monthly,
+            total_estimate: pricing.firstPayment,
+            status: 'new',
+            priority: 'normal',
+          })
+          .select()
+          .single();
+
+        if (error) throw error;
+
         toast({
-          title: "Erreur de validation",
-          description: firstError.message,
+          title: "Demande envoyée !",
+          description: "Nous vous contacterons dans les plus brefs délais.",
+        });
+
+        setFormData({
+          companyName: "",
+          companySiret: "",
+          companyAddress: "",
+          contactName: "",
+          contactEmail: "",
+          contactPhone: "",
+          websiteUrl: "",
+          companySize: "",
+          projectDescription: "",
+          desiredDeadline: "",
+          estimatedBudget: "",
+        });
+        setCurrentStep(1);
+        
+      } catch (error: any) {
+        console.error('Error creating quote request:', error);
+        toast({
+          title: "Erreur",
+          description: "Une erreur est survenue lors de l'envoi de votre demande",
           variant: "destructive"
         });
+      } finally {
         setLoading(false);
-        return;
       }
-
-      const { data, error } = await supabase
-        .from('quote_requests')
-        .insert({
-          company_name: validation.data.companyName,
-          contact_name: validation.data.contactName,
-          contact_email: validation.data.contactEmail,
-          contact_phone: validation.data.contactPhone || null,
-          website_url: validation.data.websiteUrl || null,
-          company_size: validation.data.companySize || null,
-          offer_type: selectedOffer.id,
-          offer_name: selectedOffer.name,
-          selected_options: selectedOptions,
-          project_description: validation.data.projectDescription,
-          desired_deadline: validation.data.desiredDeadline || null,
-          estimated_budget: validation.data.estimatedBudget || null,
-          setup_price: pricing.setup,
-          monthly_price: pricing.monthly,
-          total_estimate: pricing.firstPayment,
-          status: 'new',
-          priority: 'normal',
-        })
-        .select()
-        .single();
-
-      if (error) throw error;
-
-      toast({
-        title: "Demande envoyée !",
-        description: "Nous vous contacterons dans les plus brefs délais.",
-      });
-
-      // Reset form
-      setFormData({
-        companyName: "",
-        companySiret: "",
-        companyAddress: "",
-        contactName: "",
-        contactEmail: "",
-        contactPhone: "",
-        websiteUrl: "",
-        companySize: "",
-        projectDescription: "",
-        desiredDeadline: "",
-        estimatedBudget: "",
-      });
-      setCurrentStep(1);
-      
-    } catch (error: any) {
-      console.error('Error creating quote request:', error);
-      toast({
-        title: "Erreur",
-        description: "Une erreur est survenue lors de l'envoi de votre demande",
-        variant: "destructive"
-      });
-    } finally {
-      setLoading(false);
+      return;
     }
+
+    handleNext();
   };
 
   const renderStep = () => {
@@ -439,14 +551,27 @@ export const OrderForm = ({ selectedOffer, selectedOptions, pricing }: OrderForm
                 <p className="text-muted-foreground text-sm">{selectedOffer.description}</p>
               </div>
 
-              {selectedOptions.length > 0 && (
+              {selectedAdditionalOptions.length > 0 && (
                 <div className="border-t border-border pt-4">
-                  <h4 className="text-sm font-semibold text-muted-foreground mb-2">Options</h4>
+                  <h4 className="text-sm font-semibold text-muted-foreground mb-2">Options supplémentaires</h4>
                   <ul className="space-y-1">
-                    {selectedOptions.map((option, index) => (
-                      <li key={index} className="text-muted-foreground text-sm">• {option}</li>
+                    {selectedAdditionalOptions.map((option, index) => (
+                      <li key={index} className="text-muted-foreground text-sm">
+                        • {option.name}
+                        {option.setupPrice > 0 && ` (+${option.setupPrice}€)`}
+                        {option.monthlyPrice > 0 && ` (+${option.monthlyPrice}€/mois)`}
+                      </li>
                     ))}
                   </ul>
+                </div>
+              )}
+
+              {selectedMaintenance && (
+                <div className="border-t border-border pt-4">
+                  <h4 className="text-sm font-semibold text-muted-foreground mb-2">Maintenance</h4>
+                  <p className="text-muted-foreground text-sm">
+                    {selectedMaintenance.name} - {maintenanceDuration === 'monthly' ? 'Sans engagement' : maintenanceDuration === '6months' ? '6 mois' : maintenanceDuration === '12months' ? '12 mois' : '24 mois'}
+                  </p>
                 </div>
               )}
 
