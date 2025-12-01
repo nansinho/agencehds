@@ -58,7 +58,7 @@ const ServicesSection = () => {
         </div>
 
         {/* Services Grid */}
-        <div className="space-y-8" role="list" aria-label="Liste de nos services">
+        <div className="space-y-10" role="list" aria-label="Liste de nos services">
           {services.map((service, index) => (
             <Link key={index} to="/services">
               <motion.div
