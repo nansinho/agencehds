@@ -9,18 +9,22 @@ import PricingSection from "@/components/PricingSection";
 import TestimonialsSection from "@/components/TestimonialsSection";
 import FAQSection from "@/components/FAQSection";
 import Footer from "@/components/Footer";
-import { DynamicSEO } from "@/components/seo/DynamicSEO";
+import { UniversalSEO } from "@/components/seo/UniversalSEO";
 import { StructuredData } from "@/components/seo/StructuredData";
 
 const Index = () => {
   return (
     <>
-      <DynamicSEO />
+      <UniversalSEO 
+        title="Agence HDS - Création de Sites Web avec IA | WordPress & E-Commerce"
+        description="Agence de développement web experte en création de sites internet, applications web et solutions digitales sur mesure. Expertise WordPress, React et technologies modernes avec IA."
+      />
       <StructuredData type="organization" />
       <StructuredData type="website" />
       <div className="min-h-screen">
         <Header />
         <main>
+          <h1 className="sr-only">Agence HDS - Création de Sites Web avec Intelligence Artificielle</h1>
           <HeroSection />
           <WhyChooseSection />
           <ServicesSection />

@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { Heart, Sparkles, TrendingUp, Target, Lightbulb, Eye, Users, Rocket, Shield } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { DynamicSEO } from "@/components/seo/DynamicSEO";
+import { UniversalSEO } from "@/components/seo/UniversalSEO";
 import { StructuredData } from "@/components/seo/StructuredData";
 import Breadcrumb from "@/components/Breadcrumb";
 import PageHero from "@/components/PageHero";
@@ -35,7 +35,10 @@ const About = () => {
 
   return (
     <>
-      <DynamicSEO />
+      <UniversalSEO 
+        title="À Propos de l'Agence HDS | Expertise Web & IA"
+        description="Découvrez Agence HDS, votre partenaire digital pour la création de sites web innovants avec intelligence artificielle."
+      />
       <StructuredData type="organization" />
       <div className="min-h-screen bg-white">
         <Header />

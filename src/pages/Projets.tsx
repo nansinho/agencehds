@@ -5,7 +5,7 @@ import { ExternalLink, Calendar, Tag, FolderOpen } from "lucide-react";
 import { Link } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { DynamicSEO } from "@/components/seo/DynamicSEO";
+import { UniversalSEO } from "@/components/seo/UniversalSEO";
 import { StructuredData } from "@/components/seo/StructuredData";
 import Breadcrumb from "@/components/Breadcrumb";
 import PageHero from "@/components/PageHero";
@@ -69,7 +69,10 @@ const Projets = () => {
 
   return (
     <div className="min-h-screen bg-navy-dark">
-      <DynamicSEO />
+      <UniversalSEO 
+        title="Portfolio & Réalisations Web | Agence HDS"
+        description="Découvrez nos projets web : sites vitrine, e-commerce, applications sur mesure. Exemples de réalisations WordPress, React et solutions avec IA."
+      />
       <StructuredData type="organization" />
       <Header />
       <Breadcrumb />
