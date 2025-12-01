@@ -56,8 +56,8 @@ const Header = () => {
                 <NavigationMenuContent>
                   <div className="w-[600px] p-4">
                     <div className="grid grid-cols-2 gap-3">
-                      <Link to="/a-propos">
-                        <div className="group flex flex-col gap-2 rounded-lg border border-border bg-card p-4 hover:border-primary/40 hover:bg-card/80 transition-all duration-300">
+                      <NavigationMenuLink asChild>
+                        <Link to="/a-propos" className="group flex flex-col gap-2 rounded-lg border border-border bg-card p-4 hover:border-primary/40 hover:bg-card/80 transition-all duration-300">
                           <div className="flex items-center gap-3">
                             <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
                               <Building2 className="h-5 w-5 text-primary" />
@@ -69,11 +69,11 @@ const Header = () => {
                           <p className="text-sm text-muted-foreground leading-relaxed">
                             Découvrez notre histoire, nos valeurs et notre équipe passionnée
                           </p>
-                        </div>
-                      </Link>
+                        </Link>
+                      </NavigationMenuLink>
 
-                      <Link to="/services">
-                        <div className="group flex flex-col gap-2 rounded-lg border border-border bg-card p-4 hover:border-primary/40 hover:bg-card/80 transition-all duration-300">
+                      <NavigationMenuLink asChild>
+                        <Link to="/services" className="group flex flex-col gap-2 rounded-lg border border-border bg-card p-4 hover:border-primary/40 hover:bg-card/80 transition-all duration-300">
                           <div className="flex items-center gap-3">
                             <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
                               <Briefcase className="h-5 w-5 text-primary" />
@@ -85,11 +85,11 @@ const Header = () => {
                           <p className="text-sm text-muted-foreground leading-relaxed">
                             Nos solutions web sur mesure pour votre réussite digitale
                           </p>
-                        </div>
-                      </Link>
+                        </Link>
+                      </NavigationMenuLink>
 
-                      <Link to="/blog">
-                        <div className="group flex flex-col gap-2 rounded-lg border border-border bg-card p-4 hover:border-primary/40 hover:bg-card/80 transition-all duration-300">
+                      <NavigationMenuLink asChild>
+                        <Link to="/blog" className="group flex flex-col gap-2 rounded-lg border border-border bg-card p-4 hover:border-primary/40 hover:bg-card/80 transition-all duration-300">
                           <div className="flex items-center gap-3">
                             <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
                               <BookOpen className="h-5 w-5 text-primary" />
@@ -101,11 +101,11 @@ const Header = () => {
                           <p className="text-sm text-muted-foreground leading-relaxed">
                             Actualités, conseils et tendances du web et du digital
                           </p>
-                        </div>
-                      </Link>
+                        </Link>
+                      </NavigationMenuLink>
 
-                      <Link to="/villes-couvertes">
-                        <div className="group flex flex-col gap-2 rounded-lg border border-border bg-card p-4 hover:border-primary/40 hover:bg-card/80 transition-all duration-300">
+                      <NavigationMenuLink asChild>
+                        <Link to="/villes-couvertes" className="group flex flex-col gap-2 rounded-lg border border-border bg-card p-4 hover:border-primary/40 hover:bg-card/80 transition-all duration-300">
                           <div className="flex items-center gap-3">
                             <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
                               <MapPin className="h-5 w-5 text-primary" />
@@ -117,8 +117,8 @@ const Header = () => {
                           <p className="text-sm text-muted-foreground leading-relaxed">
                             Notre présence locale dans toute la France
                           </p>
-                        </div>
-                      </Link>
+                        </Link>
+                      </NavigationMenuLink>
                     </div>
                   </div>
                 </NavigationMenuContent>
