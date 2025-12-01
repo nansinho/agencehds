@@ -66,16 +66,16 @@ const Footer = () => {
               {settings.description}
             </p>
             <div className="flex gap-4">
-              <a href="#" className="w-10 h-10 rounded-full bg-navy-light flex items-center justify-center hover:bg-primary transition-colors">
+              <a href="#" className="w-10 h-10 rounded-full bg-navy-light flex items-center justify-center hover:bg-primary transition-colors" aria-label="Suivez-nous sur Facebook">
                 <Facebook className="text-white" size={20} />
               </a>
-              <a href="#" className="w-10 h-10 rounded-full bg-navy-light flex items-center justify-center hover:bg-primary transition-colors">
+              <a href="#" className="w-10 h-10 rounded-full bg-navy-light flex items-center justify-center hover:bg-primary transition-colors" aria-label="Suivez-nous sur Twitter">
                 <Twitter className="text-white" size={20} />
               </a>
-              <a href="#" className="w-10 h-10 rounded-full bg-navy-light flex items-center justify-center hover:bg-primary transition-colors">
+              <a href="#" className="w-10 h-10 rounded-full bg-navy-light flex items-center justify-center hover:bg-primary transition-colors" aria-label="Suivez-nous sur Instagram">
                 <Instagram className="text-white" size={20} />
               </a>
-              <a href="#" className="w-10 h-10 rounded-full bg-navy-light flex items-center justify-center hover:bg-primary transition-colors">
+              <a href="#" className="w-10 h-10 rounded-full bg-navy-light flex items-center justify-center hover:bg-primary transition-colors" aria-label="Suivez-nous sur LinkedIn">
                 <Linkedin className="text-white" size={20} />
               </a>
             </div>
