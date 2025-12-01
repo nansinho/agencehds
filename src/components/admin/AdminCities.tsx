@@ -411,79 +411,95 @@ export const AdminCities = () => {
     <div className="space-y-8">
       {/* Header */}
       <div className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight text-foreground">Pages Villes</h1>
+        <h1 className="text-3xl font-bold tracking-tight bg-gradient-to-r from-primary to-teal-400 bg-clip-text text-transparent">
+          Pages Villes
+        </h1>
         <p className="text-muted-foreground">Générez et gérez vos pages de villes optimisées pour le SEO local</p>
       </div>
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <Card className="relative overflow-hidden group hover:shadow-lg transition-all duration-300 border-border/50">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+        <Card className="relative overflow-hidden group bg-gradient-to-br from-card to-navy-light border-primary/20 hover:border-primary/40 transition-all duration-300 shadow-lg">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
           <div className="relative p-6">
             <div className="flex items-center justify-between mb-2">
-              <MapPin className="h-5 w-5 text-primary/70" />
-              <div className="text-3xl font-bold text-primary">{cities.length}</div>
+              <div className="p-2.5 rounded-xl bg-primary/10 group-hover:bg-primary/20 transition-colors">
+                <MapPin className="h-5 w-5 text-primary" />
+              </div>
+              <div className="text-3xl font-bold bg-gradient-to-br from-primary to-teal-400 bg-clip-text text-transparent">
+                {cities.length}
+              </div>
             </div>
-            <div className="text-sm font-medium text-muted-foreground">Villes totales</div>
+            <div className="text-sm font-medium text-foreground/80">Villes totales</div>
           </div>
         </Card>
         
-        <Card className="relative overflow-hidden group hover:shadow-lg transition-all duration-300 border-border/50">
-          <div className="absolute inset-0 bg-gradient-to-br from-green-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+        <Card className="relative overflow-hidden group bg-gradient-to-br from-card to-navy-light border-green-500/20 hover:border-green-500/40 transition-all duration-300 shadow-lg">
+          <div className="absolute inset-0 bg-gradient-to-br from-green-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
           <div className="relative p-6">
             <div className="flex items-center justify-between mb-2">
-              <Globe className="h-5 w-5 text-green-500/70" />
-              <div className="text-3xl font-bold text-green-500">
+              <div className="p-2.5 rounded-xl bg-green-500/10 group-hover:bg-green-500/20 transition-colors">
+                <Globe className="h-5 w-5 text-green-400" />
+              </div>
+              <div className="text-3xl font-bold bg-gradient-to-br from-green-400 to-green-500 bg-clip-text text-transparent">
                 {cities.filter(c => c.statut === "published").length}
               </div>
             </div>
-            <div className="text-sm font-medium text-muted-foreground">Publiées</div>
+            <div className="text-sm font-medium text-foreground/80">Publiées</div>
           </div>
         </Card>
         
-        <Card className="relative overflow-hidden group hover:shadow-lg transition-all duration-300 border-border/50">
-          <div className="absolute inset-0 bg-gradient-to-br from-yellow-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+        <Card className="relative overflow-hidden group bg-gradient-to-br from-card to-navy-light border-yellow-500/20 hover:border-yellow-500/40 transition-all duration-300 shadow-lg">
+          <div className="absolute inset-0 bg-gradient-to-br from-yellow-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
           <div className="relative p-6">
             <div className="flex items-center justify-between mb-2">
-              <Edit className="h-5 w-5 text-yellow-500/70" />
-              <div className="text-3xl font-bold text-yellow-500">
+              <div className="p-2.5 rounded-xl bg-yellow-500/10 group-hover:bg-yellow-500/20 transition-colors">
+                <Edit className="h-5 w-5 text-yellow-400" />
+              </div>
+              <div className="text-3xl font-bold bg-gradient-to-br from-yellow-400 to-yellow-500 bg-clip-text text-transparent">
                 {cities.filter(c => c.statut === "draft").length}
               </div>
             </div>
-            <div className="text-sm font-medium text-muted-foreground">Brouillons</div>
+            <div className="text-sm font-medium text-foreground/80">Brouillons</div>
           </div>
         </Card>
         
-        <Card className="relative overflow-hidden group hover:shadow-lg transition-all duration-300 border-border/50">
-          <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+        <Card className="relative overflow-hidden group bg-gradient-to-br from-card to-navy-light border-blue-500/20 hover:border-blue-500/40 transition-all duration-300 shadow-lg">
+          <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
           <div className="relative p-6">
             <div className="flex items-center justify-between mb-2">
-              <Layers className="h-5 w-5 text-blue-500/70" />
-              <div className="text-3xl font-bold text-blue-500">
+              <div className="p-2.5 rounded-xl bg-blue-500/10 group-hover:bg-blue-500/20 transition-colors">
+                <Layers className="h-5 w-5 text-blue-400" />
+              </div>
+              <div className="text-3xl font-bold bg-gradient-to-br from-blue-400 to-blue-500 bg-clip-text text-transparent">
                 {Object.keys(statsByRegion).length}
               </div>
             </div>
-            <div className="text-sm font-medium text-muted-foreground">Régions</div>
+            <div className="text-sm font-medium text-foreground/80">Régions</div>
           </div>
         </Card>
       </div>
 
       {/* Suggestions intelligentes */}
-      <Card className="p-6 bg-gradient-to-br from-card to-card/50 border-border/50">
+      <Card className="p-6 bg-gradient-to-br from-card via-navy-medium to-navy-light border-primary/20 shadow-lg">
         <div className="flex items-center gap-3 mb-6">
-          <div className="p-2 rounded-lg bg-primary/10">
-            <Sparkles className="h-5 w-5 text-primary" />
+          <div className="p-3 rounded-xl bg-gradient-to-br from-primary/20 to-primary/10 shadow-lg shadow-primary/20">
+            <Sparkles className="h-6 w-6 text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-semibold text-foreground">Suggestions rapides</h3>
+            <h3 className="text-lg font-bold bg-gradient-to-r from-primary to-teal-400 bg-clip-text text-transparent">
+              Suggestions rapides
+            </h3>
             <p className="text-sm text-muted-foreground">Générez rapidement des pages pour ces grandes villes</p>
           </div>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {Object.entries(POPULAR_CITIES_BY_REGION).slice(0, 3).map(([region, cityNames]) => (
-            <Card key={region} className="p-4 bg-muted/20 border-border/30 hover:border-primary/30 transition-all duration-300">
+            <Card key={region} className="p-4 bg-gradient-to-br from-navy-medium to-navy-light border-primary/20 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10 transition-all duration-300">
               <div className="font-semibold text-sm text-foreground mb-3 flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-primary" />
+                <div className="p-1.5 rounded-lg bg-primary/10">
+                  <MapPin className="h-4 w-4 text-primary" />
+                </div>
                 {region}
               </div>
               <div className="flex flex-wrap gap-2">
@@ -496,7 +512,7 @@ export const AdminCities = () => {
                       variant={cityExists ? "secondary" : "outline"}
                       disabled={generating || cityExists}
                       onClick={() => handleQuickGenerate(cityName)}
-                      className="text-xs hover:bg-primary/10 hover:border-primary/50 transition-all"
+                      className="text-xs hover:bg-primary/10 hover:border-primary hover:text-primary transition-all"
                     >
                       {cityName}
                     </Button>
@@ -509,7 +525,7 @@ export const AdminCities = () => {
       </Card>
 
       {/* Filters and Actions */}
-      <Card className="p-6 border-border/50">
+      <Card className="p-6 bg-gradient-to-br from-card to-navy-light border-primary/20 shadow-lg">
         <div className="flex flex-col md:flex-row gap-4 items-end">
           <div className="flex-1">
             <Label htmlFor="search" className="text-sm font-medium mb-2 block">Rechercher</Label>
@@ -567,16 +583,16 @@ export const AdminCities = () => {
       </Card>
 
       {/* Cities Table */}
-      <Card className="border-border/50 overflow-hidden">
+      <Card className="bg-gradient-to-br from-card to-navy-light border-primary/20 shadow-lg overflow-hidden">
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
-              <TableRow className="border-border/50 bg-muted/20">
-                <TableHead className="font-semibold">Ville</TableHead>
-                <TableHead className="font-semibold">Département</TableHead>
-                <TableHead className="font-semibold">Région</TableHead>
-                <TableHead className="font-semibold">Statut</TableHead>
-                <TableHead className="text-right font-semibold">Actions</TableHead>
+              <TableRow className="border-primary/20 bg-gradient-to-r from-navy-medium to-navy-light">
+                <TableHead className="font-semibold text-foreground">Ville</TableHead>
+                <TableHead className="font-semibold text-foreground">Département</TableHead>
+                <TableHead className="font-semibold text-foreground">Région</TableHead>
+                <TableHead className="font-semibold text-foreground">Statut</TableHead>
+                <TableHead className="text-right font-semibold text-foreground">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -593,14 +609,14 @@ export const AdminCities = () => {
                 filteredCities.map((city) => (
                   <TableRow 
                     key={city.id} 
-                    className="hover:bg-muted/30 transition-colors border-border/30"
+                    className="hover:bg-primary/5 transition-all duration-200 border-primary/10 group"
                   >
                     <TableCell className="font-medium">
                       <div className="flex items-center gap-3">
-                        <div className="p-2 rounded-lg bg-primary/10">
+                        <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
                           <MapPin className="h-4 w-4 text-primary" />
                         </div>
-                        <span>{city.nom}</span>
+                        <span className="text-foreground">{city.nom}</span>
                       </div>
                     </TableCell>
                     <TableCell className="text-muted-foreground">{city.departement}</TableCell>
@@ -925,8 +941,13 @@ export const AdminCities = () => {
                 )}
                 <Button
                   variant="outline"
-                  onClick={() => window.open(`/agence-web-${previewCity.slug}`, '_blank')}
+                  onClick={() => {
+                    const url = `${window.location.origin}/agence-web-${previewCity.slug}`;
+                    window.open(url, '_blank');
+                  }}
+                  className="gap-2"
                 >
+                  <Eye className="w-4 h-4" />
                   Voir la page
                 </Button>
                 <Button
