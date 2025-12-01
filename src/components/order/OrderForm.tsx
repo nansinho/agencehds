@@ -38,7 +38,8 @@ interface OrderFormProps {
     firstPayment: number;
   };
   selectedOptions?: string[]; // Legacy support for Commander.tsx
-  onReadyToSubmit?: (submitCallback: () => void) => void;
+  onReadyToSubmit?: (submitCallback: () => void, requestData: any) => void;
+  onSubmissionSuccess?: (quoteId: string) => void;
 }
 
 export const OrderForm = ({ 
@@ -48,7 +49,8 @@ export const OrderForm = ({
   maintenanceDuration = "monthly",
   pricing,
   selectedOptions = [],
-  onReadyToSubmit 
+  onReadyToSubmit,
+  onSubmissionSuccess
 }: OrderFormProps) => {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
@@ -115,21 +117,20 @@ export const OrderForm = ({
 
     // On last step, trigger captcha if handler exists
     if (currentStep === totalSteps && onReadyToSubmit) {
+      const validation = quoteSchema.safeParse(formData);
+      if (!validation.success) {
+        const firstError = validation.error.errors[0];
+        toast({
+          title: "Erreur de validation",
+          description: firstError.message,
+          variant: "destructive"
+        });
+        return;
+      }
+
       const submitCallback = async () => {
         setLoading(true);
         try {
-          const validation = quoteSchema.safeParse(formData);
-          if (!validation.success) {
-            const firstError = validation.error.errors[0];
-            toast({
-              title: "Erreur de validation",
-              description: firstError.message,
-              variant: "destructive"
-            });
-            setLoading(false);
-            return;
-          }
-
           const selectedOptionsData = {
             additionalOptions: selectedAdditionalOptions.map(opt => ({
               id: opt.id,
@@ -172,10 +173,15 @@ export const OrderForm = ({
 
           if (error) throw error;
 
-          toast({
-            title: "Demande envoyée !",
-            description: "Nous vous contacterons dans les plus brefs délais.",
-          });
+          // Call success handler with quote ID
+          if (onSubmissionSuccess && data) {
+            onSubmissionSuccess(data.id);
+          } else {
+            toast({
+              title: "Demande envoyée !",
+              description: "Nous vous contacterons dans les plus brefs délais.",
+            });
+          }
 
           // Reset form
           setFormData({
@@ -205,7 +211,7 @@ export const OrderForm = ({
         }
       };
 
-      onReadyToSubmit(submitCallback);
+      onReadyToSubmit(submitCallback, formData);
       return;
     }
 
