@@ -165,19 +165,19 @@ const Contact = () => {
     {
       icon: <Mail className="w-6 h-6" />,
       title: "Email",
-      content: settings.contactEmail,
-      link: `mailto:${settings.contactEmail}`
+      content: settings.contactEmail || "contact@agencehds.fr",
+      link: `mailto:${settings.contactEmail || "contact@agencehds.fr"}`
     },
     {
       icon: <Phone className="w-6 h-6" />,
       title: "Téléphone",
-      content: settings.phone,
-      link: `tel:${settings.phone.replace(/\s/g, '')}`
+      content: settings.phone || "+33 6 00 00 00 00",
+      link: `tel:${(settings.phone || "").replace(/\s/g, '')}`
     },
     {
       icon: <MapPin className="w-6 h-6" />,
       title: "Localisation",
-      content: settings.address,
+      content: settings.address || "France",
       link: null
     },
     {
