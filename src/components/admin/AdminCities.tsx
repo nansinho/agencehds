@@ -72,10 +72,9 @@ export const AdminCities = () => {
   
   const [formData, setFormData] = useState({
     nom: "",
-    departement: "",
-    region: "",
-    code_postal: ""
   });
+  const [cityInfo, setCityInfo] = useState<any>(null);
+  const [searchingCity, setSearchingCity] = useState(false);
 
   useEffect(() => {
     fetchCities();
@@ -128,11 +127,48 @@ export const AdminCities = () => {
     setFilteredCities(filtered);
   };
 
+  const searchCityInfo = async (cityName: string) => {
+    if (!cityName || cityName.length < 3) {
+      setCityInfo(null);
+      return;
+    }
+
+    setSearchingCity(true);
+    try {
+      const response = await fetch(
+        `https://geo.api.gouv.fr/communes?nom=${encodeURIComponent(cityName)}&fields=nom,code,codesPostaux,codeDepartement,codeRegion,departement,region&limit=1`
+      );
+      const data = await response.json();
+      
+      if (data && data.length > 0) {
+        const city = data[0];
+        setCityInfo({
+          nom: city.nom,
+          departement: `${city.codeDepartement} - ${city.departement.nom}`,
+          region: city.region.nom,
+          code_postal: city.codesPostaux[0] || "",
+        });
+      } else {
+        setCityInfo(null);
+        toast({
+          title: "Ville non trouvée",
+          description: "Impossible de trouver cette ville dans la base française",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error("Error searching city:", error);
+      setCityInfo(null);
+    } finally {
+      setSearchingCity(false);
+    }
+  };
+
   const handleGenerate = async () => {
-    if (!formData.nom || !formData.departement || !formData.region) {
+    if (!cityInfo) {
       toast({
         title: "Erreur",
-        description: "Veuillez remplir tous les champs obligatoires",
+        description: "Veuillez d'abord rechercher une ville valide",
         variant: "destructive",
       });
       return;
@@ -141,7 +177,7 @@ export const AdminCities = () => {
     setGenerating(true);
     try {
       const { data, error } = await supabase.functions.invoke("generate-city-page", {
-        body: formData,
+        body: cityInfo,
       });
 
       if (error) throw error;
@@ -152,7 +188,8 @@ export const AdminCities = () => {
       });
 
       setOpenDialog(false);
-      setFormData({ nom: "", departement: "", region: "", code_postal: "" });
+      setFormData({ nom: "" });
+      setCityInfo(null);
       fetchCities();
     } catch (error) {
       console.error("Error generating city:", error);
@@ -377,59 +414,59 @@ export const AdminCities = () => {
           <DialogHeader>
             <DialogTitle>Générer une page ville</DialogTitle>
             <DialogDescription>
-              L'IA va générer automatiquement le contenu optimisé SEO pour cette ville.
+              Tapez le nom d'une ville et l'IA générera un contenu unique optimisé SEO.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div>
-              <Label htmlFor="nom">Nom de la ville *</Label>
+              <Label htmlFor="nom">Nom de la ville</Label>
               <Input
                 id="nom"
                 value={formData.nom}
-                onChange={(e) => setFormData({ ...formData, nom: e.target.value })}
+                onChange={(e) => {
+                  setFormData({ nom: e.target.value });
+                  searchCityInfo(e.target.value);
+                }}
                 placeholder="Ex: Marseille"
+                className="mb-2"
               />
+              {searchingCity && (
+                <p className="text-sm text-muted-foreground flex items-center gap-2">
+                  <Loader2 className="h-3 w-3 animate-spin" />
+                  Recherche en cours...
+                </p>
+              )}
             </div>
-            <div>
-              <Label htmlFor="departement">Département *</Label>
-              <Input
-                id="departement"
-                value={formData.departement}
-                onChange={(e) => setFormData({ ...formData, departement: e.target.value })}
-                placeholder="Ex: 13 - Bouches-du-Rhône"
-              />
-            </div>
-            <div>
-              <Label htmlFor="region-select">Région *</Label>
-              <Select
-                value={formData.region}
-                onValueChange={(value) => setFormData({ ...formData, region: value })}
-              >
-                <SelectTrigger id="region-select">
-                  <SelectValue placeholder="Sélectionnez une région" />
-                </SelectTrigger>
-                <SelectContent>
-                  {REGIONS_FRANCE.map(region => (
-                    <SelectItem key={region} value={region}>{region}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <Label htmlFor="code_postal">Code postal (optionnel)</Label>
-              <Input
-                id="code_postal"
-                value={formData.code_postal}
-                onChange={(e) => setFormData({ ...formData, code_postal: e.target.value })}
-                placeholder="Ex: 13000"
-              />
-            </div>
+
+            {cityInfo && (
+              <Card className="p-4 bg-primary/5 border-primary/20">
+                <div className="space-y-2 text-sm">
+                  <div className="flex items-center gap-2">
+                    <MapPin className="h-4 w-4 text-primary" />
+                    <span className="font-semibold">{cityInfo.nom}</span>
+                  </div>
+                  <div className="text-muted-foreground space-y-1 pl-6">
+                    <p>📍 {cityInfo.departement}</p>
+                    <p>🗺️ {cityInfo.region}</p>
+                    {cityInfo.code_postal && <p>📮 {cityInfo.code_postal}</p>}
+                  </div>
+                </div>
+              </Card>
+            )}
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setOpenDialog(false)} disabled={generating}>
+            <Button 
+              variant="outline" 
+              onClick={() => {
+                setOpenDialog(false);
+                setFormData({ nom: "" });
+                setCityInfo(null);
+              }} 
+              disabled={generating}
+            >
               Annuler
             </Button>
-            <Button onClick={handleGenerate} disabled={generating}>
+            <Button onClick={handleGenerate} disabled={generating || !cityInfo}>
               {generating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Générer
             </Button>
