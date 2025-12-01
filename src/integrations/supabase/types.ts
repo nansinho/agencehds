@@ -1144,6 +1144,84 @@ export type Database = {
         }
         Relationships: []
       }
+      quote_requests: {
+        Row: {
+          admin_notes: string | null
+          company_name: string
+          company_size: string | null
+          contact_email: string
+          contact_name: string
+          contact_phone: string | null
+          created_at: string
+          desired_deadline: string | null
+          estimated_budget: string | null
+          id: string
+          monthly_price: number
+          offer_name: string
+          offer_type: string
+          priority: string
+          project_description: string | null
+          referrer: string | null
+          selected_options: Json | null
+          setup_price: number
+          status: string
+          total_estimate: number
+          updated_at: string
+          user_agent: string | null
+          website_url: string | null
+        }
+        Insert: {
+          admin_notes?: string | null
+          company_name: string
+          company_size?: string | null
+          contact_email: string
+          contact_name: string
+          contact_phone?: string | null
+          created_at?: string
+          desired_deadline?: string | null
+          estimated_budget?: string | null
+          id?: string
+          monthly_price?: number
+          offer_name: string
+          offer_type: string
+          priority?: string
+          project_description?: string | null
+          referrer?: string | null
+          selected_options?: Json | null
+          setup_price?: number
+          status?: string
+          total_estimate?: number
+          updated_at?: string
+          user_agent?: string | null
+          website_url?: string | null
+        }
+        Update: {
+          admin_notes?: string | null
+          company_name?: string
+          company_size?: string | null
+          contact_email?: string
+          contact_name?: string
+          contact_phone?: string | null
+          created_at?: string
+          desired_deadline?: string | null
+          estimated_budget?: string | null
+          id?: string
+          monthly_price?: number
+          offer_name?: string
+          offer_type?: string
+          priority?: string
+          project_description?: string | null
+          referrer?: string | null
+          selected_options?: Json | null
+          setup_price?: number
+          status?: string
+          total_estimate?: number
+          updated_at?: string
+          user_agent?: string | null
+          website_url?: string | null
+        }
+        Relationships: []
+      }
       seo_settings: {
         Row: {
           canonical_url: string | null
