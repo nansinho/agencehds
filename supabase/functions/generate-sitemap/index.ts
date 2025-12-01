@@ -34,6 +34,10 @@ Deno.serve(async (req) => {
       { path: '/tarifs', priority: '0.9', changefreq: 'weekly' },
       { path: '/contact', priority: '0.8', changefreq: 'monthly' },
       { path: '/blog', priority: '0.9', changefreq: 'daily' },
+      { path: '/villes-couvertes', priority: '0.7', changefreq: 'weekly' },
+      { path: '/commander', priority: '0.8', changefreq: 'weekly' },
+      { path: '/commander-heures', priority: '0.7', changefreq: 'weekly' },
+      { path: '/commander-maintenance', priority: '0.7', changefreq: 'weekly' },
     ];
 
     staticPages.forEach(page => {
@@ -76,6 +80,24 @@ Deno.serve(async (req) => {
           lastmod: post.updated_at.split('T')[0],
           changefreq: 'weekly',
           priority: '0.8',
+        });
+      });
+    }
+
+    // Dynamic city pages
+    const { data: cities } = await supabase
+      .from('city_pages')
+      .select('slug, updated_at')
+      .eq('statut', 'published')
+      .order('updated_at', { ascending: false });
+
+    if (cities) {
+      cities.forEach(city => {
+        routes.push({
+          path: `/ville/${city.slug}`,
+          lastmod: city.updated_at.split('T')[0],
+          changefreq: 'weekly',
+          priority: '0.6',
         });
       });
     }
