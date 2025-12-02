@@ -163,8 +163,12 @@ const Services = () => {
         title="Services de Développement Web & IA | Agence HDS"
         description="Découvrez nos services : création de sites web, développement WordPress/WooCommerce, intelligence artificielle, SEO, maintenance et support technique."
       />
-      <StructuredData type="organization" />
-      <StructuredData type="website" />
+      <StructuredData type="professionalService" />
+      <StructuredData type="service" data={{
+        serviceType: "Développement Web",
+        name: "Création de sites web et applications",
+        description: "Services professionnels de création de sites internet, développement WordPress, e-commerce WooCommerce, et solutions IA sur mesure."
+      }} />
       <div className="min-h-screen bg-navy-dark">
         <Header />
         <Breadcrumb />
