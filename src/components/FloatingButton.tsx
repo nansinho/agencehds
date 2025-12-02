@@ -4,9 +4,11 @@ const FloatingButton = () => {
   useEffect(() => {
     let panelOpen = false;
     let fontSize = parseInt(localStorage.getItem('accessibility-fontSize') || '16');
+    let lineHeight = parseFloat(localStorage.getItem('accessibility-lineHeight') || '1.6');
     
-    // Appliquer la taille de texte sauvegardée
+    // Appliquer les paramètres sauvegardés
     document.documentElement.style.fontSize = `${fontSize}px`;
+    document.body.style.lineHeight = `${lineHeight}`;
     
     // Créer un conteneur isolé
     const container = document.createElement("div");
@@ -75,6 +77,21 @@ const FloatingButton = () => {
             style="width: 100%;"
           >
         </div>
+        
+        <div style="margin-bottom: 16px;">
+          <label style="display: block; margin-bottom: 8px;">
+            Espacement: <span id="line-height-val">${lineHeight.toFixed(1)}</span>
+          </label>
+          <input 
+            type="range" 
+            id="line-height" 
+            min="1.2" 
+            max="2.5" 
+            step="0.1" 
+            value="${lineHeight}" 
+            style="width: 100%;"
+          >
+        </div>
       </div>
     `;
     
@@ -90,6 +107,16 @@ const FloatingButton = () => {
       document.getElementById('font-size-val')!.textContent = val;
       document.documentElement.style.fontSize = `${fontSize}px`;
       localStorage.setItem('accessibility-fontSize', val);
+    });
+    
+    // Event listener pour l'espacement des lignes
+    const lineHeightInput = document.getElementById('line-height') as HTMLInputElement;
+    lineHeightInput?.addEventListener('input', (e) => {
+      const val = (e.target as HTMLInputElement).value;
+      lineHeight = parseFloat(val);
+      document.getElementById('line-height-val')!.textContent = lineHeight.toFixed(1);
+      document.body.style.lineHeight = `${lineHeight}`;
+      localStorage.setItem('accessibility-lineHeight', val);
     });
     
     button.onclick = () => {
