@@ -179,10 +179,12 @@ const Header = () => {
 
           {/* Mobile Menu Button */}
           <button
-            className="md:hidden text-white"
+            className="md:hidden text-white p-2 rounded-lg hover:bg-muted/50 transition-colors"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
+            aria-label={isMenuOpen ? "Fermer le menu de navigation" : "Ouvrir le menu de navigation"}
+            aria-expanded={isMenuOpen}
           >
-            <Menu size={24} />
+            <Menu size={24} aria-hidden="true" />
           </button>
         </div>
 
@@ -212,9 +214,11 @@ const Header = () => {
                 <button 
                   onClick={() => setIsAboutOpen(!isAboutOpen)}
                   className="w-full text-left text-foreground font-semibold flex items-center justify-between px-3 py-2.5 hover:bg-muted/50 rounded-lg transition-all"
+                  aria-label={isAboutOpen ? "Fermer le sous-menu À propos" : "Ouvrir le sous-menu À propos"}
+                  aria-expanded={isAboutOpen}
                 >
                   À propos 
-                  <ChevronDown className={cn("h-4 w-4 transition-transform", isAboutOpen && "rotate-180")} />
+                  <ChevronDown className={cn("h-4 w-4 transition-transform", isAboutOpen && "rotate-180")} aria-hidden="true" />
                 </button>
                 {isAboutOpen && (
                   <div className="pl-4 space-y-1 mt-1">
