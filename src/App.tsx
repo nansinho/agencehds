@@ -47,7 +47,6 @@ const AnimatedRoutes = () => {
       <ScrollToTop />
       <UniversalSEO />
       <AutoPrerender />
-      <AccessibilityButton />
       <div id="main-content">
         <Routes location={location} key={location.pathname}>
         <Route path="/" element={<Index />} />
@@ -77,6 +76,7 @@ const AnimatedRoutes = () => {
         <Route path="*" element={<NotFound />} />
         </Routes>
       </div>
+      <AccessibilityButton />
     </>
   );
 };
