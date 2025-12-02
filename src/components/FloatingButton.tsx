@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Settings, Volume2, VolumeX, Eye, RotateCcw, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Slider } from "@/components/ui/slider";
@@ -13,11 +13,54 @@ const FloatingButton = () => {
   const [highContrast, setHighContrast] = useState(false);
   const [audioEnabled, setAudioEnabled] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
-  const [speechRate, setSpeechRate] = useState(1); // 0.7 = lent, 1 = normal, 1.3 = rapide
+  const [speechRate, setSpeechRate] = useState(1);
   const isMobile = useIsMobile();
 
+  // Fonction de réinitialisation définie en premier
+  const resetSettings = useCallback(() => {
+    setFontSize(16);
+    setLineHeight(1.6);
+    setHighContrast(false);
+    setAudioEnabled(false);
+    setSpeechRate(1);
+    
+    document.documentElement.style.fontSize = '16px';
+    document.body.style.lineHeight = '1.6';
+    document.body.classList.remove('high-contrast');
+    
+    localStorage.removeItem('accessibility-fontSize');
+    localStorage.removeItem('accessibility-lineHeight');
+    localStorage.removeItem('accessibility-contrast');
+    localStorage.removeItem('accessibility-audio');
+    localStorage.removeItem('accessibility-speechRate');
+
+    window.speechSynthesis?.cancel();
+    setIsSpeaking(false);
+  }, []);
+
+  // Réinitialiser si ?reset=accessibility dans l'URL
   useEffect(() => {
-    // Charger les préférences
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('reset') === 'accessibility') {
+      resetSettings();
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+  }, [resetSettings]);
+
+  // Raccourci clavier pour réinitialiser (Ctrl+Shift+A)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        resetSettings();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [resetSettings]);
+
+  // Charger les préférences
+  useEffect(() => {
     const savedFontSize = localStorage.getItem('accessibility-fontSize');
     const savedLineHeight = localStorage.getItem('accessibility-lineHeight');
     const savedContrast = localStorage.getItem('accessibility-contrast');
@@ -78,7 +121,6 @@ const FloatingButton = () => {
     setAudioEnabled(checked);
     localStorage.setItem('accessibility-audio', checked.toString());
     if (!checked && isSpeaking) {
-      // Arrêter complètement la lecture
       window.speechSynthesis.cancel();
       setTimeout(() => {
         window.speechSynthesis.cancel();
@@ -91,9 +133,7 @@ const FloatingButton = () => {
     if (!audioEnabled) return;
 
     if (isSpeaking) {
-      // Forcer l'arrêt complet de la synthèse vocale
       window.speechSynthesis.cancel();
-      // Petit délai pour s'assurer que l'arrêt est effectif
       setTimeout(() => {
         window.speechSynthesis.cancel();
         setIsSpeaking(false);
@@ -101,10 +141,8 @@ const FloatingButton = () => {
       return;
     }
 
-    // S'assurer qu'aucune lecture n'est en cours
     window.speechSynthesis.cancel();
 
-    // Récupérer le contenu de la page
     const mainContent = document.querySelector('main');
     if (!mainContent) return;
 
@@ -131,51 +169,34 @@ const FloatingButton = () => {
     localStorage.setItem('accessibility-speechRate', value.toString());
   };
 
-  const resetSettings = () => {
-    setFontSize(16);
-    setLineHeight(1.6);
-    setHighContrast(false);
-    setAudioEnabled(false);
-    setSpeechRate(1);
-    
-    document.documentElement.style.fontSize = '16px';
-    document.body.style.lineHeight = '1.6';
-    document.body.classList.remove('high-contrast');
-    
-    localStorage.removeItem('accessibility-fontSize');
-    localStorage.removeItem('accessibility-lineHeight');
-    localStorage.removeItem('accessibility-contrast');
-    localStorage.removeItem('accessibility-audio');
-    localStorage.removeItem('accessibility-speechRate');
-
-    if (isSpeaking) {
-      window.speechSynthesis.cancel();
-      setIsSpeaking(false);
-    }
-  };
-
   const buttonSize = isMobile ? 56 : 64;
 
   return (
     <>
       <style>{`
         .high-contrast {
-          filter: contrast(1.5) brightness(1.1);
+          filter: contrast(1.25);
         }
         
-        .high-contrast * {
-          text-shadow: 0 0 1px rgba(0, 0, 0, 0.5);
+        .high-contrast .accessibility-panel-container,
+        .high-contrast .accessibility-panel-container * {
+          filter: none !important;
+        }
+        
+        .accessibility-panel-container {
+          filter: none !important;
+          isolation: isolate;
         }
       `}</style>
       
-      <div className="fixed bottom-4 left-4 z-[9999] md:bottom-6 md:left-6">
+      <div className="accessibility-panel-container fixed bottom-4 left-4 z-[9999] md:bottom-6 md:left-6" style={{ filter: 'none' }}>
         <motion.button
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           onClick={() => setIsOpen(!isOpen)}
           className="bg-primary hover:bg-primary/90 text-white rounded-full shadow-2xl border-2 border-white/20 flex items-center justify-center transition-colors"
-          style={{ width: buttonSize, height: buttonSize }}
-          aria-label="Accessibilité"
+          style={{ width: buttonSize, height: buttonSize, filter: 'none' }}
+          aria-label="Options d'accessibilité"
         >
           <Settings size={isMobile ? 24 : 28} />
         </motion.button>
@@ -188,6 +209,7 @@ const FloatingButton = () => {
               exit={{ opacity: 0, y: 20, scale: 0.95 }}
               transition={{ type: "spring", duration: 0.3 }}
               className="fixed bottom-20 left-4 md:bottom-24 md:left-6 w-[calc(100vw-2rem)] max-w-sm bg-navy-dark/95 backdrop-blur-lg border border-primary/30 rounded-xl shadow-2xl overflow-hidden"
+              style={{ filter: 'none' }}
             >
               <div className="p-4 md:p-6">
                 <div className="flex items-center justify-between mb-4">
@@ -200,6 +222,7 @@ const FloatingButton = () => {
                     size="icon"
                     onClick={() => setIsOpen(false)}
                     className="text-white hover:bg-white/10 h-8 w-8"
+                    aria-label="Fermer le panneau d'accessibilité"
                   >
                     <X className="w-4 h-4" />
                   </Button>
@@ -327,8 +350,12 @@ const FloatingButton = () => {
                     size="sm"
                   >
                     <RotateCcw className="w-4 h-4 mr-2" />
-                    Réinitialiser
+                    Réinitialiser tout
                   </Button>
+                  
+                  <p className="text-xs text-white/50 text-center">
+                    Raccourci: Ctrl+Shift+A pour réinitialiser
+                  </p>
                 </div>
               </div>
             </motion.div>
