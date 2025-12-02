@@ -2,6 +2,59 @@ import { useEffect } from "react";
 
 const FloatingButton = () => {
   useEffect(() => {
+    let panelOpen = false;
+    let fontSize = parseInt(localStorage.getItem('accessibility-fontSize') || '16');
+    
+    // Appliquer la taille de texte sauvegardée
+    document.documentElement.style.fontSize = `${fontSize}px`;
+    
+    // Créer le panneau
+    const panel = document.createElement("div");
+    panel.style.setProperty("position", "fixed", "important");
+    panel.style.setProperty("bottom", "100px", "important");
+    panel.style.setProperty("left", "24px", "important");
+    panel.style.setProperty("z-index", "2147483647", "important");
+    panel.style.setProperty("width", "320px", "important");
+    panel.style.setProperty("background", "hsl(215 35% 12%)", "important");
+    panel.style.setProperty("border", "1px solid hsl(174 100% 40% / 0.3)", "important");
+    panel.style.setProperty("border-radius", "0.75rem", "important");
+    panel.style.setProperty("padding", "24px", "important");
+    panel.style.setProperty("box-shadow", "0 20px 25px -5px rgb(0 0 0 / 0.3)", "important");
+    panel.style.setProperty("display", "none", "important");
+    panel.style.setProperty("color", "white", "important");
+    
+    panel.innerHTML = `
+      <div>
+        <h3 style="font-size: 18px; font-weight: bold; margin-bottom: 16px;">⚙️ Accessibilité</h3>
+        
+        <div style="margin-bottom: 16px;">
+          <label style="display: block; margin-bottom: 8px;">
+            Taille du texte: <span id="font-size-val">${fontSize}</span>px
+          </label>
+          <input 
+            type="range" 
+            id="font-size" 
+            min="14" 
+            max="24" 
+            value="${fontSize}" 
+            style="width: 100%;"
+          >
+        </div>
+      </div>
+    `;
+    
+    document.body.appendChild(panel);
+    
+    // Event listener pour la taille du texte
+    const fontSizeInput = document.getElementById('font-size') as HTMLInputElement;
+    fontSizeInput?.addEventListener('input', (e) => {
+      const val = (e.target as HTMLInputElement).value;
+      fontSize = parseInt(val);
+      document.getElementById('font-size-val')!.textContent = val;
+      document.documentElement.style.fontSize = `${fontSize}px`;
+      localStorage.setItem('accessibility-fontSize', val);
+    });
+    
     // Créer le bouton
     const button = document.createElement("button");
     button.setAttribute("aria-label", "Accessibilité");
@@ -25,7 +78,8 @@ const FloatingButton = () => {
     button.style.setProperty("transition", "transform 0.2s", "important");
     
     button.onclick = () => {
-      alert("Panneau d'accessibilité - à venir");
+      panelOpen = !panelOpen;
+      panel.style.setProperty("display", panelOpen ? "block" : "none", "important");
     };
     
     button.onmouseover = () => {
@@ -39,9 +93,8 @@ const FloatingButton = () => {
     document.body.appendChild(button);
     
     return () => {
-      if (button.parentNode) {
-        button.parentNode.removeChild(button);
-      }
+      if (button.parentNode) button.parentNode.removeChild(button);
+      if (panel.parentNode) panel.parentNode.removeChild(panel);
     };
   }, []);
 
