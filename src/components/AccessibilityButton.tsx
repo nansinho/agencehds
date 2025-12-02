@@ -163,7 +163,7 @@ const AccessibilityButton = () => {
 
   return (
     <TooltipProvider>
-      <div className="fixed bottom-6 left-6 z-50 flex items-end gap-4">
+      <div className="fixed bottom-6 left-6 z-[9999] flex items-end gap-4">
         {/* Panneau de paramètres */}
         <AnimatePresence>
           {showPanel && (
