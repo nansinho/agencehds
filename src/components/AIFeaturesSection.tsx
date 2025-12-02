@@ -2,9 +2,9 @@ import { Bot, Sparkles, Brain, ArrowRight } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import aiChatbot from "@/assets/ai-chatbot.jpg";
-import aiPersonalization from "@/assets/ai-personalization.jpg";
-import aiContent from "@/assets/ai-content.jpg";
+import aiChatbot from "@/assets/ai-chatbot.webp";
+import aiPersonalization from "@/assets/ai-personalization.webp";
+import aiContent from "@/assets/ai-content.webp";
 
 const AIFeaturesSection = () => {
   const features = [

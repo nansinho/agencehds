@@ -8,7 +8,7 @@ import logoHostinger from "@/assets/logo-hostinger.svg";
 import logoLitespeed from "@/assets/logo-litespeed.svg";
 import logoSupabase from "@/assets/logo-supabase.svg";
 import logoWordpress from "@/assets/logo-wordpress.svg";
-import heroTeamImage from "@/assets/hero-team.jpg";
+import heroTeamImage from "@/assets/hero-team.webp";
 import { getExperienceNumber } from "@/utils/experienceCalculator";
 
 const HeroSection = () => {

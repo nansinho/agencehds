@@ -1,4 +1,4 @@
-import whyChoose from "@/assets/why-choose.jpg";
+import whyChoose from "@/assets/why-choose.webp";
 import { getExperienceNumber } from "@/utils/experienceCalculator";
 
 const WhyChooseSection = () => {
