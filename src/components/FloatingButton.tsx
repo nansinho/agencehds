@@ -10,12 +10,45 @@ const FloatingButton = () => {
     document.documentElement.style.fontSize = `${fontSize}px`;
     document.body.style.filter = `contrast(${contrast})`;
     
+    // Créer un conteneur isolé
+    const container = document.createElement("div");
+    container.id = "accessibility-widget-root";
+    container.style.setProperty("all", "initial", "important");
+    container.style.setProperty("position", "fixed", "important");
+    container.style.setProperty("bottom", "0", "important");
+    container.style.setProperty("left", "0", "important");
+    container.style.setProperty("z-index", "2147483647", "important");
+    container.style.setProperty("pointer-events", "none", "important");
+    
+    // Créer le bouton
+    const button = document.createElement("button");
+    button.setAttribute("aria-label", "Accessibilité");
+    button.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>';
+    
+    button.style.setProperty("all", "initial", "important");
+    button.style.setProperty("position", "absolute", "important");
+    button.style.setProperty("bottom", "24px", "important");
+    button.style.setProperty("left", "24px", "important");
+    button.style.setProperty("width", "64px", "important");
+    button.style.setProperty("height", "64px", "important");
+    button.style.setProperty("border-radius", "50%", "important");
+    button.style.setProperty("background", "hsl(174 100% 40%)", "important");
+    button.style.setProperty("color", "white", "important");
+    button.style.setProperty("border", "2px solid rgba(255, 255, 255, 0.2)", "important");
+    button.style.setProperty("box-shadow", "0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)", "important");
+    button.style.setProperty("cursor", "pointer", "important");
+    button.style.setProperty("display", "flex", "important");
+    button.style.setProperty("align-items", "center", "important");
+    button.style.setProperty("justify-content", "center", "important");
+    button.style.setProperty("pointer-events", "auto", "important");
+    button.style.setProperty("font-family", "system-ui, sans-serif", "important");
+    
     // Créer le panneau
     const panel = document.createElement("div");
-    panel.style.setProperty("position", "fixed", "important");
+    panel.style.setProperty("all", "initial", "important");
+    panel.style.setProperty("position", "absolute", "important");
     panel.style.setProperty("bottom", "100px", "important");
     panel.style.setProperty("left", "24px", "important");
-    panel.style.setProperty("z-index", "2147483647", "important");
     panel.style.setProperty("width", "320px", "important");
     panel.style.setProperty("background", "hsl(215 35% 12%)", "important");
     panel.style.setProperty("border", "1px solid hsl(174 100% 40% / 0.3)", "important");
@@ -24,10 +57,12 @@ const FloatingButton = () => {
     panel.style.setProperty("box-shadow", "0 20px 25px -5px rgb(0 0 0 / 0.3)", "important");
     panel.style.setProperty("display", "none", "important");
     panel.style.setProperty("color", "white", "important");
+    panel.style.setProperty("pointer-events", "auto", "important");
+    panel.style.setProperty("font-family", "system-ui, sans-serif", "important");
     
     panel.innerHTML = `
       <div>
-        <h3 style="font-size: 18px; font-weight: bold; margin-bottom: 16px;">⚙️ Accessibilité</h3>
+        <h3 style="font-size: 18px; font-weight: bold; margin: 0 0 16px 0;">⚙️ Accessibilité</h3>
         
         <div style="margin-bottom: 16px;">
           <label style="display: block; margin-bottom: 8px;">
@@ -60,7 +95,9 @@ const FloatingButton = () => {
       </div>
     `;
     
-    document.body.appendChild(panel);
+    container.appendChild(button);
+    container.appendChild(panel);
+    document.body.appendChild(container);
     
     // Event listener pour la taille du texte
     const fontSizeInput = document.getElementById('font-size') as HTMLInputElement;
@@ -82,46 +119,15 @@ const FloatingButton = () => {
       localStorage.setItem('accessibility-contrast', val);
     });
     
-    // Créer le bouton
-    const button = document.createElement("button");
-    button.setAttribute("aria-label", "Accessibilité");
-    button.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>';
-    
-    button.style.setProperty("position", "fixed", "important");
-    button.style.setProperty("bottom", "24px", "important");
-    button.style.setProperty("left", "24px", "important");
-    button.style.setProperty("z-index", "2147483647", "important");
-    button.style.setProperty("width", "64px", "important");
-    button.style.setProperty("height", "64px", "important");
-    button.style.setProperty("border-radius", "50%", "important");
-    button.style.setProperty("background", "hsl(174 100% 40%)", "important");
-    button.style.setProperty("color", "white", "important");
-    button.style.setProperty("border", "2px solid rgba(255, 255, 255, 0.2)", "important");
-    button.style.setProperty("box-shadow", "0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)", "important");
-    button.style.setProperty("cursor", "pointer", "important");
-    button.style.setProperty("display", "flex", "important");
-    button.style.setProperty("align-items", "center", "important");
-    button.style.setProperty("justify-content", "center", "important");
-    button.style.setProperty("transition", "transform 0.2s", "important");
-    
     button.onclick = () => {
       panelOpen = !panelOpen;
       panel.style.setProperty("display", panelOpen ? "block" : "none", "important");
     };
     
-    button.onmouseover = () => {
-      button.style.setProperty("transform", "scale(1.05)", "important");
-    };
-    
-    button.onmouseout = () => {
-      button.style.setProperty("transform", "scale(1)", "important");
-    };
-    
-    document.body.appendChild(button);
-    
     return () => {
-      if (button.parentNode) button.parentNode.removeChild(button);
-      if (panel.parentNode) panel.parentNode.removeChild(panel);
+      if (container.parentNode) {
+        container.parentNode.removeChild(container);
+      }
     };
   }, []);
 
