@@ -76,7 +76,6 @@ const AnimatedRoutes = () => {
         <Route path="*" element={<NotFound />} />
         </Routes>
       </div>
-      <AccessibilityButton />
     </>
   );
 };
@@ -88,6 +87,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <AnimatedRoutes />
+        <AccessibilityButton />
       </BrowserRouter>
     </QueryClientProvider>
   </HelmetProvider>
