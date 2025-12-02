@@ -23,6 +23,7 @@ const Index = () => {
       />
       <StructuredData type="organization" />
       <StructuredData type="website" />
+      <StructuredData type="professionalService" />
       <div className="min-h-screen">
         <Header />
         <main>
