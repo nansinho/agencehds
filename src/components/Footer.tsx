@@ -43,7 +43,7 @@ const Footer = () => {
               Prêt à démarrer votre projet ? Contactez-nous aujourd'hui et créons quelque chose d'incroyable.
             </p>
             <Link to="/commander">
-              <Button size="lg" className="bg-primary hover:bg-primary/90 text-white">
+              <Button size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shadow-lg">
                 Commencer Maintenant
               </Button>
             </Link>
@@ -141,7 +141,7 @@ const Footer = () => {
                 placeholder="Votre email" 
                 className="bg-navy-light border-navy-light text-white placeholder:text-gray-500"
               />
-              <Button className="w-full bg-primary hover:bg-primary/90 text-white">
+              <Button className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold">
                 S'abonner
               </Button>
             </div>
