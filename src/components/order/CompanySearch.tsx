@@ -45,22 +45,27 @@ export const CompanySearch = ({ onCompanySelect }: CompanySearchProps) => {
         const seenSirens = new Set<string>();
         const searchLower = trimmedSearch.toLowerCase();
         
-        // Mots pour requêtes API (3+ chars requis par l'API)
-        const apiWords = trimmedSearch.split(/\s+/).filter(w => w.length >= 3);
-        
-        // Stratégies de recherche
+        // Stratégies de recherche multiples pour maximiser les résultats
         const searchQueries = new Set<string>();
-        if (apiWords.length > 0) {
-          searchQueries.add(apiWords.join(' '));
-          apiWords.forEach(word => searchQueries.add(word));
+        
+        // 1. Terme complet (même avec mots courts)
+        searchQueries.add(trimmedSearch);
+        
+        // 2. Terme sans espaces (ex: "pointp" pour "point p")
+        const noSpaces = trimmedSearch.replace(/\s+/g, '');
+        if (noSpaces.length >= 3) {
+          searchQueries.add(noSpaces);
         }
         
-        // Exécuter les recherches en parallèle
-        const queries = Array.from(searchQueries).slice(0, 4);
+        // 3. Mots individuels de 3+ caractères
+        const words = trimmedSearch.split(/\s+/).filter(w => w.length >= 3);
+        words.forEach(word => searchQueries.add(word));
+        
+        // Exécuter les recherches en parallèle (max 5 requêtes)
+        const queries = Array.from(searchQueries).slice(0, 5);
         if (queries.length === 0) {
-          setResults([]);
-          setLoading(false);
-          return;
+          // Fallback: utiliser le terme tel quel
+          queries.push(trimmedSearch);
         }
         
         const searchPromises = queries.map(query =>
