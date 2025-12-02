@@ -72,8 +72,12 @@ const FloatingButton = () => {
     setAudioEnabled(checked);
     localStorage.setItem('accessibility-audio', checked.toString());
     if (!checked && isSpeaking) {
+      // Arrêter complètement la lecture
       window.speechSynthesis.cancel();
-      setIsSpeaking(false);
+      setTimeout(() => {
+        window.speechSynthesis.cancel();
+        setIsSpeaking(false);
+      }, 100);
     }
   };
 
@@ -81,10 +85,18 @@ const FloatingButton = () => {
     if (!audioEnabled) return;
 
     if (isSpeaking) {
+      // Forcer l'arrêt complet de la synthèse vocale
       window.speechSynthesis.cancel();
-      setIsSpeaking(false);
+      // Petit délai pour s'assurer que l'arrêt est effectif
+      setTimeout(() => {
+        window.speechSynthesis.cancel();
+        setIsSpeaking(false);
+      }, 100);
       return;
     }
+
+    // S'assurer qu'aucune lecture n'est en cours
+    window.speechSynthesis.cancel();
 
     // Récupérer le contenu de la page
     const mainContent = document.querySelector('main');
@@ -96,11 +108,16 @@ const FloatingButton = () => {
     utterance.rate = 0.9;
     utterance.pitch = 1;
 
-    utterance.onend = () => setIsSpeaking(false);
-    utterance.onerror = () => setIsSpeaking(false);
+    utterance.onend = () => {
+      setIsSpeaking(false);
+    };
+    
+    utterance.onerror = () => {
+      setIsSpeaking(false);
+    };
 
-    window.speechSynthesis.speak(utterance);
     setIsSpeaking(true);
+    window.speechSynthesis.speak(utterance);
   };
 
   const resetSettings = () => {
@@ -235,13 +252,13 @@ const FloatingButton = () => {
                       <Button
                         onClick={speakContent}
                         variant={isSpeaking ? "destructive" : "default"}
-                        className="w-full"
+                        className="w-full transition-all"
                         size="sm"
                       >
                         {isSpeaking ? (
                           <>
-                            <VolumeX className="w-4 h-4 mr-2" />
-                            Arrêter la lecture
+                            <VolumeX className="w-4 h-4 mr-2 animate-pulse" />
+                            <span className="font-semibold">Arrêter la lecture</span>
                           </>
                         ) : (
                           <>
