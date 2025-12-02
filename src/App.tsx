@@ -6,7 +6,7 @@ import { HelmetProvider } from "react-helmet-async";
 import { UniversalSEO } from "@/components/seo/UniversalSEO";
 import { AutoPrerender } from "@/components/seo/AutoPrerender";
 import ScrollToTop from "@/components/ScrollToTop";
-import AccessibilityButton from "@/components/AccessibilityButton";
+import FloatingButton from "@/components/FloatingButton";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import Commander from "./pages/Commander";
@@ -87,7 +87,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <AnimatedRoutes />
-        <AccessibilityButton />
+        <FloatingButton />
       </BrowserRouter>
     </QueryClientProvider>
   </HelmetProvider>
