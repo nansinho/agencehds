@@ -8,6 +8,7 @@ import logoHostinger from "@/assets/logo-hostinger.svg";
 import logoLitespeed from "@/assets/logo-litespeed.svg";
 import logoSupabase from "@/assets/logo-supabase.svg";
 import logoWordpress from "@/assets/logo-wordpress.svg";
+import heroTeamImage from "@/assets/hero-team.jpg";
 import { getExperienceNumber } from "@/utils/experienceCalculator";
 
 const HeroSection = () => {
@@ -218,13 +219,13 @@ const HeroSection = () => {
                 <>
                   {/* Video Thumbnail Facade */}
                   <img
-                    src="https://img.youtube.com/vi/HVedbgaF6Zc/maxresdefault.jpg"
-                    alt="Aperçu vidéo de présentation Agence HDS"
+                    src={heroTeamImage}
+                    alt="Équipe de l'Agence HDS - Experts en développement web et intelligence artificielle à Aix-en-Provence"
                     className="w-full h-full object-cover"
                     loading="eager"
                     fetchPriority="high"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-navy-dark/60 via-navy-dark/20 to-transparent"></div>
+                  <div className="absolute inset-0 bg-gradient-to-t from-navy-dark/80 via-navy-dark/40 to-transparent"></div>
                   <button
                     onClick={() => setVideoLoaded(true)}
                     className="absolute inset-0 flex items-center justify-center transition-all"

@@ -13,6 +13,7 @@ const FloatingButton = () => {
   const [highContrast, setHighContrast] = useState(false);
   const [audioEnabled, setAudioEnabled] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [speechRate, setSpeechRate] = useState(1); // 0.7 = lent, 1 = normal, 1.3 = rapide
   const isMobile = useIsMobile();
 
   useEffect(() => {
@@ -41,6 +42,11 @@ const FloatingButton = () => {
 
     if (savedAudio === 'true') {
       setAudioEnabled(true);
+    }
+
+    const savedRate = localStorage.getItem('accessibility-speechRate');
+    if (savedRate) {
+      setSpeechRate(parseFloat(savedRate));
     }
   }, []);
 
@@ -105,7 +111,7 @@ const FloatingButton = () => {
     const text = mainContent.innerText;
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'fr-FR';
-    utterance.rate = 0.9;
+    utterance.rate = speechRate;
     utterance.pitch = 1;
 
     utterance.onend = () => {
@@ -120,11 +126,17 @@ const FloatingButton = () => {
     window.speechSynthesis.speak(utterance);
   };
 
+  const handleSpeechRateChange = (value: number) => {
+    setSpeechRate(value);
+    localStorage.setItem('accessibility-speechRate', value.toString());
+  };
+
   const resetSettings = () => {
     setFontSize(16);
     setLineHeight(1.6);
     setHighContrast(false);
     setAudioEnabled(false);
+    setSpeechRate(1);
     
     document.documentElement.style.fontSize = '16px';
     document.body.style.lineHeight = '1.6';
@@ -134,6 +146,7 @@ const FloatingButton = () => {
     localStorage.removeItem('accessibility-lineHeight');
     localStorage.removeItem('accessibility-contrast');
     localStorage.removeItem('accessibility-audio');
+    localStorage.removeItem('accessibility-speechRate');
 
     if (isSpeaking) {
       window.speechSynthesis.cancel();
@@ -236,7 +249,7 @@ const FloatingButton = () => {
                   </div>
 
                   {/* Audio */}
-                  <div className="space-y-2 border-t border-white/10 pt-2">
+                  <div className="space-y-3 border-t border-white/10 pt-2">
                     <div className="flex items-center justify-between">
                       <label className="text-sm md:text-base text-white/90 flex items-center gap-2">
                         {audioEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
@@ -249,24 +262,60 @@ const FloatingButton = () => {
                     </div>
                     
                     {audioEnabled && (
-                      <Button
-                        onClick={speakContent}
-                        variant={isSpeaking ? "destructive" : "default"}
-                        className="w-full transition-all"
-                        size="sm"
-                      >
-                        {isSpeaking ? (
-                          <>
-                            <VolumeX className="w-4 h-4 mr-2 animate-pulse" />
-                            <span className="font-semibold">Arrêter la lecture</span>
-                          </>
-                        ) : (
-                          <>
-                            <Volume2 className="w-4 h-4 mr-2" />
-                            Lire le contenu
-                          </>
-                        )}
-                      </Button>
+                      <>
+                        <div className="space-y-2">
+                          <label className="text-sm md:text-base text-white/90 block">
+                            Vitesse de lecture: <span className="font-semibold text-primary">
+                              {speechRate === 0.7 ? 'Lent' : speechRate === 1 ? 'Normal' : 'Rapide'}
+                            </span>
+                          </label>
+                          <div className="flex gap-2">
+                            <Button
+                              onClick={() => handleSpeechRateChange(0.7)}
+                              variant={speechRate === 0.7 ? "default" : "outline"}
+                              className="flex-1 text-xs"
+                              size="sm"
+                            >
+                              Lent
+                            </Button>
+                            <Button
+                              onClick={() => handleSpeechRateChange(1)}
+                              variant={speechRate === 1 ? "default" : "outline"}
+                              className="flex-1 text-xs"
+                              size="sm"
+                            >
+                              Normal
+                            </Button>
+                            <Button
+                              onClick={() => handleSpeechRateChange(1.3)}
+                              variant={speechRate === 1.3 ? "default" : "outline"}
+                              className="flex-1 text-xs"
+                              size="sm"
+                            >
+                              Rapide
+                            </Button>
+                          </div>
+                        </div>
+                        
+                        <Button
+                          onClick={speakContent}
+                          variant={isSpeaking ? "destructive" : "default"}
+                          className="w-full transition-all"
+                          size="sm"
+                        >
+                          {isSpeaking ? (
+                            <>
+                              <VolumeX className="w-4 h-4 mr-2 animate-pulse" />
+                              <span className="font-semibold">Arrêter la lecture</span>
+                            </>
+                          ) : (
+                            <>
+                              <Volume2 className="w-4 h-4 mr-2" />
+                              Lire le contenu
+                            </>
+                          )}
+                        </Button>
+                      </>
                     )}
                   </div>
 
