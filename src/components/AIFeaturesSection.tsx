@@ -2,9 +2,9 @@ import { Bot, Sparkles, Brain, ArrowRight } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import aiChatbot from "@/assets/ai-chatbot.webp";
-import aiPersonalization from "@/assets/ai-personalization.webp";
-import aiContent from "@/assets/ai-content.webp";
+import aiChatbot from "@/assets/ai-chatbot.jpg";
+import aiPersonalization from "@/assets/ai-personalization.jpg";
+import aiContent from "@/assets/ai-content.jpg";
 
 const AIFeaturesSection = () => {
   const features = [
@@ -73,8 +73,6 @@ const AIFeaturesSection = () => {
                       src={feature.image}
                       alt={feature.title}
                       className="w-full h-80 lg:h-full object-cover"
-                      loading="lazy"
-                      decoding="async"
                       whileHover={{ scale: 1.1 }}
                       transition={{ duration: 0.5 }}
                     />
