@@ -116,7 +116,12 @@ const Tarifs = () => {
         title="Tarifs & Prix - Sites Web à partir de 990€ | Agence HDS"
         description="Tarifs transparents pour la création de sites web : sites vitrine dès 990€, e-commerce dès 4990€, applications sur mesure. Maintenance incluse dès 190€/mois."
       />
-      <StructuredData type="organization" />
+      <StructuredData type="professionalService" />
+      <StructuredData type="service" data={{
+        serviceType: "Tarification web",
+        name: "Tarifs création de sites web",
+        description: "Tarifs transparents pour la création de sites web professionnels. Sites vitrine à partir de 990€, e-commerce dès 4990€."
+      }} />
       <div className="min-h-screen bg-navy-dark">
         <Header />
         <Breadcrumb />

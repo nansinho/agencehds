@@ -195,6 +195,7 @@ const Contact = () => {
         description="Contactez-nous pour un devis gratuit. Agence HDS, spécialiste en développement web et IA. Réponse sous 24h garantie."
       />
       <StructuredData type="localBusiness" />
+      <StructuredData type="organization" />
       <div className="min-h-screen bg-navy-dark">
         <Header />
         <Breadcrumb />
