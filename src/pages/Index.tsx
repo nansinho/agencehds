@@ -10,6 +10,7 @@ import TestimonialsSection from "@/components/TestimonialsSection";
 import FAQSection from "@/components/FAQSection";
 import Footer from "@/components/Footer";
 import FloatingButton from "@/components/FloatingButton";
+import { AIChatbot } from "@/components/client/AIChatbot";
 import { UniversalSEO } from "@/components/seo/UniversalSEO";
 import { StructuredData } from "@/components/seo/StructuredData";
 
@@ -38,6 +39,7 @@ const Index = () => {
         </main>
         <Footer />
         <FloatingButton />
+        <AIChatbot />
       </div>
     </>
   );

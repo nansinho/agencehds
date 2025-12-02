@@ -11,3 +11,6 @@ verify_jwt = false
 
 [functions.generate-robots]
 verify_jwt = false
+
+[functions.client-chatbot]
+verify_jwt = false
