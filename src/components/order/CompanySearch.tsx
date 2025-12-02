@@ -23,7 +23,7 @@ export const CompanySearch = ({ onCompanySelect }: CompanySearchProps) => {
   const abortControllerRef = useRef<AbortController | null>(null);
   const debounceRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Recherche en temps réel avec debounce
+  // Recherche en temps réel avec debounce et stratégie multi-requêtes
   useEffect(() => {
     // Clear previous debounce
     if (debounceRef.current) {
@@ -35,8 +35,8 @@ export const CompanySearch = ({ onCompanySelect }: CompanySearchProps) => {
       abortControllerRef.current.abort();
     }
 
-    // Reset if search term is too short
-    if (!searchTerm || searchTerm.length < 2) {
+    // Reset if search term is too short (API requires 3 chars minimum)
+    if (!searchTerm || searchTerm.trim().length < 3) {
       setResults([]);
       setLoading(false);
       return;
@@ -45,21 +45,53 @@ export const CompanySearch = ({ onCompanySelect }: CompanySearchProps) => {
     // Show loading immediately
     setLoading(true);
 
-    // Debounce: wait 300ms before searching
+    // Debounce: wait 250ms before searching (faster response)
     debounceRef.current = setTimeout(async () => {
       abortControllerRef.current = new AbortController();
       
       try {
-        // API Entreprise Data Gouv - More results for better precision
-        const response = await fetch(
-          `https://recherche-entreprises.api.gouv.fr/search?q=${encodeURIComponent(searchTerm)}&per_page=10&page=1`,
-          { signal: abortControllerRef.current.signal }
+        const trimmedSearch = searchTerm.trim();
+        const allResults: any[] = [];
+        const seenSirens = new Set<string>();
+        
+        // Strategy 1: Search with full term
+        const searchQueries = [trimmedSearch];
+        
+        // Strategy 2: If multiple words, also search individual words (3+ chars)
+        const words = trimmedSearch.split(/\s+/).filter(w => w.length >= 3);
+        if (words.length > 1) {
+          words.forEach(word => {
+            if (!searchQueries.includes(word)) {
+              searchQueries.push(word);
+            }
+          });
+        }
+        
+        // Execute searches in parallel
+        const searchPromises = searchQueries.slice(0, 3).map(query =>
+          fetch(
+            `https://recherche-entreprises.api.gouv.fr/search?q=${encodeURIComponent(query)}&per_page=15&page=1`,
+            { signal: abortControllerRef.current!.signal }
+          ).then(res => res.ok ? res.json() : { results: [] }).catch(() => ({ results: [] }))
         );
         
-        if (!response.ok) throw new Error("Erreur lors de la recherche");
+        const responses = await Promise.all(searchPromises);
         
-        const data = await response.json();
-        setResults(data.results || []);
+        // Merge results, prioritizing full term matches and avoiding duplicates
+        responses.forEach((data, index) => {
+          (data.results || []).forEach((result: any) => {
+            if (!seenSirens.has(result.siren)) {
+              seenSirens.add(result.siren);
+              // Boost score for full term matches
+              result._matchScore = index === 0 ? 100 : 50;
+              allResults.push(result);
+            }
+          });
+        });
+        
+        // Sort by match relevance (full term first) and limit results
+        allResults.sort((a, b) => b._matchScore - a._matchScore);
+        setResults(allResults.slice(0, 15));
       } catch (error: any) {
         // Ignore abort errors
         if (error.name !== 'AbortError') {
@@ -69,7 +101,7 @@ export const CompanySearch = ({ onCompanySelect }: CompanySearchProps) => {
       } finally {
         setLoading(false);
       }
-    }, 300);
+    }, 250);
 
     return () => {
       if (debounceRef.current) {
@@ -127,7 +159,7 @@ export const CompanySearch = ({ onCompanySelect }: CompanySearchProps) => {
           />
         </div>
         <p className="text-xs text-muted-foreground mt-1">
-          La recherche s'effectue automatiquement pendant la saisie
+          Minimum 3 caractères - recherche automatique sur nom ou SIRET
         </p>
       </div>
 
@@ -162,7 +194,7 @@ export const CompanySearch = ({ onCompanySelect }: CompanySearchProps) => {
         </div>
       )}
 
-      {searchTerm.length >= 2 && !loading && results.length === 0 && (
+      {searchTerm.trim().length >= 3 && !loading && results.length === 0 && (
         <div className="text-center py-4 text-muted-foreground text-sm">
           Aucune entreprise trouvée pour "{searchTerm}"
         </div>
