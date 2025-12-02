@@ -1,5 +1,4 @@
 import { useEffect } from "react";
-import { createPortal } from "react-dom";
 
 const FloatingButton = () => {
   useEffect(() => {
@@ -47,22 +46,22 @@ const FloatingButton = () => {
     
     // Créer le panneau
     const panel = document.createElement("div");
-    panel.style.cssText = `
-      position: fixed !important;
-      bottom: 100px !important;
-      left: 24px !important;
-      z-index: 9999999 !important;
-      width: 320px;
-      max-height: 80vh;
-      overflow-y: auto;
-      background: hsl(215 35% 12%);
-      border: 1px solid hsl(174 100% 40% / 0.3);
-      border-radius: 0.75rem;
-      padding: 24px;
-      box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.3);
-      display: none;
-      color: white;
-    `;
+    panel.style.setProperty("position", "fixed", "important");
+    panel.style.setProperty("bottom", "100px", "important");
+    panel.style.setProperty("left", "24px", "important");
+    panel.style.setProperty("z-index", "2147483647", "important");
+    panel.style.setProperty("width", "320px", "important");
+    panel.style.setProperty("max-height", "80vh", "important");
+    panel.style.setProperty("overflow-y", "auto", "important");
+    panel.style.setProperty("background", "hsl(215 35% 12%)", "important");
+    panel.style.setProperty("border", "1px solid hsl(174 100% 40% / 0.3)", "important");
+    panel.style.setProperty("border-radius", "0.75rem", "important");
+    panel.style.setProperty("padding", "24px", "important");
+    panel.style.setProperty("box-shadow", "0 20px 25px -5px rgb(0 0 0 / 0.3)", "important");
+    panel.style.setProperty("display", "none", "important");
+    panel.style.setProperty("color", "white", "important");
+    panel.style.setProperty("transform", "none", "important");
+    panel.style.setProperty("margin", "0", "important");
     
     panel.innerHTML = `
       <div style="margin-bottom: 24px;">
@@ -193,25 +192,27 @@ const FloatingButton = () => {
     
     // Créer le bouton
     const button = document.createElement("button");
+    button.setAttribute("aria-label", "Accessibilité");
     button.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>';
-    button.style.cssText = `
-      position: fixed !important;
-      bottom: 24px !important;
-      left: 24px !important;
-      z-index: 9999999 !important;
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      background: hsl(174 100% 40%);
-      color: white;
-      border: 2px solid rgba(255, 255, 255, 0.2);
-      box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.2s;
-    `;
+    button.style.setProperty("position", "fixed", "important");
+    button.style.setProperty("bottom", "24px", "important");
+    button.style.setProperty("left", "24px", "important");
+    button.style.setProperty("z-index", "2147483647", "important");
+    button.style.setProperty("width", "64px", "important");
+    button.style.setProperty("height", "64px", "important");
+    button.style.setProperty("border-radius", "50%", "important");
+    button.style.setProperty("background", "hsl(174 100% 40%)", "important");
+    button.style.setProperty("color", "white", "important");
+    button.style.setProperty("border", "2px solid rgba(255, 255, 255, 0.2)", "important");
+    button.style.setProperty("box-shadow", "0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)", "important");
+    button.style.setProperty("cursor", "pointer", "important");
+    button.style.setProperty("display", "flex", "important");
+    button.style.setProperty("align-items", "center", "important");
+    button.style.setProperty("justify-content", "center", "important");
+    button.style.setProperty("transition", "all 0.2s", "important");
+    button.style.setProperty("transform", "none", "important");
+    button.style.setProperty("margin", "0", "important");
+    button.style.setProperty("padding", "0", "important");
     
     button.onclick = () => {
       panelOpen = !panelOpen;
@@ -226,38 +227,13 @@ const FloatingButton = () => {
       button.style.transform = "scale(1)";
     };
     
-    // Ajouter directement au body avec priorité maximale
-    const container = document.createElement("div");
-    container.id = "accessibility-floating-button-root";
-    container.style.cssText = `
-      position: fixed !important;
-      bottom: 0 !important;
-      left: 0 !important;
-      right: 0 !important;
-      top: 0 !important;
-      pointer-events: none !important;
-      z-index: 2147483647 !important;
-    `;
-    
-    const buttonWrapper = document.createElement("div");
-    buttonWrapper.style.cssText = `
-      position: fixed !important;
-      bottom: 24px !important;
-      left: 24px !important;
-      pointer-events: auto !important;
-      z-index: 2147483647 !important;
-    `;
-    
-    buttonWrapper.appendChild(button);
-    container.appendChild(buttonWrapper);
-    container.appendChild(panel);
-    
-    document.body.appendChild(container);
+    // Ajouter directement au body
+    document.body.appendChild(button);
+    document.body.appendChild(panel);
     
     return () => {
-      if (container.parentNode) {
-        document.body.removeChild(container);
-      }
+      if (button.parentNode) button.parentNode.removeChild(button);
+      if (panel.parentNode) panel.parentNode.removeChild(panel);
     };
   }, []);
 
