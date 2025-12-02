@@ -1,247 +1,124 @@
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState, useEffect, useCallback } from "react";
+import { motion } from "framer-motion";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Shuffle, Check } from "lucide-react";
-
-interface CaptchaType {
-  type: "drag-drop";
-  question: string;
-  answer: string;
-  dragItem?: string;
-  dropZones?: { id: string; label: string; emoji: string }[];
-  difficulty?: number;
-}
+import { Input } from "@/components/ui/input";
+import { Shuffle, Check, Shield, Calculator } from "lucide-react";
 
 interface CaptchaChallengeProps {
   onSuccess: () => void;
   onError: (message: string) => void;
 }
 
+type ChallengeType = {
+  question: string;
+  answer: number;
+  hint?: string;
+};
+
 const CaptchaChallenge = ({ onSuccess, onError }: CaptchaChallengeProps) => {
-  const [challenge, setChallenge] = useState<CaptchaType | null>(null);
+  const [challenge, setChallenge] = useState<ChallengeType | null>(null);
   const [userAnswer, setUserAnswer] = useState("");
   const [attempts, setAttempts] = useState(0);
   const [isVerifying, setIsVerifying] = useState(false);
-  const [draggedOver, setDraggedOver] = useState<string | null>(null);
-  const [isDragging, setIsDragging] = useState(false);
   const [difficulty, setDifficulty] = useState(1);
 
-  const generateChallenge = (): CaptchaType => {
-    // Uniquement des défis glisser-déposer avec difficulté progressive
-    const easyDragDrop = [
-      {
-        question: "Glissez le fruit dans le panier",
-        dragItem: "🍎",
-        zones: [
-          { id: "basket", label: "Panier", emoji: "🧺" },
-          { id: "trash", label: "Poubelle", emoji: "🗑️" },
-          { id: "fridge", label: "Frigo", emoji: "🧊" }
-        ],
-        answer: "basket",
-        difficulty: 1
+  const generateChallenge = useCallback((): ChallengeType => {
+    // Simple math challenges that are easy for humans but prevent bots
+    const operations = [
+      // Level 1: Simple addition
+      () => {
+        const a = Math.floor(Math.random() * 10) + 1;
+        const b = Math.floor(Math.random() * 10) + 1;
+        return { question: `${a} + ${b} = ?`, answer: a + b, hint: "Addition simple" };
       },
-      {
-        question: "Glissez la lettre dans la boîte",
-        dragItem: "✉️",
-        zones: [
-          { id: "mailbox", label: "Boîte aux lettres", emoji: "📮" },
-          { id: "bin", label: "Corbeille", emoji: "🗑️" },
-          { id: "desk", label: "Bureau", emoji: "🗄️" }
-        ],
-        answer: "mailbox",
-        difficulty: 1
+      // Level 1: Simple subtraction (always positive result)
+      () => {
+        const b = Math.floor(Math.random() * 10) + 1;
+        const a = b + Math.floor(Math.random() * 10) + 1;
+        return { question: `${a} - ${b} = ?`, answer: a - b, hint: "Soustraction simple" };
       },
-      {
-        question: "Glissez le livre sur l'étagère",
-        dragItem: "📚",
-        zones: [
-          { id: "shelf", label: "Étagère", emoji: "📚" },
-          { id: "floor", label: "Sol", emoji: "🟫" },
-          { id: "table", label: "Table", emoji: "🪑" }
-        ],
-        answer: "shelf",
-        difficulty: 1
-      }
+      // Level 2: Simple multiplication
+      () => {
+        const a = Math.floor(Math.random() * 5) + 2;
+        const b = Math.floor(Math.random() * 5) + 2;
+        return { question: `${a} × ${b} = ?`, answer: a * b, hint: "Multiplication" };
+      },
+      // Level 2: Word problem
+      () => {
+        const a = Math.floor(Math.random() * 5) + 2;
+        const b = Math.floor(Math.random() * 5) + 2;
+        return { question: `Combien font ${a} plus ${b} ?`, answer: a + b, hint: "En chiffres" };
+      },
+      // Level 3: Two operations
+      () => {
+        const a = Math.floor(Math.random() * 10) + 1;
+        const b = Math.floor(Math.random() * 5) + 1;
+        const c = Math.floor(Math.random() * 5) + 1;
+        return { question: `${a} + ${b} - ${c} = ?`, answer: a + b - c, hint: "Calcul mental" };
+      },
     ];
-    
-    const mediumDragDrop = [
-      {
-        question: "Glissez le poisson dans l'eau",
-        dragItem: "🐟",
-        zones: [
-          { id: "water", label: "Eau", emoji: "💧" },
-          { id: "fire", label: "Feu", emoji: "🔥" },
-          { id: "air", label: "Air", emoji: "💨" },
-          { id: "earth", label: "Terre", emoji: "🌍" }
-        ],
-        answer: "water",
-        difficulty: 2
-      },
-      {
-        question: "Glissez la clé dans la serrure",
-        dragItem: "🔑",
-        zones: [
-          { id: "lock", label: "Serrure", emoji: "🔒" },
-          { id: "window", label: "Fenêtre", emoji: "🪟" },
-          { id: "door", label: "Porte", emoji: "🚪" },
-          { id: "safe", label: "Coffre", emoji: "🔐" }
-        ],
-        answer: "lock",
-        difficulty: 2
-      },
-      {
-        question: "Glissez la plante dans le pot",
-        dragItem: "🌱",
-        zones: [
-          { id: "pot", label: "Pot", emoji: "🪴" },
-          { id: "vase", label: "Vase", emoji: "🏺" },
-          { id: "basket", label: "Panier", emoji: "🧺" },
-          { id: "box", label: "Boîte", emoji: "📦" }
-        ],
-        answer: "pot",
-        difficulty: 2
-      }
-    ];
-    
-    const hardDragDrop = [
-      {
-        question: "Glissez l'outil dans la boîte à outils",
-        dragItem: "🔧",
-        zones: [
-          { id: "toolbox", label: "Boîte à outils", emoji: "🧰" },
-          { id: "drawer", label: "Tiroir", emoji: "🗄️" },
-          { id: "shelf", label: "Étagère", emoji: "📚" },
-          { id: "bin", label: "Poubelle", emoji: "🗑️" },
-          { id: "garage", label: "Garage", emoji: "🏠" }
-        ],
-        answer: "toolbox",
-        difficulty: 3
-      },
-      {
-        question: "Glissez le médicament dans l'armoire à pharmacie",
-        dragItem: "💊",
-        zones: [
-          { id: "medicine", label: "Pharmacie", emoji: "⚕️" },
-          { id: "fridge", label: "Frigo", emoji: "🧊" },
-          { id: "cabinet", label: "Placard", emoji: "🗄️" },
-          { id: "drawer", label: "Tiroir", emoji: "🗃️" },
-          { id: "counter", label: "Comptoir", emoji: "🪑" }
-        ],
-        answer: "medicine",
-        difficulty: 3
-      },
-      {
-        question: "Glissez le document dans le classeur",
-        dragItem: "📄",
-        zones: [
-          { id: "binder", label: "Classeur", emoji: "📁" },
-          { id: "shelf", label: "Étagère", emoji: "📚" },
-          { id: "desk", label: "Bureau", emoji: "🗄️" },
-          { id: "shredder", label: "Destructeur", emoji: "🗑️" },
-          { id: "drawer", label: "Tiroir", emoji: "🗃️" }
-        ],
-        answer: "binder",
-        difficulty: 3
-      }
-    ];
-    
-    let selectedSet;
+
+    let selectedOps;
     if (difficulty >= 3) {
-      selectedSet = hardDragDrop;
+      selectedOps = operations.slice(2);
     } else if (difficulty >= 2) {
-      selectedSet = mediumDragDrop;
+      selectedOps = operations.slice(0, 4);
     } else {
-      selectedSet = easyDragDrop;
+      selectedOps = operations.slice(0, 2);
     }
-    
-    const selected = selectedSet[Math.floor(Math.random() * selectedSet.length)];
-    return {
-      type: "drag-drop",
-      question: selected.question,
-      answer: selected.answer,
-      dragItem: selected.dragItem,
-      dropZones: selected.zones,
-      difficulty: selected.difficulty
-    };
-  };
+
+    const randomOp = selectedOps[Math.floor(Math.random() * selectedOps.length)];
+    return randomOp();
+  }, [difficulty]);
 
   useEffect(() => {
     setChallenge(generateChallenge());
-  }, []);
+  }, [generateChallenge]);
 
   const handleRefresh = () => {
     setChallenge(generateChallenge());
     setUserAnswer("");
     setAttempts(0);
-    setDraggedOver(null);
-    setIsDragging(false);
     setDifficulty(1);
   };
 
   const handleVerify = async () => {
-    if (!challenge) return;
+    if (!challenge || !userAnswer.trim()) return;
 
     setIsVerifying(true);
-    await new Promise(resolve => setTimeout(resolve, 500));
+    await new Promise(resolve => setTimeout(resolve, 300));
 
-    const answerToCheck = userAnswer.toLowerCase().trim();
-    const correctAnswer = challenge.answer.toLowerCase().trim();
-
-    const isCorrect = answerToCheck === correctAnswer;
+    const numericAnswer = parseInt(userAnswer.trim(), 10);
+    const isCorrect = numericAnswer === challenge.answer;
 
     if (isCorrect) {
       onSuccess();
     } else {
-      setAttempts(prev => prev + 1);
-      if (attempts >= 2) {
-        onError("Trop de tentatives échouées. Nouveau défi généré.");
+      const newAttempts = attempts + 1;
+      setAttempts(newAttempts);
+      
+      if (newAttempts >= 3) {
+        onError("Trop de tentatives. Nouveau défi généré.");
         setDifficulty(1);
         setAttempts(0);
-        setChallenge(generateChallenge());
-        setUserAnswer("");
       } else {
-        // Augmenter la difficulté à chaque échec
-        setDifficulty(prev => prev + 1);
-        onError("Réponse incorrecte. Nouveau défi (plus difficile).");
-        setChallenge(generateChallenge());
-        setUserAnswer("");
+        // Increase difficulty
+        setDifficulty(prev => Math.min(prev + 1, 3));
+        onError(`Réponse incorrecte. Essai ${newAttempts}/3`);
       }
+      
+      setChallenge(generateChallenge());
+      setUserAnswer("");
     }
 
     setIsVerifying(false);
   };
 
-  const handleDragStart = (e: React.DragEvent) => {
-    setIsDragging(true);
-    e.dataTransfer.effectAllowed = "move";
-  };
-
-  const handleDragEnd = () => {
-    setIsDragging(false);
-    setDraggedOver(null);
-  };
-
-  const handleDragOver = (e: React.DragEvent, zoneId: string) => {
-    e.preventDefault();
-    e.dataTransfer.dropEffect = "move";
-    setDraggedOver(zoneId);
-  };
-
-  const handleDragLeave = () => {
-    setDraggedOver(null);
-  };
-
-  const handleDrop = (e: React.DragEvent, zoneId: string) => {
-    e.preventDefault();
-    setUserAnswer(zoneId);
-    setIsDragging(false);
-    setDraggedOver(null);
-  };
-
-  // Support pour mobile: tap/click pour sélectionner
-  const handleZoneClick = (zoneId: string) => {
-    setUserAnswer(zoneId);
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      handleVerify();
+    }
   };
 
   if (!challenge) return null;
@@ -253,114 +130,109 @@ const CaptchaChallenge = ({ onSuccess, onError }: CaptchaChallengeProps) => {
       className="w-full"
     >
       <Card className="bg-gradient-to-br from-primary/10 via-navy-dark to-navy-dark border-primary/30 p-6">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2">
-            <span className="text-3xl">🎯</span>
-            <h3 className="text-white font-semibold">Vérification de sécurité</h3>
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-3">
+            <div className="bg-primary/20 p-2 rounded-lg">
+              <Shield className="w-5 h-5 text-primary" />
+            </div>
+            <div>
+              <h3 className="text-white font-semibold">Vérification de sécurité</h3>
+              <p className="text-gray-400 text-xs">Résolvez ce calcul simple</p>
+            </div>
           </div>
           <Button
             variant="ghost"
             size="sm"
             onClick={handleRefresh}
-            className="text-primary hover:text-primary/80"
+            className="text-primary hover:text-primary/80 hover:bg-primary/10"
+            title="Nouveau défi"
           >
             <Shuffle className="w-4 h-4" />
           </Button>
         </div>
 
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={challenge.question}
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 20 }}
-            className="space-y-4"
-          >
-            <p className="text-gray-300 text-sm mb-4">
-              {challenge.question}
-            </p>
-            <p className="text-primary/70 text-xs mb-2 text-center">
-              💡 Glissez l'élément ou tapez sur la bonne zone
-            </p>
-
-            {challenge.dragItem && challenge.dropZones && (
-              <div className="space-y-4">
-                <div className="flex justify-center mb-6">
-                  <div
-                    draggable
-                    onDragStart={handleDragStart}
-                    onDragEnd={handleDragEnd}
-                    className={`text-6xl p-4 rounded-xl bg-gradient-to-br from-primary/20 to-primary/10 border-2 border-primary/50 transition-all hover:scale-110 ${
-                      isDragging ? "opacity-50 cursor-grabbing scale-95" : "opacity-100 cursor-grab"
-                    }`}
-                  >
-                    {challenge.dragItem}
-                  </div>
-                </div>
-                
-                <div className={`grid gap-3 ${challenge.dropZones.length > 4 ? 'grid-cols-5' : challenge.dropZones.length > 3 ? 'grid-cols-4' : 'grid-cols-3'}`}>
-                  {challenge.dropZones.map((zone) => (
-                    <motion.div
-                      key={zone.id}
-                      onDragOver={(e) => handleDragOver(e, zone.id)}
-                      onDragLeave={handleDragLeave}
-                      onDrop={(e) => handleDrop(e, zone.id)}
-                      onClick={() => handleZoneClick(zone.id)}
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                      className={`flex flex-col items-center justify-center p-4 rounded-lg border-2 transition-all cursor-pointer touch-manipulation ${
-                        userAnswer === zone.id
-                          ? "bg-primary/30 border-primary"
-                          : draggedOver === zone.id
-                          ? "bg-primary/20 border-primary/70 scale-105"
-                          : "bg-navy-medium border-navy-light hover:border-primary/50 active:bg-primary/20"
-                      }`}
-                    >
-                      <span className="text-3xl mb-1">{zone.emoji}</span>
-                      <span className="text-xs text-gray-300 text-center">{zone.label}</span>
-                    </motion.div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <div className="flex items-center gap-2 pt-2">
-              <Button
-                onClick={handleVerify}
-                disabled={isVerifying || !userAnswer}
-                className="flex-1 bg-primary hover:bg-primary/90 text-white"
-              >
-                {isVerifying ? (
-                  <motion.div
-                    animate={{ rotate: 360 }}
-                    transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                  >
-                    <Shuffle className="w-4 h-4" />
-                  </motion.div>
-                ) : (
-                  <>
-                    <Check className="w-4 h-4 mr-2" />
-                    Vérifier
-                  </>
-                )}
-              </Button>
+        <div className="space-y-4">
+          {/* Challenge display */}
+          <div className="bg-navy-medium rounded-xl p-6 text-center border border-primary/20">
+            <div className="flex items-center justify-center gap-2 mb-2">
+              <Calculator className="w-5 h-5 text-primary" />
+              <span className="text-gray-400 text-sm">{challenge.hint}</span>
             </div>
+            <motion.div
+              key={challenge.question}
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="text-3xl md:text-4xl font-bold text-white tracking-wide"
+            >
+              {challenge.question}
+            </motion.div>
+          </div>
 
-            {attempts > 0 && (
-              <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="text-amber-400 text-sm text-center"
+          {/* Answer input */}
+          <div className="relative">
+            <Input
+              type="number"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              value={userAnswer}
+              onChange={(e) => setUserAnswer(e.target.value)}
+              onKeyPress={handleKeyPress}
+              placeholder="Votre réponse"
+              className="bg-navy-medium border-primary/30 text-white text-center text-xl h-14 focus:border-primary"
+              autoComplete="off"
+              autoFocus
+            />
+          </div>
+
+          {/* Verify button */}
+          <Button
+            onClick={handleVerify}
+            disabled={isVerifying || !userAnswer.trim()}
+            className="w-full bg-primary hover:bg-primary/90 text-white h-12 text-lg font-semibold"
+          >
+            {isVerifying ? (
+              <motion.div
+                animate={{ rotate: 360 }}
+                transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
               >
-                Tentative {attempts}/3 • Difficulté: {difficulty === 1 ? "Facile" : difficulty === 2 ? "Moyen" : "Difficile"}
-              </motion.p>
+                <Shuffle className="w-5 h-5" />
+              </motion.div>
+            ) : (
+              <>
+                <Check className="w-5 h-5 mr-2" />
+                Vérifier
+              </>
             )}
-          </motion.div>
-        </AnimatePresence>
+          </Button>
 
-        <div className="mt-4 pt-4 border-t border-navy-light">
-          <p className="text-gray-500 text-xs text-center">
-            🛡️ Protection anti-spam intelligente • Difficulté progressive
+          {/* Attempts indicator */}
+          {attempts > 0 && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="flex items-center justify-center gap-2"
+            >
+              <div className="flex gap-1">
+                {[1, 2, 3].map((i) => (
+                  <div
+                    key={i}
+                    className={`w-2 h-2 rounded-full transition-colors ${
+                      i <= attempts ? "bg-amber-500" : "bg-navy-light"
+                    }`}
+                  />
+                ))}
+              </div>
+              <span className="text-amber-400 text-sm">
+                Tentative {attempts}/3
+              </span>
+            </motion.div>
+          )}
+        </div>
+
+        <div className="mt-6 pt-4 border-t border-navy-light">
+          <p className="text-gray-500 text-xs text-center flex items-center justify-center gap-2">
+            <Shield className="w-3 h-3" />
+            Protection anti-spam • Calcul simple pour humains
           </p>
         </div>
       </Card>
