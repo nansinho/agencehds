@@ -65,7 +65,7 @@ export const CompanySearch = ({ onCompanySelect }: CompanySearchProps) => {
         
         const searchPromises = queries.map(query =>
           fetch(
-            `https://recherche-entreprises.api.gouv.fr/search?q=${encodeURIComponent(query)}&per_page=30&page=1`,
+            `https://recherche-entreprises.api.gouv.fr/search?q=${encodeURIComponent(query)}&per_page=25&page=1`,
             { signal: abortControllerRef.current!.signal }
           ).then(res => res.ok ? res.json() : { results: [] }).catch(() => ({ results: [] }))
         );
