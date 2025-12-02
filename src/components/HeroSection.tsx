@@ -213,7 +213,7 @@ const HeroSection = () => {
               delay: 0.5,
             }}
           >
-            <div className="relative rounded-3xl overflow-hidden shadow-2xl h-[250px] sm:h-[350px] md:h-[450px] lg:h-[550px] xl:h-[600px]">
+            <div className="relative rounded-3xl overflow-hidden shadow-2xl h-[250px] sm:h-[350px] md:h-[450px] lg:h-[550px] xl:h-[600px] group">
               {!videoLoaded ? (
                 <>
                   {/* Video Thumbnail Facade */}
@@ -224,13 +224,17 @@ const HeroSection = () => {
                     loading="eager"
                     fetchPriority="high"
                   />
+                  <div className="absolute inset-0 bg-gradient-to-t from-navy-dark/60 via-navy-dark/20 to-transparent"></div>
                   <button
                     onClick={() => setVideoLoaded(true)}
-                    className="absolute inset-0 flex items-center justify-center bg-navy-dark/40 hover:bg-navy-dark/30 transition-colors group"
+                    className="absolute inset-0 flex items-center justify-center transition-all"
                     aria-label="Lire la vidéo de présentation"
                   >
-                    <div className="w-20 h-20 bg-primary rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
-                      <Play className="w-8 h-8 text-white ml-1" fill="currentColor" />
+                    <div className="relative">
+                      <div className="absolute inset-0 bg-primary/20 rounded-full blur-2xl animate-pulse"></div>
+                      <div className="relative w-20 h-20 bg-primary rounded-full flex items-center justify-center group-hover:scale-110 group-hover:bg-primary/90 transition-all shadow-2xl">
+                        <Play className="w-8 h-8 text-white ml-1" fill="currentColor" />
+                      </div>
                     </div>
                   </button>
                 </>
@@ -244,8 +248,6 @@ const HeroSection = () => {
                   allowFullScreen
                 />
               )}
-              
-              <div className="absolute inset-0 bg-gradient-to-t from-navy-dark/40 to-transparent pointer-events-none"></div>
             </div>
           </motion.div>
 

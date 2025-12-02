@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isAboutOpen, setIsAboutOpen] = useState(false);
   const location = useLocation();
   const { user, isAdmin } = useAuth();
 
@@ -187,62 +188,119 @@ const Header = () => {
 
         {/* Mobile Menu */}
         {isMenuOpen && (
-          <div className="md:hidden py-4 border-t border-border">
-            <nav className="flex flex-col gap-3">
+          <div className="md:hidden py-4 border-t border-border/50 bg-background/98 backdrop-blur-md">
+            <nav className="flex flex-col gap-2">
               {location.pathname === '/' ? (
-                <a href="#home" className="text-foreground hover:text-primary transition-colors font-medium">Accueil</a>
+                <a 
+                  href="#home" 
+                  className="text-foreground hover:text-primary hover:bg-muted/50 transition-all font-medium px-3 py-2.5 rounded-lg"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  Accueil
+                </a>
               ) : (
-                <Link to="/" className="text-foreground hover:text-primary transition-colors font-medium">Accueil</Link>
+                <Link 
+                  to="/" 
+                  className="text-foreground hover:text-primary hover:bg-muted/50 transition-all font-medium px-3 py-2.5 rounded-lg"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  Accueil
+                </Link>
               )}
               
-              <div className="space-y-2">
-                <div className="text-foreground font-semibold flex items-center gap-2">
-                  À propos <ChevronDown className="h-4 w-4" />
-                </div>
-                <div className="pl-4 space-y-2 border-l-2 border-primary/20">
-                  <Link to="/a-propos" className="block text-muted-foreground hover:text-primary transition-colors text-sm">
-                    L'entreprise
-                  </Link>
-                  <Link to="/services" className="block text-muted-foreground hover:text-primary transition-colors text-sm">
-                    Services
-                  </Link>
-                  <Link to="/blog" className="block text-muted-foreground hover:text-primary transition-colors text-sm">
-                    Blog
-                  </Link>
-                  <Link to="/villes-couvertes" className="block text-muted-foreground hover:text-primary transition-colors text-sm">
-                    Villes couvertes
-                  </Link>
-                </div>
+              <div className="space-y-1">
+                <button 
+                  onClick={() => setIsAboutOpen(!isAboutOpen)}
+                  className="w-full text-left text-foreground font-semibold flex items-center justify-between px-3 py-2.5 hover:bg-muted/50 rounded-lg transition-all"
+                >
+                  À propos 
+                  <ChevronDown className={cn("h-4 w-4 transition-transform", isAboutOpen && "rotate-180")} />
+                </button>
+                {isAboutOpen && (
+                  <div className="pl-4 space-y-1 mt-1">
+                    <Link 
+                      to="/a-propos" 
+                      className="flex items-center gap-2 text-muted-foreground hover:text-primary hover:bg-muted/30 transition-all text-sm px-3 py-2 rounded-lg"
+                      onClick={() => setIsMenuOpen(false)}
+                    >
+                      <Building2 className="h-4 w-4 text-primary/60" />
+                      L'entreprise
+                    </Link>
+                    <Link 
+                      to="/services" 
+                      className="flex items-center gap-2 text-muted-foreground hover:text-primary hover:bg-muted/30 transition-all text-sm px-3 py-2 rounded-lg"
+                      onClick={() => setIsMenuOpen(false)}
+                    >
+                      <Briefcase className="h-4 w-4 text-primary/60" />
+                      Services
+                    </Link>
+                    <Link 
+                      to="/blog" 
+                      className="flex items-center gap-2 text-muted-foreground hover:text-primary hover:bg-muted/30 transition-all text-sm px-3 py-2 rounded-lg"
+                      onClick={() => setIsMenuOpen(false)}
+                    >
+                      <BookOpen className="h-4 w-4 text-primary/60" />
+                      Blog
+                    </Link>
+                    <Link 
+                      to="/villes-couvertes" 
+                      className="flex items-center gap-2 text-muted-foreground hover:text-primary hover:bg-muted/30 transition-all text-sm px-3 py-2 rounded-lg"
+                      onClick={() => setIsMenuOpen(false)}
+                    >
+                      <MapPin className="h-4 w-4 text-primary/60" />
+                      Villes couvertes
+                    </Link>
+                  </div>
+                )}
               </div>
 
-              <Link to="/projets" className="text-foreground hover:text-primary transition-colors font-medium">Projets</Link>
-              <Link to="/tarifs" className="text-foreground hover:text-primary transition-colors font-medium">Tarifs</Link>
-              <Link to="/contact" className="text-foreground hover:text-primary transition-colors font-medium">Contact</Link>
-              <div className="flex flex-col gap-2 pt-4">
+              <Link 
+                to="/projets" 
+                className="text-foreground hover:text-primary hover:bg-muted/50 transition-all font-medium px-3 py-2.5 rounded-lg"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                Projets
+              </Link>
+              <Link 
+                to="/tarifs" 
+                className="text-foreground hover:text-primary hover:bg-muted/50 transition-all font-medium px-3 py-2.5 rounded-lg"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                Tarifs
+              </Link>
+              <Link 
+                to="/contact" 
+                className="text-foreground hover:text-primary hover:bg-muted/50 transition-all font-medium px-3 py-2.5 rounded-lg"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                Contact
+              </Link>
+              
+              <div className="flex flex-col gap-2 pt-4 mt-2 border-t border-border/50">
                 {user && !isAdmin && (
-                  <Link to="/client-dashboard">
-                    <Button variant="outline" className="w-full">
+                  <Link to="/client-dashboard" onClick={() => setIsMenuOpen(false)}>
+                    <Button variant="outline" className="w-full justify-start">
                       <User className="h-4 w-4 mr-2" />
                       Mon Espace
                     </Button>
                   </Link>
                 )}
                 {isAdmin && (
-                  <Link to="/admin">
-                    <Button variant="outline" className="w-full">
+                  <Link to="/admin" onClick={() => setIsMenuOpen(false)}>
+                    <Button variant="outline" className="w-full justify-start">
                       <Shield className="h-4 w-4 mr-2" />
                       Admin
                     </Button>
                   </Link>
                 )}
                 {!user && (
-                  <Link to="/login">
-                    <Button variant="ghost" className="w-full">
+                  <Link to="/login" onClick={() => setIsMenuOpen(false)}>
+                    <Button variant="ghost" className="w-full justify-start">
                       Connexion
                     </Button>
                   </Link>
                 )}
-                <Link to="/commander">
+                <Link to="/commander" onClick={() => setIsMenuOpen(false)}>
                   <Button className="bg-primary hover:bg-primary/90 text-white w-full">
                     Commencer
                   </Button>
