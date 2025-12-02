@@ -1,14 +1,26 @@
 import { useState, useEffect } from "react";
-import { Settings } from "lucide-react";
+import { Settings, Volume2, VolumeX, Eye, RotateCcw, X } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Slider } from "@/components/ui/slider";
+import { Switch } from "@/components/ui/switch";
+import { Button } from "@/components/ui/button";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const FloatingButton = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [fontSize, setFontSize] = useState(16);
   const [lineHeight, setLineHeight] = useState(1.6);
+  const [highContrast, setHighContrast] = useState(false);
+  const [audioEnabled, setAudioEnabled] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const isMobile = useIsMobile();
 
   useEffect(() => {
+    // Charger les préférences
     const savedFontSize = localStorage.getItem('accessibility-fontSize');
     const savedLineHeight = localStorage.getItem('accessibility-lineHeight');
+    const savedContrast = localStorage.getItem('accessibility-contrast');
+    const savedAudio = localStorage.getItem('accessibility-audio');
     
     if (savedFontSize) {
       const size = parseInt(savedFontSize);
@@ -21,124 +33,241 @@ const FloatingButton = () => {
       setLineHeight(height);
       document.body.style.lineHeight = `${height}`;
     }
+
+    if (savedContrast === 'true') {
+      setHighContrast(true);
+      document.body.classList.add('high-contrast');
+    }
+
+    if (savedAudio === 'true') {
+      setAudioEnabled(true);
+    }
   }, []);
 
-  const handleFontSizeChange = (value: number) => {
-    setFontSize(value);
-    document.documentElement.style.fontSize = `${value}px`;
-    localStorage.setItem('accessibility-fontSize', value.toString());
+  const handleFontSizeChange = (value: number[]) => {
+    const size = value[0];
+    setFontSize(size);
+    document.documentElement.style.fontSize = `${size}px`;
+    localStorage.setItem('accessibility-fontSize', size.toString());
   };
 
-  const handleLineHeightChange = (value: number) => {
-    setLineHeight(value);
-    document.body.style.lineHeight = `${value}`;
-    localStorage.setItem('accessibility-lineHeight', value.toString());
+  const handleLineHeightChange = (value: number[]) => {
+    const height = value[0];
+    setLineHeight(height);
+    document.body.style.lineHeight = `${height}`;
+    localStorage.setItem('accessibility-lineHeight', height.toString());
   };
+
+  const handleContrastToggle = (checked: boolean) => {
+    setHighContrast(checked);
+    localStorage.setItem('accessibility-contrast', checked.toString());
+    if (checked) {
+      document.body.classList.add('high-contrast');
+    } else {
+      document.body.classList.remove('high-contrast');
+    }
+  };
+
+  const handleAudioToggle = (checked: boolean) => {
+    setAudioEnabled(checked);
+    localStorage.setItem('accessibility-audio', checked.toString());
+    if (!checked && isSpeaking) {
+      window.speechSynthesis.cancel();
+      setIsSpeaking(false);
+    }
+  };
+
+  const speakContent = () => {
+    if (!audioEnabled) return;
+
+    if (isSpeaking) {
+      window.speechSynthesis.cancel();
+      setIsSpeaking(false);
+      return;
+    }
+
+    // Récupérer le contenu de la page
+    const mainContent = document.querySelector('main');
+    if (!mainContent) return;
+
+    const text = mainContent.innerText;
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'fr-FR';
+    utterance.rate = 0.9;
+    utterance.pitch = 1;
+
+    utterance.onend = () => setIsSpeaking(false);
+    utterance.onerror = () => setIsSpeaking(false);
+
+    window.speechSynthesis.speak(utterance);
+    setIsSpeaking(true);
+  };
+
+  const resetSettings = () => {
+    setFontSize(16);
+    setLineHeight(1.6);
+    setHighContrast(false);
+    setAudioEnabled(false);
+    
+    document.documentElement.style.fontSize = '16px';
+    document.body.style.lineHeight = '1.6';
+    document.body.classList.remove('high-contrast');
+    
+    localStorage.removeItem('accessibility-fontSize');
+    localStorage.removeItem('accessibility-lineHeight');
+    localStorage.removeItem('accessibility-contrast');
+    localStorage.removeItem('accessibility-audio');
+
+    if (isSpeaking) {
+      window.speechSynthesis.cancel();
+      setIsSpeaking(false);
+    }
+  };
+
+  const buttonSize = isMobile ? 56 : 64;
 
   return (
     <>
       <style>{`
-        .accessibility-widget {
-          position: fixed;
-          bottom: 24px;
-          left: 24px;
-          z-index: 9999;
+        .high-contrast {
+          filter: contrast(1.5) brightness(1.1);
         }
         
-        .accessibility-button {
-          width: 64px;
-          height: 64px;
-          border-radius: 50%;
-          background: hsl(174 100% 40%);
-          color: white;
-          border: 2px solid rgba(255, 255, 255, 0.2);
-          box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
-          cursor: pointer;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          transition: transform 0.2s;
-        }
-        
-        .accessibility-button:hover {
-          transform: scale(1.05);
-        }
-        
-        .accessibility-panel {
-          position: fixed;
-          bottom: 100px;
-          left: 24px;
-          width: 320px;
-          background: hsl(215 35% 12%);
-          border: 1px solid hsl(174 100% 40% / 0.3);
-          border-radius: 0.75rem;
-          padding: 24px;
-          box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.3);
-          color: white;
-          z-index: 9999;
-        }
-        
-        .accessibility-panel h3 {
-          font-size: 18px;
-          font-weight: bold;
-          margin-bottom: 16px;
-        }
-        
-        .accessibility-control {
-          margin-bottom: 16px;
-        }
-        
-        .accessibility-control label {
-          display: block;
-          margin-bottom: 8px;
-        }
-        
-        .accessibility-control input[type="range"] {
-          width: 100%;
+        .high-contrast * {
+          text-shadow: 0 0 1px rgba(0, 0, 0, 0.5);
         }
       `}</style>
       
-      <div className="accessibility-widget">
-        <button 
-          className="accessibility-button"
+      <div className="fixed bottom-4 left-4 z-[9999] md:bottom-6 md:left-6">
+        <motion.button
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
           onClick={() => setIsOpen(!isOpen)}
+          className="bg-primary hover:bg-primary/90 text-white rounded-full shadow-2xl border-2 border-white/20 flex items-center justify-center transition-colors"
+          style={{ width: buttonSize, height: buttonSize }}
           aria-label="Accessibilité"
         >
-          <Settings size={28} />
-        </button>
-        
-        {isOpen && (
-          <div className="accessibility-panel">
-            <h3>⚙️ Accessibilité</h3>
-            
-            <div className="accessibility-control">
-              <label>
-                Taille du texte: {fontSize}px
-              </label>
-              <input 
-                type="range" 
-                min="14" 
-                max="24" 
-                value={fontSize}
-                onChange={(e) => handleFontSizeChange(parseInt(e.target.value))}
-              />
-            </div>
-            
-            <div className="accessibility-control">
-              <label>
-                Espacement: {lineHeight.toFixed(1)}
-              </label>
-              <input 
-                type="range" 
-                min="1.2" 
-                max="2.5" 
-                step="0.1"
-                value={lineHeight}
-                onChange={(e) => handleLineHeightChange(parseFloat(e.target.value))}
-              />
-            </div>
-          </div>
-        )}
+          <Settings size={isMobile ? 24 : 28} />
+        </motion.button>
+
+        <AnimatePresence>
+          {isOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: 20, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 20, scale: 0.95 }}
+              transition={{ type: "spring", duration: 0.3 }}
+              className="fixed bottom-20 left-4 md:bottom-24 md:left-6 w-[calc(100vw-2rem)] max-w-sm bg-navy-dark/95 backdrop-blur-lg border border-primary/30 rounded-xl shadow-2xl overflow-hidden"
+            >
+              <div className="p-4 md:p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-base md:text-lg font-bold text-white flex items-center gap-2">
+                    <Settings className="w-5 h-5" />
+                    Accessibilité
+                  </h3>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => setIsOpen(false)}
+                    className="text-white hover:bg-white/10 h-8 w-8"
+                  >
+                    <X className="w-4 h-4" />
+                  </Button>
+                </div>
+
+                <div className="space-y-4 md:space-y-5">
+                  {/* Taille du texte */}
+                  <div className="space-y-2">
+                    <label className="text-sm md:text-base text-white/90 block">
+                      Taille du texte: <span className="font-semibold text-primary">{fontSize}px</span>
+                    </label>
+                    <Slider
+                      value={[fontSize]}
+                      onValueChange={handleFontSizeChange}
+                      min={14}
+                      max={24}
+                      step={1}
+                      className="w-full"
+                    />
+                  </div>
+
+                  {/* Espacement des lignes */}
+                  <div className="space-y-2">
+                    <label className="text-sm md:text-base text-white/90 block">
+                      Espacement: <span className="font-semibold text-primary">{lineHeight.toFixed(1)}</span>
+                    </label>
+                    <Slider
+                      value={[lineHeight]}
+                      onValueChange={handleLineHeightChange}
+                      min={1.2}
+                      max={2.5}
+                      step={0.1}
+                      className="w-full"
+                    />
+                  </div>
+
+                  {/* Contraste élevé */}
+                  <div className="flex items-center justify-between py-2 border-t border-white/10">
+                    <label className="text-sm md:text-base text-white/90 flex items-center gap-2">
+                      <Eye className="w-4 h-4" />
+                      Contraste élevé
+                    </label>
+                    <Switch
+                      checked={highContrast}
+                      onCheckedChange={handleContrastToggle}
+                    />
+                  </div>
+
+                  {/* Audio */}
+                  <div className="space-y-2 border-t border-white/10 pt-2">
+                    <div className="flex items-center justify-between">
+                      <label className="text-sm md:text-base text-white/90 flex items-center gap-2">
+                        {audioEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+                        Lecture audio
+                      </label>
+                      <Switch
+                        checked={audioEnabled}
+                        onCheckedChange={handleAudioToggle}
+                      />
+                    </div>
+                    
+                    {audioEnabled && (
+                      <Button
+                        onClick={speakContent}
+                        variant={isSpeaking ? "destructive" : "default"}
+                        className="w-full"
+                        size="sm"
+                      >
+                        {isSpeaking ? (
+                          <>
+                            <VolumeX className="w-4 h-4 mr-2" />
+                            Arrêter la lecture
+                          </>
+                        ) : (
+                          <>
+                            <Volume2 className="w-4 h-4 mr-2" />
+                            Lire le contenu
+                          </>
+                        )}
+                      </Button>
+                    )}
+                  </div>
+
+                  {/* Réinitialiser */}
+                  <Button
+                    onClick={resetSettings}
+                    variant="outline"
+                    className="w-full border-white/20 text-white hover:bg-white/10"
+                    size="sm"
+                  >
+                    <RotateCcw className="w-4 h-4 mr-2" />
+                    Réinitialiser
+                  </Button>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </>
   );
