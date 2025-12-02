@@ -10,8 +10,7 @@
 /*  https://hqjyxnjrcbrmklzidkqy.supabase.co/functions/v1/seo-prerender/:splat  200  User-Agent: linkedinbot
 /*  https://hqjyxnjrcbrmklzidkqy.supabase.co/functions/v1/seo-prerender/:splat  200  User-Agent: whatsapp
 
-# Sitemap XML pour robots - DOIT être avant le SPA fallback
-/sitemap.xml https://hqjyxnjrcbrmklzidkqy.supabase.co/functions/v1/generate-sitemap?domain=agencehds.fr 200!
+# Sitemap XML statique dans public/
 
 # Robots.txt dynamique
 /robots.txt https://hqjyxnjrcbrmklzidkqy.supabase.co/functions/v1/generate-robots 200!
