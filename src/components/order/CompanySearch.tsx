@@ -25,75 +25,80 @@ export const CompanySearch = ({ onCompanySelect }: CompanySearchProps) => {
 
   // Recherche en temps réel avec debounce et stratégie multi-requêtes
   useEffect(() => {
-    // Clear previous debounce
-    if (debounceRef.current) {
-      clearTimeout(debounceRef.current);
-    }
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    if (abortControllerRef.current) abortControllerRef.current.abort();
 
-    // Cancel previous request
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-    }
-
-    // Reset if search term is too short (API requires 3 chars minimum)
-    if (!searchTerm || searchTerm.trim().length < 3) {
+    const trimmedSearch = searchTerm.trim();
+    if (!trimmedSearch || trimmedSearch.length < 3) {
       setResults([]);
       setLoading(false);
       return;
     }
 
-    // Show loading immediately
     setLoading(true);
 
-    // Debounce: wait 250ms before searching (faster response)
     debounceRef.current = setTimeout(async () => {
       abortControllerRef.current = new AbortController();
       
       try {
-        const trimmedSearch = searchTerm.trim();
         const allResults: any[] = [];
         const seenSirens = new Set<string>();
         
-        // Strategy 1: Search with full term
-        const searchQueries = [trimmedSearch];
+        // Extraire tous les mots de 3+ caractères pour le scoring
+        const searchWords = trimmedSearch.toLowerCase().split(/\s+/).filter(w => w.length >= 3);
         
-        // Strategy 2: If multiple words, also search individual words (3+ chars)
-        const words = trimmedSearch.split(/\s+/).filter(w => w.length >= 3);
-        if (words.length > 1) {
-          words.forEach(word => {
-            if (!searchQueries.includes(word)) {
-              searchQueries.push(word);
-            }
-          });
+        // Stratégie de recherche: terme complet + mots individuels + sans espaces
+        const searchQueries = new Set([trimmedSearch]);
+        searchWords.forEach(word => searchQueries.add(word));
+        // Aussi essayer sans espaces pour les noms composés
+        if (searchWords.length > 1) {
+          searchQueries.add(searchWords.join(''));
         }
         
-        // Execute searches in parallel
-        const searchPromises = searchQueries.slice(0, 3).map(query =>
+        // Exécuter les recherches en parallèle (max 4 requêtes)
+        const queries = Array.from(searchQueries).slice(0, 4);
+        const searchPromises = queries.map(query =>
           fetch(
-            `https://recherche-entreprises.api.gouv.fr/search?q=${encodeURIComponent(query)}&per_page=15&page=1`,
+            `https://recherche-entreprises.api.gouv.fr/search?q=${encodeURIComponent(query)}&per_page=20&page=1`,
             { signal: abortControllerRef.current!.signal }
           ).then(res => res.ok ? res.json() : { results: [] }).catch(() => ({ results: [] }))
         );
         
         const responses = await Promise.all(searchPromises);
         
-        // Merge results, prioritizing full term matches and avoiding duplicates
-        responses.forEach((data, index) => {
+        // Fusionner les résultats sans doublons
+        responses.forEach(data => {
           (data.results || []).forEach((result: any) => {
             if (!seenSirens.has(result.siren)) {
               seenSirens.add(result.siren);
-              // Boost score for full term matches
-              result._matchScore = index === 0 ? 100 : 50;
               allResults.push(result);
             }
           });
         });
         
-        // Sort by match relevance (full term first) and limit results
+        // Scoring intelligent: prioriser les résultats contenant TOUS les termes recherchés
+        allResults.forEach(result => {
+          const companyName = (result.nom_complet || '').toLowerCase();
+          const siret = (result.siege?.siret || result.siret || '').toLowerCase();
+          
+          let score = 0;
+          searchWords.forEach(word => {
+            // +100 points si le nom contient le mot (même partiellement)
+            if (companyName.includes(word)) score += 100;
+            // +50 points si le SIRET contient le terme
+            if (siret.includes(word)) score += 50;
+          });
+          
+          // Bonus si le terme exact complet est trouvé
+          if (companyName.includes(trimmedSearch.toLowerCase())) score += 200;
+          
+          result._matchScore = score;
+        });
+        
+        // Trier par score et garder les meilleurs résultats
         allResults.sort((a, b) => b._matchScore - a._matchScore);
-        setResults(allResults.slice(0, 15));
+        setResults(allResults.filter(r => r._matchScore > 0).slice(0, 15));
       } catch (error: any) {
-        // Ignore abort errors
         if (error.name !== 'AbortError') {
           console.error("Error searching companies:", error);
           setResults([]);
@@ -101,15 +106,11 @@ export const CompanySearch = ({ onCompanySelect }: CompanySearchProps) => {
       } finally {
         setLoading(false);
       }
-    }, 250);
+    }, 200);
 
     return () => {
-      if (debounceRef.current) {
-        clearTimeout(debounceRef.current);
-      }
-      if (abortControllerRef.current) {
-        abortControllerRef.current.abort();
-      }
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+      if (abortControllerRef.current) abortControllerRef.current.abort();
     };
   }, [searchTerm]);
 
