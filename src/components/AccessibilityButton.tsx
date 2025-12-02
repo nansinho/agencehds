@@ -46,6 +46,7 @@ const defaultSettings: AccessibilitySettings = {
 };
 
 const AccessibilityButton = () => {
+  const [mounted, setMounted] = useState(false);
   const [showPanel, setShowPanel] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [availableVoices, setAvailableVoices] = useState<SpeechSynthesisVoice[]>([]);
@@ -53,6 +54,12 @@ const AccessibilityButton = () => {
     const saved = localStorage.getItem(STORAGE_KEY);
     return saved ? JSON.parse(saved) : defaultSettings;
   });
+
+  // S'assurer que le composant est monté côté client
+  useEffect(() => {
+    setMounted(true);
+    console.log('AccessibilityButton mounted');
+  }, []);
 
   // Charger les voix disponibles
   useEffect(() => {
@@ -161,13 +168,19 @@ const AccessibilityButton = () => {
     }
   };
 
+  // Ne rien afficher si pas encore monté côté client
+  if (!mounted) {
+    return null;
+  }
+
   const content = (
     <div 
       style={{ 
         position: 'fixed', 
         bottom: '1.5rem', 
         left: '1.5rem', 
-        zIndex: 9999
+        zIndex: 9999,
+        pointerEvents: 'auto'
       }}
     >
       <TooltipProvider>
