@@ -126,13 +126,14 @@ const AccessibilityButton = () => {
 
   return (
     <div style={{
-      position: 'fixed',
-      bottom: '24px',
-      left: '24px',
+      position: 'fixed !important' as any,
+      bottom: '24px !important' as any,
+      left: '24px !important' as any,
       zIndex: 999999,
       display: 'flex',
       alignItems: 'flex-end',
-      gap: '16px'
+      gap: '16px',
+      pointerEvents: 'auto'
     }}>
       {showPanel && (
         <Card className="w-80 p-6 bg-navy-light border-primary/30 shadow-2xl">
