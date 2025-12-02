@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import PageHero from "@/components/PageHero";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ExternalLink, Download, FileText } from "lucide-react";
+import { ExternalLink, Download, FileText, Map } from "lucide-react";
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -19,21 +20,18 @@ const Sitemap = () => {
 
   const fetchDynamicPages = async () => {
     try {
-      // Fetch published city pages
       const { data: cities } = await supabase
         .from('city_pages')
         .select('slug, nom')
         .eq('statut', 'published')
         .order('nom');
       
-      // Fetch published blog posts
       const { data: posts } = await supabase
         .from('blog_posts')
         .select('slug, title')
         .eq('status', 'published')
         .order('published_at', { ascending: false });
 
-      // Fetch projects
       const { data: projectList } = await supabase
         .from('projects')
         .select('slug, title')
@@ -62,7 +60,7 @@ const Sitemap = () => {
   ];
 
   const downloadXMLSitemap = () => {
-    const baseUrl = window.location.origin;
+    const baseUrl = 'https://agencehds.fr';
     const today = new Date().toISOString().split('T')[0];
 
     const allPages = [
@@ -100,37 +98,36 @@ ${allPages.map(page => `  <url>
     <div className="min-h-screen bg-navy-dark">
       <Header />
       
-      <main className="pt-32 pb-20">
+      <PageHero
+        title={{ white: "Plan du", gradient: "Site" }}
+        subtitle="Découvrez toutes les pages de notre site web organisées par catégories"
+        icon={<Map className="w-12 h-12 text-primary" />}
+      />
+      
+      <main className="py-16">
         <div className="container mx-auto px-4 max-w-6xl">
+          {/* Action buttons */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="text-center mb-12"
+            className="flex flex-wrap gap-4 justify-center mb-12"
           >
-            <h1 className="text-4xl md:text-5xl font-extrabold text-white mb-4">
-              Plan du <span className="text-gradient">Site</span>
-            </h1>
-            <p className="text-gray-400 max-w-2xl mx-auto mb-6">
-              Découvrez toutes les pages de notre site web organisées par catégories
-            </p>
-            <div className="flex gap-4 justify-center">
-              <Button 
-                onClick={downloadXMLSitemap} 
-                variant="outline"
-                className="border-primary text-primary hover:bg-primary hover:text-white"
-              >
-                <Download className="mr-2 h-4 w-4" />
-                Télécharger sitemap.xml
-              </Button>
-              <Button
-                onClick={() => window.open('/sitemap.xml', '_blank')}
-                className="bg-primary hover:bg-primary/90"
-              >
-                <ExternalLink className="mr-2 h-4 w-4" />
-                Voir sitemap.xml
-              </Button>
-            </div>
+            <Button 
+              onClick={downloadXMLSitemap} 
+              variant="outline"
+              className="border-primary text-primary hover:bg-primary hover:text-white"
+            >
+              <Download className="mr-2 h-4 w-4" />
+              Télécharger sitemap.xml
+            </Button>
+            <Button
+              onClick={() => window.open('/sitemap.xml', '_blank')}
+              className="bg-primary hover:bg-primary/90"
+            >
+              <ExternalLink className="mr-2 h-4 w-4" />
+              Voir sitemap.xml
+            </Button>
           </motion.div>
 
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
