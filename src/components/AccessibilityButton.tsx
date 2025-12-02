@@ -54,6 +54,8 @@ const AccessibilityButton = () => {
     return saved ? JSON.parse(saved) : defaultSettings;
   });
 
+  console.log('AccessibilityButton rendered');
+
   // Charger les voix disponibles
   useEffect(() => {
     const loadVoices = () => {
@@ -163,7 +165,10 @@ const AccessibilityButton = () => {
 
   return (
     <TooltipProvider>
-      <div className="fixed bottom-6 left-6 z-[9999] flex items-end gap-4">
+      <div 
+        className="fixed bottom-6 left-6 z-[9999] flex items-end gap-4"
+        style={{ position: 'fixed', bottom: '24px', left: '24px', zIndex: 9999 }}
+      >
         {/* Panneau de paramètres */}
         <AnimatePresence>
           {showPanel && (
