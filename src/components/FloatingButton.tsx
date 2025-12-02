@@ -4,9 +4,11 @@ const FloatingButton = () => {
   useEffect(() => {
     let panelOpen = false;
     let fontSize = parseInt(localStorage.getItem('accessibility-fontSize') || '16');
+    let contrast = parseFloat(localStorage.getItem('accessibility-contrast') || '1');
     
-    // Appliquer la taille de texte sauvegardée
+    // Appliquer les paramètres sauvegardés
     document.documentElement.style.fontSize = `${fontSize}px`;
+    document.body.style.filter = `contrast(${contrast})`;
     
     // Créer le panneau
     const panel = document.createElement("div");
@@ -40,6 +42,21 @@ const FloatingButton = () => {
             style="width: 100%;"
           >
         </div>
+        
+        <div style="margin-bottom: 16px;">
+          <label style="display: block; margin-bottom: 8px;">
+            Contraste: <span id="contrast-val">${contrast.toFixed(1)}</span>
+          </label>
+          <input 
+            type="range" 
+            id="contrast" 
+            min="0.8" 
+            max="1.5" 
+            step="0.1" 
+            value="${contrast}" 
+            style="width: 100%;"
+          >
+        </div>
       </div>
     `;
     
@@ -53,6 +70,16 @@ const FloatingButton = () => {
       document.getElementById('font-size-val')!.textContent = val;
       document.documentElement.style.fontSize = `${fontSize}px`;
       localStorage.setItem('accessibility-fontSize', val);
+    });
+    
+    // Event listener pour le contraste
+    const contrastInput = document.getElementById('contrast') as HTMLInputElement;
+    contrastInput?.addEventListener('input', (e) => {
+      const val = (e.target as HTMLInputElement).value;
+      contrast = parseFloat(val);
+      document.getElementById('contrast-val')!.textContent = contrast.toFixed(1);
+      document.body.style.filter = `contrast(${contrast})`;
+      localStorage.setItem('accessibility-contrast', val);
     });
     
     // Créer le bouton
