@@ -51,35 +51,41 @@ const AdminNew = () => {
   return (
     <AdminThemeProvider>
       <SidebarProvider>
-        <div className="min-h-screen flex w-full bg-background" data-admin-container>
+        <div className="min-h-screen flex w-full overflow-x-hidden bg-background" data-admin-container>
           <AdminSidebar />
           
-          <div className="flex-1 flex flex-col">
+          <div className="flex-1 flex flex-col min-w-0">
             {/* Header */}
-            <header className="h-16 border-b border-border bg-card flex items-center justify-between px-6 sticky top-0 z-10">
-              <div className="flex items-center gap-4">
-                <SidebarTrigger className="lg:hidden">
+            <header className="h-16 border-b border-border bg-card flex items-center justify-between px-3 sm:px-6 sticky top-0 z-10">
+              <div className="flex items-center gap-2 sm:gap-4 min-w-0">
+                <SidebarTrigger className="lg:hidden flex-shrink-0">
                   <Menu className="h-5 w-5" />
                 </SidebarTrigger>
-                <div>
-                  <h2 className="text-lg font-semibold text-foreground">Administration HDS</h2>
-                  <p className="text-sm text-muted-foreground">Bienvenue, Admin</p>
+                <div className="min-w-0">
+                  <h2 className="text-base sm:text-lg font-semibold text-foreground truncate">Administration HDS</h2>
+                  <p className="text-xs sm:text-sm text-muted-foreground hidden sm:block">Bienvenue, Admin</p>
                 </div>
               </div>
-              <div className="flex gap-2">
-                <Button variant="outline" onClick={() => navigate("/")} size="sm">
+              <div className="flex gap-1 sm:gap-2 flex-shrink-0">
+                <Button variant="outline" onClick={() => navigate("/")} size="sm" className="hidden sm:flex">
                   <Eye className="mr-2 h-4 w-4" />
                   Voir le site
                 </Button>
-                <Button variant="outline" onClick={handleSignOut} size="sm">
+                <Button variant="outline" onClick={() => navigate("/")} size="sm" className="sm:hidden px-2">
+                  <Eye className="h-4 w-4" />
+                </Button>
+                <Button variant="outline" onClick={handleSignOut} size="sm" className="hidden sm:flex">
                   <LogOut className="mr-2 h-4 w-4" />
                   Déconnexion
+                </Button>
+                <Button variant="outline" onClick={handleSignOut} size="sm" className="sm:hidden px-2">
+                  <LogOut className="h-4 w-4" />
                 </Button>
               </div>
             </header>
 
             {/* Main Content */}
-            <main className="flex-1 p-6 overflow-y-auto">
+            <main className="flex-1 p-3 sm:p-6 overflow-y-auto overflow-x-hidden">
               <Routes>
                 <Route path="/" element={<AdminDashboard />} />
                 <Route path="/analytics" element={<AdminAnalytics />} />
