@@ -43,21 +43,29 @@ export const CompanySearch = ({ onCompanySelect }: CompanySearchProps) => {
       try {
         const allResults: any[] = [];
         const seenSirens = new Set<string>();
+        const searchLower = trimmedSearch.toLowerCase();
         
-        // Extraire tous les mots de 2+ caractères pour le filtrage strict
-        const searchWords = trimmedSearch.toLowerCase().split(/\s+/).filter(w => w.length >= 2);
+        // Mots pour requêtes API (3+ chars requis par l'API)
+        const apiWords = trimmedSearch.split(/\s+/).filter(w => w.length >= 3);
         
-        // Stratégies de recherche multiples
+        // Stratégies de recherche
         const searchQueries = new Set<string>();
-        searchQueries.add(trimmedSearch);
-        searchWords.forEach(word => word.length >= 3 && searchQueries.add(word));
-        if (searchWords.length > 1) searchQueries.add(searchWords.join(''));
+        if (apiWords.length > 0) {
+          searchQueries.add(apiWords.join(' '));
+          apiWords.forEach(word => searchQueries.add(word));
+        }
         
         // Exécuter les recherches en parallèle
         const queries = Array.from(searchQueries).slice(0, 4);
+        if (queries.length === 0) {
+          setResults([]);
+          setLoading(false);
+          return;
+        }
+        
         const searchPromises = queries.map(query =>
           fetch(
-            `https://recherche-entreprises.api.gouv.fr/search?q=${encodeURIComponent(query)}&per_page=25&page=1`,
+            `https://recherche-entreprises.api.gouv.fr/search?q=${encodeURIComponent(query)}&per_page=30&page=1`,
             { signal: abortControllerRef.current!.signal }
           ).then(res => res.ok ? res.json() : { results: [] }).catch(() => ({ results: [] }))
         );
@@ -74,27 +82,20 @@ export const CompanySearch = ({ onCompanySelect }: CompanySearchProps) => {
           });
         });
         
-        // FILTRAGE STRICT: garder uniquement les résultats contenant TOUS les mots recherchés
+        // FILTRAGE STRICT sur le terme COMPLET (pas juste les mots)
         const filteredResults = allResults.filter(result => {
           const companyName = (result.nom_complet || '').toLowerCase();
-          const siret = (result.siege?.siret || result.siret || '').toLowerCase();
-          const fullText = `${companyName} ${siret}`;
-          
-          // Chaque mot de recherche doit être présent (même partiellement)
-          return searchWords.every(word => fullText.includes(word));
+          // Le nom doit contenir la recherche complète (ex: "nans h" doit matcher "nans harua")
+          return companyName.includes(searchLower);
         });
         
-        // Trier par pertinence (longueur de correspondance)
+        // Trier par position de la correspondance (plus tôt = mieux)
         filteredResults.sort((a, b) => {
           const nameA = (a.nom_complet || '').toLowerCase();
           const nameB = (b.nom_complet || '').toLowerCase();
-          const searchLower = trimmedSearch.toLowerCase();
-          
-          // Priorité aux correspondances exactes
-          const exactA = nameA.includes(searchLower) ? 1000 : 0;
-          const exactB = nameB.includes(searchLower) ? 1000 : 0;
-          
-          return exactB - exactA;
+          const posA = nameA.indexOf(searchLower);
+          const posB = nameB.indexOf(searchLower);
+          return posA - posB;
         });
         
         setResults(filteredResults.slice(0, 15));
