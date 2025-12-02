@@ -73,6 +73,8 @@ const AIFeaturesSection = () => {
                       src={feature.image}
                       alt={feature.title}
                       className="w-full h-80 lg:h-full object-cover"
+                      loading="lazy"
+                      decoding="async"
                       whileHover={{ scale: 1.1 }}
                       transition={{ duration: 0.5 }}
                     />
