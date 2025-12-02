@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Settings } from "lucide-react";
+import { useEffect } from "react";
+import { createPortal } from "react-dom";
 
 const FloatingButton = () => {
   useEffect(() => {
@@ -226,11 +226,38 @@ const FloatingButton = () => {
       button.style.transform = "scale(1)";
     };
     
-    document.body.appendChild(button);
+    // Ajouter directement au body avec priorité maximale
+    const container = document.createElement("div");
+    container.id = "accessibility-floating-button-root";
+    container.style.cssText = `
+      position: fixed !important;
+      bottom: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      top: 0 !important;
+      pointer-events: none !important;
+      z-index: 2147483647 !important;
+    `;
+    
+    const buttonWrapper = document.createElement("div");
+    buttonWrapper.style.cssText = `
+      position: fixed !important;
+      bottom: 24px !important;
+      left: 24px !important;
+      pointer-events: auto !important;
+      z-index: 2147483647 !important;
+    `;
+    
+    buttonWrapper.appendChild(button);
+    container.appendChild(buttonWrapper);
+    container.appendChild(panel);
+    
+    document.body.appendChild(container);
     
     return () => {
-      if (button.parentNode) document.body.removeChild(button);
-      if (panel.parentNode) document.body.removeChild(panel);
+      if (container.parentNode) {
+        document.body.removeChild(container);
+      }
     };
   }, []);
 
