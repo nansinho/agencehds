@@ -82,20 +82,24 @@ export const CompanySearch = ({ onCompanySelect }: CompanySearchProps) => {
           });
         });
         
-        // FILTRAGE STRICT sur le terme COMPLET (pas juste les mots)
+        // FILTRAGE: TOUS les mots de recherche doivent être présents dans le nom
+        const searchWords = searchLower.split(/\s+/).filter(w => w.length >= 1);
         const filteredResults = allResults.filter(result => {
           const companyName = (result.nom_complet || '').toLowerCase();
-          // Le nom doit contenir la recherche complète (ex: "nans h" doit matcher "nans harua")
-          return companyName.includes(searchLower);
+          // Chaque mot de recherche doit apparaître dans le nom
+          return searchWords.every(word => companyName.includes(word));
         });
         
-        // Trier par position de la correspondance (plus tôt = mieux)
+        // Trier par pertinence (correspondance exacte d'abord, puis par position)
         filteredResults.sort((a, b) => {
           const nameA = (a.nom_complet || '').toLowerCase();
           const nameB = (b.nom_complet || '').toLowerCase();
-          const posA = nameA.indexOf(searchLower);
-          const posB = nameB.indexOf(searchLower);
-          return posA - posB;
+          // Priorité à la correspondance exacte du terme complet
+          const exactA = nameA.includes(searchLower) ? 0 : 1;
+          const exactB = nameB.includes(searchLower) ? 0 : 1;
+          if (exactA !== exactB) return exactA - exactB;
+          // Puis par position du premier mot
+          return nameA.indexOf(searchWords[0]) - nameB.indexOf(searchWords[0]);
         });
         
         setResults(filteredResults.slice(0, 15));
