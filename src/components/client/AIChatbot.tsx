@@ -26,12 +26,14 @@ export const AIChatbot = ({ userContext }: { userContext?: any }) => {
   const [loading, setLoading] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [showQuestions, setShowQuestions] = useState(true);
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
 
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }
+    scrollToBottom();
   }, [messages]);
 
   const saveEmailToContact = async (email: string, context: string) => {
@@ -184,7 +186,7 @@ export const AIChatbot = ({ userContext }: { userContext?: any }) => {
               </Button>
             </CardHeader>
             <CardContent className="flex-1 flex flex-col p-0">
-              <ScrollArea className="flex-1 px-4" ref={scrollRef}>
+              <ScrollArea className="flex-1 px-4">
                 <div className="space-y-3 py-4">
                   {messages.length === 0 && (
                     <>
@@ -264,6 +266,7 @@ export const AIChatbot = ({ userContext }: { userContext?: any }) => {
                       </div>
                     </div>
                   )}
+                  <div ref={messagesEndRef} />
                 </div>
               </ScrollArea>
               <div className="p-3 border-t border-border/50 bg-background/50">
