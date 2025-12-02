@@ -124,7 +124,7 @@ ${allPages.map(page => `  <url>
                 Télécharger sitemap.xml
               </Button>
               <Button
-                onClick={() => window.open('/sitemap.xml', '_blank')}
+                onClick={() => window.open(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-sitemap?domain=agencehds.fr`, '_blank')}
                 className="bg-primary hover:bg-primary/90"
               >
                 <ExternalLink className="mr-2 h-4 w-4" />
