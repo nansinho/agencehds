@@ -110,18 +110,26 @@ export const OrderForm = ({
     setCurrentStep(prev => Math.max(prev - 1, 1));
   };
 
-  const sendQuoteConfirmationEmail = async (quoteData: any, quoteId: string) => {
+const sendQuoteConfirmationEmail = async (quoteData: any, quoteId: string) => {
     try {
-      const { data: siteSettings } = await supabase
+      console.log('[OrderForm] Sending confirmation email for quote:', quoteId);
+      
+      const { data: siteSettings, error: settingsError } = await supabase
         .from('site_settings')
         .select('setting_value')
         .eq('setting_key', 'site_info')
         .single();
 
+      if (settingsError) {
+        console.error('[OrderForm] Error fetching site settings:', settingsError);
+      }
+
       const settingValue = siteSettings?.setting_value as { adminEmail?: string } | null;
       const adminEmail = settingValue?.adminEmail || 'contact@hds.agency';
 
-      await supabase.functions.invoke('send-quote-confirmation', {
+      console.log('[OrderForm] Invoking send-quote-confirmation function...');
+      
+      const { data, error } = await supabase.functions.invoke('send-quote-confirmation', {
         body: {
           quoteId: quoteId,
           contactEmail: quoteData.contact_email,
@@ -136,9 +144,13 @@ export const OrderForm = ({
         }
       });
       
-      console.log('Confirmation emails sent successfully');
+      if (error) {
+        console.error('[OrderForm] Edge function error:', error);
+      } else {
+        console.log('[OrderForm] Confirmation emails sent successfully:', data);
+      }
     } catch (emailError) {
-      console.error('Error sending confirmation emails:', emailError);
+      console.error('[OrderForm] Error sending confirmation emails:', emailError);
       // Don't fail the whole operation if email fails
     }
   };
@@ -162,6 +174,7 @@ export const OrderForm = ({
       }
 
       const submitCallback = async () => {
+        console.log('[OrderForm] Starting submission callback...');
         setLoading(true);
         try {
           const selectedOptionsData = {
@@ -179,6 +192,12 @@ export const OrderForm = ({
             } : null,
             legacyOptions: selectedOptions // For backward compatibility
           };
+
+          console.log('[OrderForm] Inserting quote request into database...', {
+            company_name: validation.data.companyName,
+            contact_email: validation.data.contactEmail,
+            offer_type: selectedOffer.id,
+          });
 
           const { data, error } = await supabase
             .from('quote_requests')
@@ -204,7 +223,12 @@ export const OrderForm = ({
             .select()
             .single();
 
-          if (error) throw error;
+          if (error) {
+            console.error('[OrderForm] Database insert error:', error);
+            throw error;
+          }
+          
+          console.log('[OrderForm] Quote request created successfully:', data.id);
 
           // Send confirmation emails
           await sendQuoteConfirmationEmail({
@@ -245,10 +269,10 @@ export const OrderForm = ({
           setCurrentStep(1);
           
         } catch (error: any) {
-          console.error('Error creating quote request:', error);
+          console.error('[OrderForm] Error creating quote request:', error);
           toast({
             title: "Erreur",
-            description: "Une erreur est survenue lors de l'envoi de votre demande",
+            description: error.message || "Une erreur est survenue lors de l'envoi de votre demande",
             variant: "destructive"
           });
         } finally {
@@ -334,14 +358,14 @@ export const OrderForm = ({
         });
         setCurrentStep(1);
         
-      } catch (error: any) {
-        console.error('Error creating quote request:', error);
-        toast({
-          title: "Erreur",
-          description: "Une erreur est survenue lors de l'envoi de votre demande",
-          variant: "destructive"
-        });
-      } finally {
+        } catch (error: any) {
+          console.error('[OrderForm] Error creating quote request (legacy):', error);
+          toast({
+            title: "Erreur",
+            description: error.message || "Une erreur est survenue lors de l'envoi de votre demande",
+            variant: "destructive"
+          });
+        } finally {
         setLoading(false);
       }
       return;

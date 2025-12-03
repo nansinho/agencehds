@@ -340,12 +340,15 @@ function generateAdminEmailHTML(data: QuoteConfirmationRequest): string {
 }
 
 const handler = async (req: Request): Promise<Response> => {
+  console.log(`[send-quote-confirmation] Request received: ${req.method}`);
+  
   // Handle CORS preflight requests
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
+    console.log("[send-quote-confirmation] Starting to process request...");
     // Rate limiting based on IP
     const clientIP = req.headers.get('x-forwarded-for')?.split(',')[0].trim() || 
                      req.headers.get('x-real-ip') || 
