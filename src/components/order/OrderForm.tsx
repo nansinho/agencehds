@@ -19,7 +19,10 @@ const quoteSchema = z.object({
   contactName: z.string().trim().min(2, "Votre nom est requis").max(100),
   contactEmail: z.string().trim().email("Email invalide").max(255),
   contactPhone: z.string().trim().max(20).optional(),
-  websiteUrl: z.string().trim().url("URL invalide").optional().or(z.literal("")),
+  websiteUrl: z.string().trim().optional().refine(
+    (val) => !val || val === '' || /^https?:\/\/.+/.test(val),
+    "URL invalide (doit commencer par http:// ou https://)"
+  ),
   companySize: z.string().optional(),
   // Step 2: Project details
   projectDescription: z.string().trim().min(10, "Décrivez votre projet (minimum 10 caractères)").max(1000),
