@@ -202,36 +202,33 @@ const sendQuoteConfirmationEmail = async (quoteData: any, quoteId: string) => {
             offer_type: selectedOffer.id,
           });
 
-          const { data, error } = await supabase
-            .from('quote_requests')
-            .insert({
-              company_name: validation.data.companyName,
-              contact_name: validation.data.contactName,
-              contact_email: validation.data.contactEmail,
-              contact_phone: validation.data.contactPhone || null,
-              website_url: validation.data.websiteUrl || null,
-              company_size: validation.data.companySize || null,
-              offer_type: selectedOffer.id,
-              offer_name: selectedOffer.name,
-              selected_options: selectedOptionsData,
-              project_description: validation.data.projectDescription,
-              desired_deadline: validation.data.desiredDeadline || null,
-              estimated_budget: validation.data.estimatedBudget || null,
-              setup_price: pricing.setup,
-              monthly_price: pricing.monthly,
-              total_estimate: pricing.firstPayment,
-              status: 'new',
-              priority: 'normal',
-            })
-            .select()
-            .single();
+          // Use RPC function to bypass RLS issues
+          const { data: quoteId, error } = await supabase.rpc('create_quote_request', {
+            p_company_name: validation.data.companyName,
+            p_contact_name: validation.data.contactName,
+            p_contact_email: validation.data.contactEmail,
+            p_contact_phone: validation.data.contactPhone || null,
+            p_website_url: validation.data.websiteUrl || null,
+            p_company_size: validation.data.companySize || null,
+            p_offer_type: selectedOffer.id,
+            p_offer_name: selectedOffer.name,
+            p_selected_options: selectedOptionsData,
+            p_project_description: validation.data.projectDescription,
+            p_desired_deadline: validation.data.desiredDeadline || null,
+            p_estimated_budget: validation.data.estimatedBudget || null,
+            p_setup_price: pricing.setup,
+            p_monthly_price: pricing.monthly,
+            p_total_estimate: pricing.firstPayment,
+            p_referrer: document.referrer || null,
+            p_user_agent: navigator.userAgent || null
+          });
 
           if (error) {
             console.error('[OrderForm] Database insert error:', error);
             throw error;
           }
           
-          console.log('[OrderForm] Quote request created successfully:', data.id);
+          console.log('[OrderForm] Quote request created successfully:', quoteId);
 
           // Send confirmation emails
           await sendQuoteConfirmationEmail({
@@ -243,11 +240,11 @@ const sendQuoteConfirmationEmail = async (quoteData: any, quoteId: string) => {
             monthly_price: pricing.monthly,
             total_estimate: pricing.firstPayment,
             selected_options: selectedOptionsData
-          }, data.id);
+          }, quoteId);
 
           // Call success handler with quote ID
-          if (onSubmissionSuccess && data) {
-            onSubmissionSuccess(data.id);
+          if (onSubmissionSuccess && quoteId) {
+            onSubmissionSuccess(quoteId);
           } else {
             toast({
               title: "Demande envoyée !",
@@ -303,29 +300,26 @@ const sendQuoteConfirmationEmail = async (quoteData: any, quoteId: string) => {
           return;
         }
 
-        const { data, error } = await supabase
-          .from('quote_requests')
-          .insert({
-            company_name: validation.data.companyName,
-            contact_name: validation.data.contactName,
-            contact_email: validation.data.contactEmail,
-            contact_phone: validation.data.contactPhone || null,
-            website_url: validation.data.websiteUrl || null,
-            company_size: validation.data.companySize || null,
-            offer_type: selectedOffer.id,
-            offer_name: selectedOffer.name,
-            selected_options: selectedOptions,
-            project_description: validation.data.projectDescription,
-            desired_deadline: validation.data.desiredDeadline || null,
-            estimated_budget: validation.data.estimatedBudget || null,
-            setup_price: pricing.setup,
-            monthly_price: pricing.monthly,
-            total_estimate: pricing.firstPayment,
-            status: 'new',
-            priority: 'normal',
-          })
-          .select()
-          .single();
+        // Use RPC function to bypass RLS issues
+        const { data: quoteId, error } = await supabase.rpc('create_quote_request', {
+          p_company_name: validation.data.companyName,
+          p_contact_name: validation.data.contactName,
+          p_contact_email: validation.data.contactEmail,
+          p_contact_phone: validation.data.contactPhone || null,
+          p_website_url: validation.data.websiteUrl || null,
+          p_company_size: validation.data.companySize || null,
+          p_offer_type: selectedOffer.id,
+          p_offer_name: selectedOffer.name,
+          p_selected_options: selectedOptions,
+          p_project_description: validation.data.projectDescription,
+          p_desired_deadline: validation.data.desiredDeadline || null,
+          p_estimated_budget: validation.data.estimatedBudget || null,
+          p_setup_price: pricing.setup,
+          p_monthly_price: pricing.monthly,
+          p_total_estimate: pricing.firstPayment,
+          p_referrer: document.referrer || null,
+          p_user_agent: navigator.userAgent || null
+        });
 
         if (error) throw error;
 
@@ -339,7 +333,7 @@ const sendQuoteConfirmationEmail = async (quoteData: any, quoteId: string) => {
           monthly_price: pricing.monthly,
           total_estimate: pricing.firstPayment,
           selected_options: selectedOptions
-        }, data.id);
+        }, quoteId);
 
         toast({
           title: "Demande envoyée !",

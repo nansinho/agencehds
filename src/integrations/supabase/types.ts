@@ -1479,6 +1479,28 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      create_quote_request: {
+        Args: {
+          p_company_name: string
+          p_company_size?: string
+          p_contact_email: string
+          p_contact_name: string
+          p_contact_phone?: string
+          p_desired_deadline?: string
+          p_estimated_budget?: string
+          p_monthly_price?: number
+          p_offer_name?: string
+          p_offer_type?: string
+          p_project_description?: string
+          p_referrer?: string
+          p_selected_options?: Json
+          p_setup_price?: number
+          p_total_estimate?: number
+          p_user_agent?: string
+          p_website_url?: string
+        }
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
