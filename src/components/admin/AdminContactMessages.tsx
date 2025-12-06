@@ -10,6 +10,7 @@ import { Mail, Eye, Check, Archive, Trash2, Reply, Bell } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
 import { motion, AnimatePresence } from "framer-motion";
+import { DeleteConfirmDialog } from "./DeleteConfirmDialog";
 
 interface ContactMessage {
   id: string;
@@ -27,6 +28,8 @@ const AdminContactMessages = () => {
   const [selectedMessage, setSelectedMessage] = useState<ContactMessage | null>(null);
   const [loading, setLoading] = useState(true);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [messageToDelete, setMessageToDelete] = useState<ContactMessage | null>(null);
 
   useEffect(() => {
     fetchMessages();
@@ -333,7 +336,10 @@ const AdminContactMessages = () => {
                                 )}
                                 
                                 <Button
-                                  onClick={() => handleDelete(message.id)}
+                                  onClick={() => {
+                                    setMessageToDelete(message);
+                                    setDeleteDialogOpen(true);
+                                  }}
                                   variant="outline"
                                   className="border-red-500 text-red-500 hover:bg-red-500/10"
                                 >
@@ -360,6 +366,21 @@ const AdminContactMessages = () => {
           </div>
         </CardContent>
       </Card>
+
+      {/* Delete Confirmation Dialog */}
+      <DeleteConfirmDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        onConfirm={() => {
+          if (messageToDelete) {
+            handleDelete(messageToDelete.id);
+            setDeleteDialogOpen(false);
+            setMessageToDelete(null);
+          }
+        }}
+        title="Supprimer le message"
+        itemName={messageToDelete?.subject}
+      />
     </div>
   );
 };

@@ -32,6 +32,7 @@ import {
   AlertCircle,
   Loader2,
 } from "lucide-react";
+import { DeleteConfirmDialog } from "./DeleteConfirmDialog";
 
 interface QuoteRequest {
   id: string;
@@ -61,6 +62,8 @@ export const AdminQuoteRequests = () => {
   const queryClient = useQueryClient();
   const [selectedQuote, setSelectedQuote] = useState<QuoteRequest | null>(null);
   const [adminNotes, setAdminNotes] = useState("");
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [quoteToDelete, setQuoteToDelete] = useState<QuoteRequest | null>(null);
 
   const { data: quotes, isLoading } = useQuery({
     queryKey: ["quote-requests"],
@@ -309,7 +312,10 @@ export const AdminQuoteRequests = () => {
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => deleteMutation.mutate(quote.id)}
+                          onClick={() => {
+                            setQuoteToDelete(quote);
+                            setDeleteDialogOpen(true);
+                          }}
                           className="text-red-400 hover:text-red-300"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -489,6 +495,21 @@ export const AdminQuoteRequests = () => {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <DeleteConfirmDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        onConfirm={() => {
+          if (quoteToDelete) {
+            deleteMutation.mutate(quoteToDelete.id);
+            setDeleteDialogOpen(false);
+            setQuoteToDelete(null);
+          }
+        }}
+        title="Supprimer la demande de devis"
+        itemName={quoteToDelete?.company_name}
+      />
     </div>
   );
 };

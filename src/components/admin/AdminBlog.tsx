@@ -17,12 +17,15 @@ import { useAuth } from "@/hooks/useAuth";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
 import DOMPurify from "dompurify";
+import { DeleteConfirmDialog } from "./DeleteConfirmDialog";
 
 const AdminBlog = () => {
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingPost, setEditingPost] = useState<any>(null);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [postToDelete, setPostToDelete] = useState<any>(null);
   const [formData, setFormData] = useState({
     title: "",
     slug: "",
@@ -457,7 +460,8 @@ const AdminBlog = () => {
                           <Pencil className="w-4 h-4" />
                         </Button>
                         <Button variant="ghost" size="sm" onClick={() => {
-                          if (confirm("Supprimer cet article ?")) deleteMutation.mutate(post.id);
+                          setPostToDelete(post);
+                          setDeleteDialogOpen(true);
                         }}>
                           <Trash2 className="w-4 h-4 text-destructive" />
                         </Button>
@@ -469,6 +473,21 @@ const AdminBlog = () => {
             </Table>
           )}
         </CardContent>
+
+      {/* Delete Confirmation Dialog */}
+      <DeleteConfirmDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        onConfirm={() => {
+          if (postToDelete) {
+            deleteMutation.mutate(postToDelete.id);
+            setDeleteDialogOpen(false);
+            setPostToDelete(null);
+          }
+        }}
+        title="Supprimer l'article"
+        itemName={postToDelete?.title}
+      />
     </Card>
   );
 };

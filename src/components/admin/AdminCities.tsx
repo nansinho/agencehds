@@ -78,6 +78,8 @@ const POPULAR_CITIES_BY_REGION: Record<string, string[]> = {
   "Corse": ["Ajaccio", "Bastia", "Porto-Vecchio", "Bonifacio", "Calvi", "Corte"]
 };
 
+import { DeleteConfirmDialog } from "./DeleteConfirmDialog";
+
 export const AdminCities = () => {
   const { toast } = useToast();
   const [cities, setCities] = useState<CityPage[]>([]);
@@ -90,6 +92,8 @@ export const AdminCities = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterRegion, setFilterRegion] = useState<string>("all");
   const [filterStatut, setFilterStatut] = useState<string>("all");
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [cityToDelete, setCityToDelete] = useState<CityPage | null>(null);
   
   const [formData, setFormData] = useState({
     nom: "",
@@ -389,14 +393,19 @@ export const AdminCities = () => {
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm("Êtes-vous sûr de vouloir supprimer cette ville ?")) return;
+  const openDeleteDialog = (city: CityPage) => {
+    setCityToDelete(city);
+    setDeleteDialogOpen(true);
+  };
+
+  const confirmDelete = async () => {
+    if (!cityToDelete) return;
 
     try {
       const { error } = await supabase
         .from("city_pages")
         .delete()
-        .eq("id", id);
+        .eq("id", cityToDelete.id);
 
       if (error) throw error;
 
@@ -413,6 +422,9 @@ export const AdminCities = () => {
         description: "Impossible de supprimer la ville",
         variant: "destructive",
       });
+    } finally {
+      setDeleteDialogOpen(false);
+      setCityToDelete(null);
     }
   };
 
@@ -702,7 +714,7 @@ export const AdminCities = () => {
                         <Button
                           size="sm"
                           variant="ghost"
-                          onClick={() => handleDelete(city.id)}
+                          onClick={() => openDeleteDialog(city)}
                           className="hover:bg-destructive/10 hover:text-destructive"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -1020,6 +1032,15 @@ export const AdminCities = () => {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <DeleteConfirmDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        onConfirm={confirmDelete}
+        title="Supprimer la ville"
+        itemName={cityToDelete?.nom}
+      />
     </div>
   );
 };
