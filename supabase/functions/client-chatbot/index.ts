@@ -1,4 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -31,52 +33,37 @@ function checkRateLimit(ip: string): { allowed: boolean; remaining: number } {
   return { allowed: true, remaining: RATE_LIMIT_MAX - record.count };
 }
 
-// Input validation
-interface ChatMessage {
-  role: string;
-  content: string;
-}
+// Zod schemas for input validation
+const chatMessageSchema = z.object({
+  role: z.enum(["user", "assistant", "system"]),
+  content: z.string().min(1, "Message vide").max(4000, "Message trop long"),
+});
 
-function validateRequest(data: unknown): { valid: boolean; error?: string } {
-  if (!data || typeof data !== 'object') {
-    return { valid: false, error: 'Invalid request body' };
+const chatRequestSchema = z.object({
+  messages: z.array(chatMessageSchema).min(1, "Aucun message").max(50, "Trop de messages"),
+  userContext: z.unknown().optional(),
+});
+
+// Security logging function
+async function logSecurityEvent(
+  eventType: string,
+  details: Record<string, unknown>,
+  ip: string | null
+) {
+  try {
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+    );
+    await supabase.from("security_logs").insert({
+      event_type: eventType,
+      details: JSON.stringify(details),
+      ip_address: ip,
+      severity: eventType.includes("rate_limit") || eventType.includes("suspicious") ? "warning" : "info",
+    });
+  } catch (e) {
+    console.error("Failed to log security event:", e);
   }
-
-  const req = data as Record<string, unknown>;
-
-  // Validate messages array
-  if (!Array.isArray(req.messages)) {
-    return { valid: false, error: 'messages must be an array' };
-  }
-
-  if (req.messages.length === 0) {
-    return { valid: false, error: 'messages cannot be empty' };
-  }
-
-  if (req.messages.length > 50) {
-    return { valid: false, error: 'Too many messages (max 50)' };
-  }
-
-  // Validate each message
-  for (const msg of req.messages) {
-    if (!msg || typeof msg !== 'object') {
-      return { valid: false, error: 'Invalid message format' };
-    }
-    
-    if (!['user', 'assistant', 'system'].includes(msg.role)) {
-      return { valid: false, error: 'Invalid message role' };
-    }
-    
-    if (typeof msg.content !== 'string') {
-      return { valid: false, error: 'Message content must be a string' };
-    }
-    
-    if (msg.content.length > 4000) {
-      return { valid: false, error: 'Message content too long (max 4000 characters)' };
-    }
-  }
-
-  return { valid: true };
 }
 
 serve(async (req) => {
@@ -84,16 +71,17 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  const clientIP = req.headers.get('x-forwarded-for')?.split(',')[0].trim() || 
+                   req.headers.get('x-real-ip') || 
+                   'unknown';
+
   try {
     // Rate limiting based on IP
-    const clientIP = req.headers.get('x-forwarded-for')?.split(',')[0].trim() || 
-                     req.headers.get('x-real-ip') || 
-                     'unknown';
-    
     const rateLimitCheck = checkRateLimit(clientIP);
     
     if (!rateLimitCheck.allowed) {
       console.warn(`Rate limit exceeded for IP: ${clientIP}`);
+      await logSecurityEvent("rate_limit_exceeded", { endpoint: "client-chatbot" }, clientIP);
       return new Response(
         JSON.stringify({ error: "Trop de messages. Veuillez patienter une minute." }),
         {
@@ -103,27 +91,33 @@ serve(async (req) => {
       );
     }
 
-    // Parse and validate request
+    // Parse and validate request with Zod
     let rawData: unknown;
     try {
       rawData = await req.json();
     } catch {
+      await logSecurityEvent("invalid_json_request", { endpoint: "client-chatbot" }, clientIP);
       return new Response(
         JSON.stringify({ error: "Invalid JSON" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    const validation = validateRequest(rawData);
-    if (!validation.valid) {
-      console.error(`Validation error: ${validation.error}`);
+    const validationResult = chatRequestSchema.safeParse(rawData);
+    if (!validationResult.success) {
+      const errorDetails = validationResult.error.errors.map(e => e.message).join(", ");
+      console.error(`Validation error: ${errorDetails}`);
+      await logSecurityEvent("validation_failed", { 
+        endpoint: "client-chatbot",
+        errors: validationResult.error.errors 
+      }, clientIP);
       return new Response(
-        JSON.stringify({ error: validation.error }),
+        JSON.stringify({ error: "Données invalides" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    const { messages, userContext } = rawData as { messages: ChatMessage[]; userContext?: unknown };
+    const { messages, userContext } = validationResult.data;
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     
     if (!LOVABLE_API_KEY) {
@@ -219,6 +213,11 @@ ${userContext ? `Contexte: ${JSON.stringify(userContext)}` : ''}`;
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
+
+    // Log successful chatbot interaction
+    await logSecurityEvent("chatbot_interaction", { 
+      messagesCount: messages.length 
+    }, clientIP);
 
     return new Response(response.body, {
       headers: { ...corsHeaders, "Content-Type": "text/event-stream" },
