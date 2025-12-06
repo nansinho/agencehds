@@ -29,9 +29,9 @@ interface ServicePage {
   meta_title: string;
   meta_description: string;
   contenu: string;
-  hero_image?: string;
-  keywords?: string[];
-  faq?: { question: string; answer: string }[];
+  hero_image?: string | null;
+  keywords?: string[] | null;
+  faq?: any;
 }
 
 const ServiceLocalPage = () => {
@@ -175,7 +175,7 @@ const ServiceLocalPage = () => {
       </Helmet>
 
       <StructuredData
-        type="LocalBusiness"
+        type="localBusiness"
         data={{
           name: `HDS Agency - ${page.service_name}`,
           description: page.meta_description,
