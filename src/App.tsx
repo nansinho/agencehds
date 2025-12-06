@@ -5,6 +5,7 @@ import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { UniversalSEO } from "@/components/seo/UniversalSEO";
 import { AutoPrerender } from "@/components/seo/AutoPrerender";
+import { useAnalyticsTracking } from "@/hooks/useAnalyticsTracking";
 import ScrollToTop from "@/components/ScrollToTop";
 import FloatingButton from "@/components/FloatingButton";
 import Index from "./pages/Index";
@@ -39,6 +40,9 @@ const queryClient = new QueryClient({
 
 const AnimatedRoutes = () => {
   const location = useLocation();
+  
+  // Track page views for analytics
+  useAnalyticsTracking();
   
   return (
     <>
