@@ -1,3 +1,6 @@
+# Redirection www vers non-www (SEO canonicalisation)
+https://www.agencehds.fr/* https://agencehds.fr/:splat 301!
+
 # Prerendering pour les bots SEO - Redirection vers edge function
 /*  https://hqjyxnjrcbrmklzidkqy.supabase.co/functions/v1/seo-prerender/:splat  200  User-Agent: googlebot
 /*  https://hqjyxnjrcbrmklzidkqy.supabase.co/functions/v1/seo-prerender/:splat  200  User-Agent: bingbot
