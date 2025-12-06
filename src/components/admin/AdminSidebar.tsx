@@ -1,4 +1,4 @@
-import { Home, FileText, Users, ShoppingCart, Ticket, DollarSign, Mail, BarChart3, Settings, Folder, Tag, TrendingUp, Shield, Sparkles, ExternalLink, MessageSquare, MapPin, FileCheck } from "lucide-react";
+import { Home, FileText, Users, Ticket, Mail, BarChart3, Settings, Folder, Tag, TrendingUp, Shield, Sparkles, ExternalLink, MessageSquare, MapPin, FileCheck } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -42,11 +42,9 @@ const menuItems = [
   {
     title: "Clients",
     items: [
-      { title: "Commandes", url: "/admin/orders", icon: ShoppingCart },
       { title: "Demandes de devis", url: "/admin/quote-requests", icon: FileCheck },
       { title: "Tickets", url: "/admin/tickets", icon: Ticket },
       { title: "Messages Contact", url: "/admin/contact-messages", icon: MessageSquare },
-      { title: "Factures", url: "/admin/invoices", icon: DollarSign },
       { title: "Utilisateurs", url: "/admin/users", icon: Users },
     ],
   },
