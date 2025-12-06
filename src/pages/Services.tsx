@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import { 
   Sparkles, 
   Globe, 
@@ -35,6 +37,81 @@ import maintenanceDashboard from "@/assets/maintenance-dashboard.jpg";
 import reservationSystem from "@/assets/reservation-system.webp";
 import neuraliaProject from "@/assets/neuralia-project.webp";
 import AnimatedParticles from "@/components/AnimatedParticles";
+
+const LocalServicesSection = () => {
+  const { data: servicePages } = useQuery({
+    queryKey: ['published-service-pages'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('service_pages')
+        .select('slug, service_name, city_name, meta_description')
+        .eq('statut', 'published')
+        .order('city_name')
+        .limit(12);
+      if (error) throw error;
+      return data;
+    }
+  });
+
+  if (!servicePages || servicePages.length === 0) return null;
+
+  // Group by city
+  const groupedByCity = servicePages.reduce((acc, page) => {
+    if (!acc[page.city_name]) acc[page.city_name] = [];
+    acc[page.city_name].push(page);
+    return acc;
+  }, {} as Record<string, typeof servicePages>);
+
+  return (
+    <section className="py-20 bg-navy-dark">
+      <div className="container mx-auto px-4">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="text-center mb-12"
+        >
+          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
+            Nos Services <span className="text-gradient">Près de Chez Vous</span>
+          </h2>
+          <p className="text-gray-400 max-w-2xl mx-auto">
+            Découvrez nos services de développement web dans votre ville
+          </p>
+        </motion.div>
+
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {Object.entries(groupedByCity).map(([city, pages]) => (
+            <motion.div
+              key={city}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="bg-navy-medium border border-navy-light rounded-xl p-6 hover:border-primary/50 transition-all"
+            >
+              <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                <Globe className="w-5 h-5 text-primary" />
+                {city}
+              </h3>
+              <ul className="space-y-2">
+                {pages.map((page) => (
+                  <li key={page.slug}>
+                    <Link
+                      to={`/services/${page.slug}`}
+                      className="text-gray-300 hover:text-primary transition-colors flex items-center gap-2 group"
+                    >
+                      <ArrowRight className="w-4 h-4 text-primary/50 group-hover:text-primary group-hover:translate-x-1 transition-all" />
+                      {page.service_name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
 
 const Services = () => {
   const { scrollY } = useScroll();
@@ -481,6 +558,9 @@ const Services = () => {
           </motion.div>
         </div>
       </section>
+
+      {/* Local Services Section */}
+      <LocalServicesSection />
 
         <Footer />
       </div>
