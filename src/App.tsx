@@ -30,6 +30,7 @@ import Sitemap from "./pages/Sitemap";
 import Prerender from "./pages/Prerender";
 import CityPage from "./pages/CityPage";
 import VillesCouvertes from "./pages/VillesCouvertes";
+import ServiceLocalPage from "./pages/ServiceLocalPage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -54,6 +55,7 @@ const AnimatedRoutes = () => {
         <Routes location={location} key={location.pathname}>
         <Route path="/" element={<Index />} />
         <Route path="/services" element={<Services />} />
+        <Route path="/services/:slug" element={<ServiceLocalPage />} />
         <Route path="/a-propos" element={<About />} />
         <Route path="/projets" element={<Projets />} />
         <Route path="/projet/:slug" element={<ProjetDetail />} />
