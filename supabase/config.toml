@@ -20,3 +20,6 @@ verify_jwt = true
 
 [functions.scrape-website]
 verify_jwt = true
+
+[functions.generate-service-page]
+verify_jwt = false
