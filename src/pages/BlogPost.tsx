@@ -2,12 +2,11 @@ import { motion } from "framer-motion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useParams, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { ArrowLeft, Calendar, Eye, Tag, User, Clock } from "lucide-react";
+import { ArrowLeft, Calendar, Eye, Tag, User, Clock, Share2, BookOpen, ChevronRight } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { UniversalSEO } from "@/components/seo/UniversalSEO";
 import { StructuredData } from "@/components/seo/StructuredData";
-import Breadcrumb from "@/components/Breadcrumb";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -50,13 +49,11 @@ const BlogPost = () => {
       
       if (error) throw error;
       
-      // Increment views count only once per session
       if (data) {
         const viewKey = `blog-view-${data.id}`;
         const lastView = sessionStorage.getItem(viewKey);
         const now = Date.now();
         
-        // Only increment if not viewed in this session (or last view was more than 30 minutes ago)
         if (!lastView || (now - parseInt(lastView)) > 30 * 60 * 1000) {
           await supabase
             .from("blog_posts")
@@ -131,10 +128,9 @@ const BlogPost = () => {
     },
   });
 
-  // Calculate reading time (average 200 words per minute)
   const readingTime = useMemo(() => {
     if (!post?.content) return 0;
-    const text = post.content.replace(/<[^>]*>/g, ''); // Remove HTML tags
+    const text = post.content.replace(/<[^>]*>/g, '');
     const wordCount = text.split(/\s+/).length;
     return Math.ceil(wordCount / 200);
   }, [post?.content]);
@@ -152,13 +148,13 @@ const BlogPost = () => {
     return (
       <div className="min-h-screen bg-background">
         <Header />
-        <div className="container mx-auto px-4 py-20">
+        <div className="container mx-auto px-4 py-32">
           <div className="animate-pulse space-y-8 max-w-4xl mx-auto">
-            <div className="h-8 bg-muted rounded w-1/3" />
-            <div className="h-96 bg-muted rounded" />
+            <div className="h-8 bg-secondary rounded w-1/3" />
+            <div className="h-[400px] bg-secondary rounded-3xl" />
             <div className="space-y-4">
-              <div className="h-4 bg-muted rounded w-full" />
-              <div className="h-4 bg-muted rounded w-2/3" />
+              <div className="h-4 bg-secondary rounded w-full" />
+              <div className="h-4 bg-secondary rounded w-2/3" />
             </div>
           </div>
         </div>
@@ -171,15 +167,18 @@ const BlogPost = () => {
     return (
       <div className="min-h-screen bg-background">
         <Header />
-        <div className="container mx-auto px-4 py-20 text-center">
-          <h1 className="text-3xl font-bold text-foreground mb-4">Article non trouvé</h1>
-          <p className="text-muted-foreground mb-8">L'article que vous recherchez n'existe pas.</p>
-          <Link to="/blog">
-            <Button>
+        <div className="container mx-auto px-4 py-32 text-center">
+          <div className="w-24 h-24 mx-auto mb-6 rounded-2xl bg-primary/10 flex items-center justify-center">
+            <BookOpen className="h-12 w-12 text-primary" />
+          </div>
+          <h1 className="text-4xl font-bold text-foreground mb-4">Article non trouvé</h1>
+          <p className="text-muted-foreground mb-8 max-w-md mx-auto">L'article que vous recherchez n'existe pas.</p>
+          <Button asChild size="lg">
+            <Link to="/blog">
               <ArrowLeft className="w-4 h-4 mr-2" />
               Retour au blog
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         </div>
         <Footer />
       </div>
@@ -213,352 +212,374 @@ const BlogPost = () => {
         }}
       />
       <Header />
-      <Breadcrumb />
 
-      {/* Hero Section with Image Background */}
-      {post.featured_image && (
-        <div className="relative h-[60vh] min-h-[500px] w-full overflow-hidden">
-          {/* Background Image with Overlay */}
-          <div 
-            className="absolute inset-0 bg-cover bg-center"
-            style={{ backgroundImage: `url(${post.featured_image})` }}
-          >
-            <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/80 to-background" />
-          </div>
+      {/* Hero Section */}
+      <section className="relative pt-32 pb-20 overflow-hidden">
+        {/* Background */}
+        <div className="absolute inset-0 bg-background" />
+        <motion.div
+          animate={{ scale: [1, 1.2, 1], opacity: [0.05, 0.1, 0.05] }}
+          transition={{ duration: 8, repeat: Infinity }}
+          className="absolute top-0 right-0 w-[600px] h-[600px] bg-gradient-to-br from-primary/20 to-transparent rounded-full blur-3xl"
+        />
+        
+        <div className="container mx-auto px-4 relative z-10">
+          <div className="max-w-4xl mx-auto">
+            {/* Breadcrumb */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="flex items-center gap-2 text-sm text-muted-foreground mb-8"
+            >
+              <Link to="/" className="hover:text-primary transition-colors">Accueil</Link>
+              <ChevronRight className="w-4 h-4" />
+              <Link to="/blog" className="hover:text-primary transition-colors">Blog</Link>
+              <ChevronRight className="w-4 h-4" />
+              <span className="text-foreground">{post.title.slice(0, 30)}...</span>
+            </motion.div>
 
-          {/* Hero Content */}
-          <div className="relative h-full flex items-end">
-            <div className="container mx-auto px-4 pb-12 max-w-4xl">
-              <Link to="/blog" className="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors mb-6 block">
+            {/* Back button */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 }}
+            >
+              <Link to="/blog" className="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors mb-8">
                 <ArrowLeft className="w-4 h-4" />
                 Retour au blog
               </Link>
+            </motion.div>
 
-              <div className="mb-4">
-                {post.category && (
-                  <Badge variant="default" className="mb-0">
-                    <Tag className="w-3 h-3 mr-1" />
-                    {post.category}
-                  </Badge>
-                )}
-              </div>
-
-              <motion.h1
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
-                className="text-4xl md:text-6xl font-bold text-foreground mb-4 max-w-4xl drop-shadow-lg"
-              >
-                {post.title}
-              </motion.h1>
-
-              {post.excerpt && (
-                <motion.p
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: 0.1 }}
-                  className="text-xl text-foreground/90 mb-6 max-w-3xl drop-shadow"
-                >
-                  {post.excerpt}
-                </motion.p>
-              )}
-
+            {/* Category badge */}
+            {post.category && (
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.2 }}
-                className="flex flex-wrap items-center gap-4 text-sm text-foreground/80"
+                transition={{ delay: 0.2 }}
+                className="mb-6"
               >
-                <div className="flex items-center gap-1">
-                  <Calendar className="w-4 h-4" />
+                <Badge variant="default" className="bg-primary/10 text-primary border-primary/30 px-4 py-2 text-sm font-medium">
+                  <Tag className="w-3 h-3 mr-2" />
+                  {post.category}
+                </Badge>
+              </motion.div>
+            )}
+
+            {/* Title */}
+            <motion.h1
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+              className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-foreground mb-6 leading-tight"
+            >
+              {post.title}
+            </motion.h1>
+
+            {/* Excerpt */}
+            {post.excerpt && (
+              <motion.p
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.4 }}
+                className="text-xl text-muted-foreground mb-8 leading-relaxed"
+              >
+                {post.excerpt}
+              </motion.p>
+            )}
+
+            {/* Meta info */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.5 }}
+              className="flex flex-wrap items-center gap-6 pb-8 border-b border-border"
+            >
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <Calendar className="w-5 h-5 text-primary" />
+                <span>
                   {new Date(post.published_at || post.created_at).toLocaleDateString('fr-FR', {
                     day: 'numeric',
                     month: 'long',
                     year: 'numeric'
                   })}
-                </div>
-                <div className="flex items-center gap-1">
-                  <Clock className="w-4 h-4" />
-                  {readingTime} min de lecture
-                </div>
-                <div className="flex items-center gap-1">
-                  <Eye className="w-4 h-4" />
-                  {post.views_count || 0} vues
-                </div>
-              </motion.div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      <article className="py-12">
-        <div className="container mx-auto px-4 max-w-4xl">
-          {/* If no featured image, show traditional header */}
-          {!post.featured_image && (
-            <>
-              <Link to="/blog" className="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors mb-8">
-                <ArrowLeft className="w-4 h-4" />
-                Retour au blog
-              </Link>
-
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
-                className="mb-8"
-              >
-                <div className="mb-4">
-                  {post.category && (
-                    <Badge variant="default" className="mb-0">
-                      <Tag className="w-3 h-3 mr-1" />
-                      {post.category}
-                    </Badge>
-                  )}
-                </div>
-
-                <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
-                  {post.title}
-                </h1>
-
-                <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
-                  <div className="flex items-center gap-1">
-                    <Calendar className="w-4 h-4" />
-                    {new Date(post.published_at || post.created_at).toLocaleDateString('fr-FR', {
-                      day: 'numeric',
-                      month: 'long',
-                      year: 'numeric'
-                    })}
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Clock className="w-4 h-4" />
-                    {readingTime} min de lecture
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Eye className="w-4 h-4" />
-                    {post.views_count || 0} vues
-                  </div>
-                </div>
-              </motion.div>
-
-              {post.excerpt && (
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: 0.25 }}
-                  className="mb-8"
-                >
-                  <p className="text-xl text-muted-foreground leading-relaxed italic border-l-4 border-primary pl-6 py-2">
-                    {post.excerpt}
-                  </p>
-                </motion.div>
-              )}
-            </>
-          )}
-
-          {/* Table of Contents */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-          >
-            <TableOfContents content={post.content} />
-          </motion.div>
-
-          {/* Featured Image in content */}
-          {post.featured_image && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.32 }}
-              className="mb-12"
-            >
-              <img 
-                src={post.featured_image} 
-                alt={post.title}
-                className="w-full h-auto max-h-[400px] object-cover rounded-lg shadow-lg"
-              />
-            </motion.div>
-          )}
-
-          {/* Content */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.35 }}
-            className="article-content mb-12"
-            dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(post.content) }}
-            style={{
-              '--tw-prose-body': 'hsl(var(--muted-foreground))',
-              '--tw-prose-headings': 'hsl(var(--foreground))',
-              '--tw-prose-links': 'hsl(var(--primary))',
-              '--tw-prose-bold': 'hsl(var(--foreground))',
-            } as React.CSSProperties}
-          />
-
-          {/* Tags */}
-          {tags.length > 0 && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.4 }}
-              className="mb-12"
-            >
-              <div className="flex flex-wrap gap-2">
-                {tags.map((tag: string, idx: number) => (
-                  <Badge key={idx} variant="secondary">
-                    {tag}
-                  </Badge>
-                ))}
+                </span>
+              </div>
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <Clock className="w-5 h-5 text-primary" />
+                <span>{readingTime} min de lecture</span>
+              </div>
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <Eye className="w-5 h-5 text-primary" />
+                <span>{post.views_count || 0} vues</span>
               </div>
             </motion.div>
-          )}
+          </div>
+        </div>
+      </section>
 
-          {/* Comments Section */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.5 }}
-            className="border-t border-border pt-12"
-          >
-            <h2 className="text-2xl font-bold text-foreground mb-8">
-              Commentaires ({comments?.length || 0})
-            </h2>
-
-            {/* Comment Form */}
-            <Card className="mb-12">
-              <CardContent className="p-6">
-                <h3 className="text-lg font-semibold text-foreground mb-4">
-                  Laisser un commentaire
-                </h3>
-                <form onSubmit={handleSubmitComment} className="space-y-4">
-                  <div className="grid md:grid-cols-2 gap-4">
-                    <div>
-                      <Label htmlFor="author_name">Nom *</Label>
-                      <Input
-                        id="author_name"
-                        value={commentData.author_name}
-                        onChange={(e) => setCommentData({ ...commentData, author_name: e.target.value })}
-                        required
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="author_email">Email *</Label>
-                      <Input
-                        id="author_email"
-                        type="email"
-                        value={commentData.author_email}
-                        onChange={(e) => setCommentData({ ...commentData, author_email: e.target.value })}
-                        required
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <Label htmlFor="content">Commentaire *</Label>
-                    <Textarea
-                      id="content"
-                      rows={4}
-                      value={commentData.content}
-                      onChange={(e) => setCommentData({ ...commentData, content: e.target.value })}
-                      required
-                    />
-                  </div>
-                  <Button type="submit" disabled={createCommentMutation.isPending}>
-                    {createCommentMutation.isPending ? "Envoi..." : "Envoyer le commentaire"}
-                  </Button>
-                </form>
-              </CardContent>
-            </Card>
-
-            {/* Comments List */}
-            <div className="space-y-6">
-              {comments && comments.length > 0 ? (
-                comments.map((comment) => (
-                  <Card key={comment.id}>
-                    <CardContent className="p-6">
-                      <div className="flex items-start gap-4">
-                        <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                          <User className="w-5 h-5 text-primary" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 mb-2">
-                            <span className="font-semibold text-foreground">
-                              {comment.author_name}
-                            </span>
-                            <span className="text-sm text-muted-foreground">
-                              {new Date(comment.created_at).toLocaleDateString('fr-FR', {
-                                day: 'numeric',
-                                month: 'long',
-                                year: 'numeric'
-                              })}
-                            </span>
-                          </div>
-                          <p className="text-foreground leading-relaxed">
-                            {comment.content}
-                          </p>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))
-              ) : (
-                <p className="text-muted-foreground text-center py-8">
-                  Aucun commentaire pour le moment. Soyez le premier à commenter !
-                </p>
-              )}
-            </div>
-          </motion.div>
-
-          {/* Related Posts */}
-          {relatedPosts && relatedPosts.length > 0 && (
+      {/* Featured Image */}
+      {post.featured_image && (
+        <section className="pb-12">
+          <div className="container mx-auto px-4">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.6 }}
-              className="border-t border-border pt-12 mt-12"
+              transition={{ delay: 0.6 }}
+              className="max-w-5xl mx-auto"
             >
-              <h2 className="text-2xl font-bold text-foreground mb-8">
-                Articles similaires
+              <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-border">
+                <img 
+                  src={post.featured_image} 
+                  alt={post.title}
+                  className="w-full h-[400px] md:h-[500px] object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-background/50 via-transparent to-transparent" />
+              </div>
+            </motion.div>
+          </div>
+        </section>
+      )}
+
+      {/* Content */}
+      <article className="py-12">
+        <div className="container mx-auto px-4">
+          <div className="max-w-4xl mx-auto">
+            {/* Table of Contents */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.7 }}
+              className="mb-12"
+            >
+              <TableOfContents content={post.content} />
+            </motion.div>
+
+            {/* Article Content */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.8 }}
+              className="article-content"
+              dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(post.content) }}
+            />
+
+            {/* Tags */}
+            {tags.length > 0 && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                className="mt-12 pt-8 border-t border-border"
+              >
+                <h3 className="text-lg font-semibold text-foreground mb-4">Tags</h3>
+                <div className="flex flex-wrap gap-2">
+                  {tags.map((tag: string, idx: number) => (
+                    <Badge key={idx} variant="secondary" className="px-4 py-2">
+                      {tag}
+                    </Badge>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+
+            {/* Share */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="mt-8 flex items-center gap-4"
+            >
+              <span className="text-muted-foreground">Partager :</span>
+              <Button variant="outline" size="sm" onClick={() => {
+                navigator.clipboard.writeText(window.location.href);
+                toast.success("Lien copié !");
+              }}>
+                <Share2 className="w-4 h-4 mr-2" />
+                Copier le lien
+              </Button>
+            </motion.div>
+          </div>
+        </div>
+      </article>
+
+      {/* Related Posts */}
+      {relatedPosts && relatedPosts.length > 0 && (
+        <section className="py-24 bg-secondary/30">
+          <div className="container mx-auto px-4">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-center mb-12"
+            >
+              <span className="inline-block text-primary text-sm font-semibold tracking-wider uppercase mb-4">
+                À Lire Aussi
+              </span>
+              <h2 className="text-3xl md:text-4xl font-bold text-foreground">
+                Articles <span className="text-gradient">Similaires</span>
               </h2>
-              <div className="grid md:grid-cols-3 gap-6">
-                {relatedPosts.map((relatedPost) => (
-                  <Link 
-                    key={relatedPost.id} 
-                    to={`/blog/${relatedPost.slug}`}
-                    className="group"
-                  >
-                    <Card className="h-full overflow-hidden hover:shadow-lg transition-shadow">
+            </motion.div>
+
+            <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+              {relatedPosts.map((relatedPost, index) => (
+                <motion.div
+                  key={relatedPost.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.1 }}
+                >
+                  <Link to={`/blog/${relatedPost.slug}`}>
+                    <Card className="bg-card border-border overflow-hidden h-full hover:border-primary/50 transition-all duration-300 group">
                       {relatedPost.featured_image && (
-                        <div className="aspect-video overflow-hidden">
+                        <div className="relative h-48 overflow-hidden">
                           <img 
                             src={relatedPost.featured_image} 
                             alt={relatedPost.title}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                           />
+                          <div className="absolute inset-0 bg-gradient-to-t from-card to-transparent" />
                         </div>
                       )}
                       <CardContent className="p-6">
                         {relatedPost.category && (
-                          <Badge variant="secondary" className="mb-3">
+                          <Badge variant="secondary" className="mb-3 text-xs">
                             {relatedPost.category}
                           </Badge>
                         )}
-                        <h3 className="font-semibold text-lg text-foreground mb-2 group-hover:text-primary transition-colors line-clamp-2">
+                        <h3 className="font-bold text-foreground mb-2 line-clamp-2 group-hover:text-primary transition-colors">
                           {relatedPost.title}
                         </h3>
                         {relatedPost.excerpt && (
-                          <p className="text-sm text-muted-foreground line-clamp-3">
-                            {relatedPost.excerpt}
-                          </p>
+                          <p className="text-sm text-muted-foreground line-clamp-2">{relatedPost.excerpt}</p>
                         )}
                       </CardContent>
                     </Card>
                   </Link>
-                ))}
-              </div>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Comments Section */}
+      <section className="py-24">
+        <div className="container mx-auto px-4">
+          <div className="max-w-4xl mx-auto">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-center mb-12"
+            >
+              <h2 className="text-3xl font-bold text-foreground">
+                Commentaires ({comments?.length || 0})
+              </h2>
             </motion.div>
-          )}
+
+            {/* Comment Form */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+            >
+              <Card className="bg-card border-border mb-12">
+                <CardContent className="p-8">
+                  <h3 className="text-xl font-semibold text-foreground mb-6">
+                    Laisser un commentaire
+                  </h3>
+                  <form onSubmit={handleSubmitComment} className="space-y-6">
+                    <div className="grid md:grid-cols-2 gap-6">
+                      <div>
+                        <Label htmlFor="author_name" className="text-foreground">Nom *</Label>
+                        <Input
+                          id="author_name"
+                          className="mt-2 bg-secondary border-border"
+                          value={commentData.author_name}
+                          onChange={(e) => setCommentData({ ...commentData, author_name: e.target.value })}
+                          required
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="author_email" className="text-foreground">Email *</Label>
+                        <Input
+                          id="author_email"
+                          type="email"
+                          className="mt-2 bg-secondary border-border"
+                          value={commentData.author_email}
+                          onChange={(e) => setCommentData({ ...commentData, author_email: e.target.value })}
+                          required
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <Label htmlFor="content" className="text-foreground">Commentaire *</Label>
+                      <Textarea
+                        id="content"
+                        rows={5}
+                        className="mt-2 bg-secondary border-border"
+                        value={commentData.content}
+                        onChange={(e) => setCommentData({ ...commentData, content: e.target.value })}
+                        required
+                      />
+                    </div>
+                    <Button type="submit" size="lg" disabled={createCommentMutation.isPending}>
+                      {createCommentMutation.isPending ? "Envoi..." : "Envoyer le commentaire"}
+                    </Button>
+                  </form>
+                </CardContent>
+              </Card>
+            </motion.div>
+
+            {/* Comments List */}
+            <div className="space-y-6">
+              {comments && comments.length > 0 ? (
+                comments.map((comment, index) => (
+                  <motion.div
+                    key={comment.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: index * 0.1 }}
+                  >
+                    <Card className="bg-card border-border">
+                      <CardContent className="p-6">
+                        <div className="flex items-start gap-4">
+                          <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                            <User className="w-6 h-6 text-primary" />
+                          </div>
+                          <div className="flex-1">
+                            <div className="flex items-center gap-3 mb-2">
+                              <span className="font-semibold text-foreground">{comment.author_name}</span>
+                              <span className="text-sm text-muted-foreground">
+                                {new Date(comment.created_at).toLocaleDateString('fr-FR', {
+                                  day: 'numeric',
+                                  month: 'long',
+                                  year: 'numeric'
+                                })}
+                              </span>
+                            </div>
+                            <p className="text-muted-foreground leading-relaxed">{comment.content}</p>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                ))
+              ) : (
+                <Card className="bg-card border-border">
+                  <CardContent className="p-8 text-center">
+                    <p className="text-muted-foreground">
+                      Aucun commentaire pour le moment. Soyez le premier à commenter !
+                    </p>
+                  </CardContent>
+                </Card>
+              )}
+            </div>
+          </div>
         </div>
-      </article>
+      </section>
 
       <Footer />
     </div>
