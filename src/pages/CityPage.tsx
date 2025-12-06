@@ -7,7 +7,7 @@ import Footer from "@/components/Footer";
 import { StructuredData } from "@/components/seo/StructuredData";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { ExternalLink, MapPin, ArrowRight, CheckCircle2, Phone, Mail, Rocket, Code, Palette, Zap, Shield, Star, Globe, Clock } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { motion } from "framer-motion";
@@ -379,24 +379,37 @@ const CityPage = () => {
 
         {/* Content Section */}
         {city.contenu && (
-          <section className="py-20 bg-gradient-to-b from-navy-dark via-navy-medium/20 to-navy-dark">
+          <section className="py-20 bg-navy-medium">
             <div className="container mx-auto px-4">
-              <div className="max-w-4xl mx-auto">
-                <div 
-                  className="prose prose-invert max-w-none
-                    prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-foreground
-                    prose-h1:text-2xl prose-h1:md:text-3xl prose-h1:text-primary prose-h1:mb-4 prose-h1:mt-6
-                    prose-h2:text-xl prose-h2:md:text-2xl prose-h2:text-primary prose-h2:mb-3 prose-h2:mt-6
-                    prose-h3:text-lg prose-h3:md:text-xl prose-h3:text-foreground prose-h3:mb-2 prose-h3:mt-4
-                    prose-p:text-muted-foreground prose-p:leading-relaxed prose-p:mb-4 prose-p:text-base
-                    prose-ul:space-y-1 prose-ul:mb-4 prose-ul:pl-4
-                    prose-li:text-muted-foreground prose-li:text-base
-                    prose-strong:text-foreground prose-strong:font-semibold
-                    prose-a:text-primary prose-a:no-underline hover:prose-a:underline
-                    [&>*]:break-words [&_*]:break-words overflow-hidden"
-                  dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(cleanContent(city.contenu)) }}
-                />
-              </div>
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                className="text-center mb-12"
+              >
+                <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
+                  En Savoir Plus sur <span className="text-gradient">{city.nom}</span>
+                </h2>
+              </motion.div>
+              
+              <Card className="bg-navy-dark border-navy-light overflow-hidden max-w-4xl mx-auto">
+                <div className="p-8 md:p-12">
+                  <div 
+                    className="prose prose-lg prose-invert max-w-none
+                      prose-headings:text-white prose-headings:font-bold
+                      prose-h2:text-2xl prose-h2:md:text-3xl prose-h2:text-primary prose-h2:mt-10 prose-h2:mb-6 prose-h2:border-b prose-h2:border-primary/30 prose-h2:pb-3
+                      prose-h3:text-xl prose-h3:md:text-2xl prose-h3:text-white prose-h3:mt-8 prose-h3:mb-4
+                      prose-p:text-gray-300 prose-p:leading-relaxed prose-p:mb-6 prose-p:text-base
+                      prose-ul:my-6 prose-ul:space-y-3 prose-ul:pl-0
+                      prose-li:text-gray-300 prose-li:text-base prose-li:pl-6 prose-li:relative prose-li:list-none
+                      prose-li:before:content-['✓'] prose-li:before:absolute prose-li:before:left-0 prose-li:before:text-primary prose-li:before:font-bold
+                      prose-strong:text-white prose-strong:font-semibold
+                      prose-a:text-primary prose-a:no-underline hover:prose-a:underline
+                      [&>*:first-child]:mt-0"
+                    dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(cleanContent(city.contenu)) }}
+                  />
+                </div>
+              </Card>
             </div>
           </section>
         )}
