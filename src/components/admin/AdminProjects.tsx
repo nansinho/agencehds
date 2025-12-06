@@ -48,7 +48,7 @@ const AdminProjects = () => {
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [isScrapingOpen, setIsScrapingOpen] = useState(false);
   const [isTemplateDialogOpen, setIsTemplateDialogOpen] = useState(false);
-  const [firecrawlApiKey, setFirecrawlApiKey] = useState(FirecrawlService.getApiKey() || "");
+  // Firecrawl API key is now stored server-side for security
   const [scrapingUrl, setScrapingUrl] = useState("");
   const [isScraping, setIsScraping] = useState(false);
   const [aiPrompt, setAiPrompt] = useState("");
@@ -235,12 +235,7 @@ const AdminProjects = () => {
     });
   };
 
-  const handleSaveFirecrawlKey = () => {
-    if (firecrawlApiKey.trim()) {
-      FirecrawlService.saveApiKey(firecrawlApiKey.trim());
-      toast.success("Clé API Firecrawl sauvegardée");
-    }
-  };
+  // Firecrawl API key is now stored server-side in Supabase secrets
 
   const handleScrapeWebsite = async () => {
     if (!scrapingUrl.trim()) {
@@ -520,36 +515,19 @@ const AdminProjects = () => {
                 </DialogHeader>
                 <div className="space-y-4">
                   <div>
-                    <Label>Clé API Firecrawl</Label>
-                    <div className="flex gap-2">
-                      <Input
-                        type="password"
-                        value={firecrawlApiKey}
-                        onChange={(e) => setFirecrawlApiKey(e.target.value)}
-                        placeholder="fc-..."
-                      />
-                      <Button onClick={handleSaveFirecrawlKey} variant="secondary">
-                        <Key className="w-4 h-4" />
-                      </Button>
-                    </div>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Obtenez votre clé sur{" "}
-                      <a href="https://firecrawl.dev" target="_blank" rel="noopener" className="text-primary hover:underline">
-                        firecrawl.dev
-                      </a>
-                    </p>
-                  </div>
-                  <div>
                     <Label>URL du Site</Label>
                     <Input
                       value={scrapingUrl}
                       onChange={(e) => setScrapingUrl(e.target.value)}
                       placeholder="https://exemple.com"
                     />
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Le scraping est effectué côté serveur de manière sécurisée
+                    </p>
                   </div>
                   <Button 
                     onClick={handleScrapeWebsite} 
-                    disabled={isScraping || !firecrawlApiKey}
+                    disabled={isScraping || !scrapingUrl.trim()}
                     className="w-full"
                   >
                     {isScraping ? "Scraping en cours..." : "Scraper le Site"}
