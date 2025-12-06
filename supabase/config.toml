@@ -22,4 +22,4 @@ verify_jwt = true
 verify_jwt = true
 
 [functions.generate-service-page]
-verify_jwt = false
+verify_jwt = true
