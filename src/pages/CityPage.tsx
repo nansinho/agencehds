@@ -148,7 +148,7 @@ const CityPage = () => {
         }
       }} />
       
-      <div className="min-h-screen bg-navy-dark">
+      <div className="min-h-screen bg-navy-dark overflow-x-hidden">
         <Header />
         
         {/* Hero Section - Style moderne inspiré homepage */}
