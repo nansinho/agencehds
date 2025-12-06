@@ -1,0 +1,26 @@
+# Robots.txt pour Agence HDS
+# https://agencehds.fr
+
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /admin-new/
+Disallow: /login
+Disallow: /auth
+Disallow: /client-login
+Disallow: /client-dashboard/
+Disallow: /security-settings/
+
+# Google
+User-agent: Googlebot
+Allow: /
+
+# Bing
+User-agent: Bingbot
+Allow: /
+
+# Sitemap
+Sitemap: https://agencehds.fr/sitemap.xml
+
+# Crawl-delay
+Crawl-delay: 1
