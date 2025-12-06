@@ -126,6 +126,24 @@ Deno.serve(async (req) => {
       });
     }
 
+    // Dynamic service pages (localized)
+    const { data: servicePages } = await supabase
+      .from('service_pages')
+      .select('slug, updated_at')
+      .eq('statut', 'published')
+      .order('updated_at', { ascending: false });
+
+    if (servicePages) {
+      servicePages.forEach(page => {
+        routes.push({
+          path: `/services/${page.slug}`,
+          lastmod: page.updated_at.split('T')[0],
+          changefreq: 'monthly',
+          priority: '0.8',
+        });
+      });
+    }
+
     // Generate XML sitemap with only required namespace
     const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

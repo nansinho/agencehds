@@ -1294,6 +1294,60 @@ export type Database = {
         }
         Relationships: []
       }
+      service_pages: {
+        Row: {
+          city_name: string
+          city_slug: string
+          contenu: string
+          created_at: string | null
+          faq: Json | null
+          hero_image: string | null
+          id: string
+          keywords: string[] | null
+          meta_description: string
+          meta_title: string
+          service_name: string
+          service_type: string
+          slug: string
+          statut: string
+          updated_at: string | null
+        }
+        Insert: {
+          city_name: string
+          city_slug: string
+          contenu: string
+          created_at?: string | null
+          faq?: Json | null
+          hero_image?: string | null
+          id?: string
+          keywords?: string[] | null
+          meta_description: string
+          meta_title: string
+          service_name: string
+          service_type: string
+          slug: string
+          statut?: string
+          updated_at?: string | null
+        }
+        Update: {
+          city_name?: string
+          city_slug?: string
+          contenu?: string
+          created_at?: string | null
+          faq?: Json | null
+          hero_image?: string | null
+          id?: string
+          keywords?: string[] | null
+          meta_description?: string
+          meta_title?: string
+          service_name?: string
+          service_type?: string
+          slug?: string
+          statut?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       service_stats: {
         Row: {
           created_at: string | null
