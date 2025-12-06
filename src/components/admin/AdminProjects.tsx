@@ -14,6 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { Pencil, Trash2, Plus, ExternalLink, Globe, Key, GripVertical, Sparkles, Lightbulb } from "lucide-react";
 import { Link } from "react-router-dom";
+import { DeleteConfirmDialog } from "./DeleteConfirmDialog";
 import { TechnologyBadges, TechnologySelector } from "./TechnologyBadges";
 import { ImageUploadZone } from "./ImageUploadZone";
 import { FirecrawlService } from "@/utils/FirecrawlService";
@@ -55,6 +56,8 @@ const AdminProjects = () => {
   const [isReviewDialogOpen, setIsReviewDialogOpen] = useState(false);
   const [currentReview, setCurrentReview] = useState<any>(null);
   const [reviewingProject, setReviewingProject] = useState<Project | null>(null);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [projectToDelete, setProjectToDelete] = useState<Project | null>(null);
   
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -206,9 +209,16 @@ const AdminProjects = () => {
     }
   };
 
-  const handleDelete = (id: string) => {
-    if (confirm("Êtes-vous sûr de vouloir supprimer ce projet ?")) {
-      deleteMutation.mutate(id);
+  const handleDelete = (project: Project) => {
+    setProjectToDelete(project);
+    setDeleteDialogOpen(true);
+  };
+
+  const confirmDelete = () => {
+    if (projectToDelete) {
+      deleteMutation.mutate(projectToDelete.id);
+      setDeleteDialogOpen(false);
+      setProjectToDelete(null);
     }
   };
 
@@ -860,6 +870,15 @@ const AdminProjects = () => {
         review={currentReview}
         onApplyImprovements={handleApplyReviewImprovements}
       />
+
+      {/* Delete Confirmation Dialog */}
+      <DeleteConfirmDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        onConfirm={confirmDelete}
+        title="Supprimer le projet"
+        itemName={projectToDelete?.title}
+      />
       </Card>
     </>
   );
@@ -868,7 +887,7 @@ const AdminProjects = () => {
 const SortableRow = ({ project, onEdit, onDelete, onReview }: { 
   project: Project; 
   onEdit: (project: Project) => void;
-  onDelete: (id: string) => void;
+  onDelete: (project: Project) => void;
   onReview: (project: Project) => void;
 }) => {
   const {
@@ -929,7 +948,7 @@ const SortableRow = ({ project, onEdit, onDelete, onReview }: {
           <Button variant="ghost" size="sm" onClick={() => onEdit(project)} title="Modifier">
             <Pencil className="w-4 h-4" />
           </Button>
-          <Button variant="ghost" size="sm" onClick={() => onDelete(project.id)} title="Supprimer">
+          <Button variant="ghost" size="sm" onClick={() => onDelete(project)} title="Supprimer">
             <Trash2 className="w-4 h-4 text-destructive" />
           </Button>
         </div>
