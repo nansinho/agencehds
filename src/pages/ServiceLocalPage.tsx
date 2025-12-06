@@ -156,6 +156,7 @@ const ServiceLocalPage = () => {
       <Helmet>
         <title>{page.meta_title}</title>
         <meta name="description" content={page.meta_description} />
+        <meta name="robots" content="index, follow" />
         {page.keywords && page.keywords.length > 0 && (
           <meta name="keywords" content={page.keywords.join(", ")} />
         )}
@@ -164,7 +165,12 @@ const ServiceLocalPage = () => {
         <meta property="og:description" content={page.meta_description} />
         <meta property="og:url" content={`https://agencehds.fr/services/${page.slug}`} />
         <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="HDS Agency" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={page.meta_title} />
+        <meta name="twitter:description" content={page.meta_description} />
         {page.hero_image && <meta property="og:image" content={page.hero_image} />}
+        {page.hero_image && <meta name="twitter:image" content={page.hero_image} />}
         <script type="application/ld+json">
           {JSON.stringify(breadcrumbSchema)}
         </script>
