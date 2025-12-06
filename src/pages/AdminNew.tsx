@@ -23,6 +23,7 @@ import AdminContactMessages from "@/components/admin/AdminContactMessages";
 import AdminOffers from "@/components/admin/AdminOffers";
 import { AdminCities } from "@/components/admin/AdminCities";
 import { AdminQuoteRequests } from "@/components/admin/AdminQuoteRequests";
+import AdminSecurityLogs from "@/components/admin/AdminSecurityLogs";
 
 const AdminNew = () => {
   const navigate = useNavigate();
@@ -101,6 +102,7 @@ const AdminNew = () => {
                 <Route path="/pricing" element={<AdminPricing />} />
                 <Route path="/settings" element={<AdminSettings />} />
                 <Route path="/security" element={<AdminSecurity />} />
+                <Route path="/security-logs" element={<AdminSecurityLogs />} />
               </Routes>
             </main>
           </div>

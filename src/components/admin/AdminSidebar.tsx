@@ -1,4 +1,4 @@
-import { Home, FileText, Users, Ticket, Mail, BarChart3, Settings, Folder, Tag, TrendingUp, Shield, Sparkles, ExternalLink, MessageSquare, MapPin, FileCheck } from "lucide-react";
+import { Home, FileText, Users, Ticket, Mail, BarChart3, Settings, Folder, Tag, TrendingUp, Shield, Sparkles, ExternalLink, MessageSquare, MapPin, FileCheck, Activity } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -60,6 +60,7 @@ const menuItems = [
     items: [
       { title: "Paramètres", url: "/admin/settings", icon: Settings },
       { title: "Sécurité", url: "/admin/security", icon: Shield },
+      { title: "Logs Sécurité", url: "/admin/security-logs", icon: Activity },
     ],
   },
 ];

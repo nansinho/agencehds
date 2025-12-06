@@ -8,6 +8,7 @@ import { AutoPrerender } from "@/components/seo/AutoPrerender";
 import { useAnalyticsTracking } from "@/hooks/useAnalyticsTracking";
 import ScrollToTop from "@/components/ScrollToTop";
 import FloatingButton from "@/components/FloatingButton";
+import CookieConsent from "@/components/CookieConsent";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import Commander from "./pages/Commander";
@@ -88,6 +89,7 @@ const App = () => (
         <Sonner />
         <AnimatedRoutes />
         <FloatingButton />
+        <CookieConsent />
       </BrowserRouter>
     </QueryClientProvider>
   </HelmetProvider>
