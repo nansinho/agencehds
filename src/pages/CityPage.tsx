@@ -68,13 +68,14 @@ const CityPage = () => {
     let cleaned = content
       .replace(/```html\s*/gi, "")
       .replace(/```\s*/g, "")
-      .replace(/^\s*html\s*/gim, "");
-    
-    // Retirer les styles inline qui cassent le thème
-    cleaned = cleaned.replace(/style="[^"]*"/gi, "");
-    
-    // Retirer les classes CSS inline
-    cleaned = cleaned.replace(/class="[^"]*"/gi, "");
+      .replace(/^\s*html\s*/gim, "")
+      // Retirer les styles inline qui cassent le thème
+      .replace(/style="[^"]*"/gi, "")
+      // Retirer les classes CSS inline
+      .replace(/class="[^"]*"/gi, "")
+      // Transformer les sections en divs avec classe pour styling
+      .replace(/<section>/gi, '<div class="content-section">')
+      .replace(/<\/section>/gi, '</div>');
     
     return cleaned;
   };
@@ -393,22 +394,24 @@ const CityPage = () => {
               </motion.div>
               
               <Card className="bg-navy-dark border-navy-light overflow-hidden max-w-4xl mx-auto">
-                <div className="p-8 md:p-12">
+                <CardContent className="p-8 md:p-12">
                   <div 
-                    className="prose prose-lg prose-invert max-w-none
+                    className="prose prose-lg prose-invert max-w-none space-y-6
                       prose-headings:text-white prose-headings:font-bold
-                      prose-h2:text-2xl prose-h2:md:text-3xl prose-h2:text-primary prose-h2:mt-10 prose-h2:mb-6 prose-h2:border-b prose-h2:border-primary/30 prose-h2:pb-3
-                      prose-h3:text-xl prose-h3:md:text-2xl prose-h3:text-white prose-h3:mt-8 prose-h3:mb-4
-                      prose-p:text-gray-300 prose-p:leading-relaxed prose-p:mb-6 prose-p:text-base
-                      prose-ul:my-6 prose-ul:space-y-3 prose-ul:pl-0
-                      prose-li:text-gray-300 prose-li:text-base prose-li:pl-6 prose-li:relative prose-li:list-none
+                      prose-h1:text-2xl prose-h1:md:text-3xl prose-h1:text-primary prose-h1:mt-8 prose-h1:mb-6 prose-h1:border-b prose-h1:border-primary/30 prose-h1:pb-4
+                      prose-h2:text-xl prose-h2:md:text-2xl prose-h2:text-primary prose-h2:mt-10 prose-h2:mb-5 prose-h2:border-b prose-h2:border-primary/20 prose-h2:pb-3
+                      prose-h3:text-lg prose-h3:md:text-xl prose-h3:text-white prose-h3:mt-8 prose-h3:mb-4
+                      prose-p:text-gray-300 prose-p:leading-[1.9] prose-p:mb-6 prose-p:text-base
+                      prose-ul:my-8 prose-ul:space-y-4 prose-ul:pl-0
+                      prose-li:text-gray-300 prose-li:text-base prose-li:pl-8 prose-li:relative prose-li:list-none prose-li:leading-relaxed
                       prose-li:before:content-['✓'] prose-li:before:absolute prose-li:before:left-0 prose-li:before:text-primary prose-li:before:font-bold
                       prose-strong:text-white prose-strong:font-semibold
                       prose-a:text-primary prose-a:no-underline hover:prose-a:underline
-                      [&>*:first-child]:mt-0"
+                      [&>*:first-child]:mt-0
+                      [&_.content-section]:mb-10 [&_.content-section]:pb-6 [&_.content-section]:border-b [&_.content-section]:border-navy-light/30 [&_.content-section:last-child]:border-0"
                     dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(cleanContent(city.contenu)) }}
                   />
-                </div>
+                </CardContent>
               </Card>
             </div>
           </section>
