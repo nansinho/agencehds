@@ -60,6 +60,25 @@ const CityPage = () => {
     }
   };
 
+  // Nettoyer le contenu HTML généré (retirer les backticks markdown, etc.)
+  const cleanContent = (content: string): string => {
+    if (!content) return "";
+    
+    // Retirer les balises ```html et ``` markdown
+    let cleaned = content
+      .replace(/```html\s*/gi, "")
+      .replace(/```\s*/g, "")
+      .replace(/^\s*html\s*/gim, "");
+    
+    // Retirer les styles inline qui cassent le thème
+    cleaned = cleaned.replace(/style="[^"]*"/gi, "");
+    
+    // Retirer les classes CSS inline
+    cleaned = cleaned.replace(/class="[^"]*"/gi, "");
+    
+    return cleaned;
+  };
+
   const services = [
     { icon: Globe, title: "Sites Vitrines", desc: "Présentez votre activité avec élégance" },
     { icon: Rocket, title: "E-commerce", desc: "Vendez en ligne 24h/24" },
@@ -139,15 +158,15 @@ const CityPage = () => {
           <motion.div
             animate={{ scale: [1, 1.2, 1], opacity: [0.1, 0.2, 0.1] }}
             transition={{ duration: 8, repeat: Infinity }}
-            className="absolute top-0 right-0 w-[600px] h-[600px] bg-gradient-to-br from-primary via-blue-500 to-purple-500 rounded-full blur-3xl"
+            className="absolute top-0 right-0 w-[300px] md:w-[600px] h-[300px] md:h-[600px] bg-gradient-to-br from-primary via-blue-500 to-purple-500 rounded-full blur-3xl"
           />
           <motion.div
             animate={{ scale: [1.2, 1, 1.2], opacity: [0.15, 0.1, 0.15] }}
             transition={{ duration: 10, repeat: Infinity }}
-            className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-gradient-to-tr from-blue-600 via-primary to-cyan-500 rounded-full blur-3xl"
+            className="absolute bottom-0 left-0 w-[250px] md:w-[500px] h-[250px] md:h-[500px] bg-gradient-to-tr from-blue-600 via-primary to-cyan-500 rounded-full blur-3xl"
           />
           
-          <div className="container mx-auto px-4 relative z-10">
+          <div className="container mx-auto px-4 relative z-10 overflow-hidden">
             {/* Breadcrumb */}
             <Breadcrumb className="mb-8">
               <BreadcrumbList>
@@ -363,20 +382,20 @@ const CityPage = () => {
           <section className="py-20 bg-gradient-to-b from-navy-dark via-navy-medium/20 to-navy-dark">
             <div className="container mx-auto px-4">
               <div className="max-w-4xl mx-auto">
-                <Card className="bg-gradient-to-br from-card to-navy-light border-primary/20 p-8 md:p-12 shadow-xl">
-                  <div 
-                    className="prose prose-invert prose-lg max-w-none 
-                    prose-headings:font-bold prose-headings:tracking-tight
-                    prose-h2:text-primary prose-h2:text-2xl prose-h2:mb-4 prose-h2:mt-8
-                    prose-h3:text-foreground prose-h3:text-xl prose-h3:mb-3
-                    prose-p:text-muted-foreground prose-p:leading-relaxed prose-p:mb-4
-                    prose-ul:space-y-2 prose-ul:mb-4
-                    prose-li:text-muted-foreground
+                <div 
+                  className="prose prose-invert max-w-none
+                    prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-foreground
+                    prose-h1:text-2xl prose-h1:md:text-3xl prose-h1:text-primary prose-h1:mb-4 prose-h1:mt-6
+                    prose-h2:text-xl prose-h2:md:text-2xl prose-h2:text-primary prose-h2:mb-3 prose-h2:mt-6
+                    prose-h3:text-lg prose-h3:md:text-xl prose-h3:text-foreground prose-h3:mb-2 prose-h3:mt-4
+                    prose-p:text-muted-foreground prose-p:leading-relaxed prose-p:mb-4 prose-p:text-base
+                    prose-ul:space-y-1 prose-ul:mb-4 prose-ul:pl-4
+                    prose-li:text-muted-foreground prose-li:text-base
                     prose-strong:text-foreground prose-strong:font-semibold
-                    prose-a:text-primary prose-a:no-underline hover:prose-a:underline"
-                    dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(city.contenu) }}
-                  />
-                </Card>
+                    prose-a:text-primary prose-a:no-underline hover:prose-a:underline
+                    [&>*]:break-words [&_*]:break-words overflow-hidden"
+                  dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(cleanContent(city.contenu)) }}
+                />
               </div>
             </div>
           </section>
