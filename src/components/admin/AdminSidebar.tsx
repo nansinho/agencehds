@@ -1,4 +1,4 @@
-import { Home, FileText, Users, Ticket, Mail, BarChart3, Settings, Folder, Tag, TrendingUp, Shield, Sparkles, ExternalLink, MessageSquare, MapPin, FileCheck, Activity } from "lucide-react";
+import { Home, FileText, Users, Ticket, Mail, BarChart3, Settings, Folder, Tag, TrendingUp, Shield, Sparkles, ExternalLink, MessageSquare, MapPin, FileCheck, Activity, Layers } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -36,6 +36,7 @@ const menuItems = [
       { title: "Projets", url: "/admin/projects", icon: Folder },
       { title: "Offres", url: "/admin/offers", icon: Tag },
       { title: "Villes", url: "/admin/cities", icon: MapPin },
+      { title: "Services Localisés", url: "/admin/service-pages", icon: Layers },
       { title: "SEO", url: "/admin/seo", icon: TrendingUp },
     ],
   },

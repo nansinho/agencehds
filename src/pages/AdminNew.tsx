@@ -24,6 +24,7 @@ import AdminOffers from "@/components/admin/AdminOffers";
 import { AdminCities } from "@/components/admin/AdminCities";
 import { AdminQuoteRequests } from "@/components/admin/AdminQuoteRequests";
 import AdminSecurityLogs from "@/components/admin/AdminSecurityLogs";
+import { AdminServicePages } from "@/components/admin/AdminServicePages";
 
 const AdminNew = () => {
   const navigate = useNavigate();
@@ -93,6 +94,7 @@ const AdminNew = () => {
                 <Route path="/blog" element={<AdminBlog />} />
                 <Route path="/offers" element={<AdminOffers />} />
                 <Route path="/cities" element={<AdminCities />} />
+                <Route path="/service-pages" element={<AdminServicePages />} />
                 <Route path="/seo" element={<AdminSEOSimple />} />
                 <Route path="/tickets" element={<AdminTickets />} />
                 <Route path="/contact-messages" element={<AdminContactMessages />} />
