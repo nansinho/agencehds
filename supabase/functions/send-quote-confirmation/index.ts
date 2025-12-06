@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -34,18 +35,21 @@ function checkRateLimit(ip: string): { allowed: boolean; remaining: number } {
   return { allowed: true, remaining: RATE_LIMIT_MAX - record.count };
 }
 
-interface QuoteConfirmationRequest {
-  quoteId: string;
-  contactEmail: string;
-  contactName: string;
-  companyName: string;
-  offerName: string;
-  setupPrice: number;
-  monthlyPrice: number;
-  totalEstimate: number;
-  selectedOptions: any;
-  adminEmail: string;
-}
+// Zod validation schema for quote confirmation requests
+const quoteConfirmSchema = z.object({
+  quoteId: z.string().uuid("Invalid quote ID format"),
+  contactEmail: z.string().email("Invalid email format").max(255),
+  contactName: z.string().min(1, "Contact name required").max(100).trim(),
+  companyName: z.string().min(1, "Company name required").max(200).trim(),
+  offerName: z.string().max(200),
+  setupPrice: z.number().nonnegative("Setup price must be non-negative"),
+  monthlyPrice: z.number().nonnegative("Monthly price must be non-negative"),
+  totalEstimate: z.number().nonnegative("Total estimate must be non-negative"),
+  selectedOptions: z.unknown(),
+  adminEmail: z.string().email("Invalid admin email").optional(),
+});
+
+type QuoteConfirmationRequest = z.infer<typeof quoteConfirmSchema>;
 
 // Helper function to send email via SMTP using raw TCP connection
 async function sendEmailViaSMTP(
@@ -151,12 +155,14 @@ function formatPrice(price: number): string {
 }
 
 function generateClientEmailHTML(data: QuoteConfirmationRequest): string {
-  const optionsHTML = data.selectedOptions?.additionalOptions?.length > 0
+  const options = data.selectedOptions as { additionalOptions?: { name: string; price: number }[]; maintenance?: { name: string; price: number; duration?: string } } | null;
+  
+  const optionsHTML = options?.additionalOptions?.length
     ? `
       <div style="margin: 20px 0;">
         <h3 style="color: #1e3a8a; margin-bottom: 10px;">Options sélectionnées:</h3>
         <ul style="list-style: none; padding: 0;">
-          ${data.selectedOptions.additionalOptions.map((opt: any) => `
+          ${options.additionalOptions.map((opt) => `
             <li style="padding: 8px 0; border-bottom: 1px solid #e5e7eb;">
               ${opt.name} - ${formatPrice(opt.price)}
             </li>
@@ -166,12 +172,12 @@ function generateClientEmailHTML(data: QuoteConfirmationRequest): string {
     `
     : '';
 
-  const maintenanceHTML = data.selectedOptions?.maintenance
+  const maintenanceHTML = options?.maintenance
     ? `
       <div style="margin: 20px 0;">
         <h3 style="color: #1e3a8a; margin-bottom: 10px;">Maintenance:</h3>
         <p style="padding: 8px 0;">
-          ${data.selectedOptions.maintenance.name} - ${formatPrice(data.selectedOptions.maintenance.price)}/mois
+          ${options.maintenance.name} - ${formatPrice(options.maintenance.price)}/mois
         </p>
       </div>
     `
@@ -245,12 +251,14 @@ function generateClientEmailHTML(data: QuoteConfirmationRequest): string {
 }
 
 function generateAdminEmailHTML(data: QuoteConfirmationRequest): string {
-  const optionsHTML = data.selectedOptions?.additionalOptions?.length > 0
+  const options = data.selectedOptions as { additionalOptions?: { name: string; price: number }[]; maintenance?: { name: string; price: number; duration?: string } } | null;
+  
+  const optionsHTML = options?.additionalOptions?.length
     ? `
       <div style="margin: 15px 0;">
         <h4 style="color: #1e3a8a; margin-bottom: 8px;">Options supplémentaires:</h4>
         <ul style="list-style: none; padding: 0;">
-          ${data.selectedOptions.additionalOptions.map((opt: any) => `
+          ${options.additionalOptions.map((opt) => `
             <li style="padding: 5px 0; border-bottom: 1px solid #e5e7eb;">
               ${opt.name} - ${formatPrice(opt.price)}
             </li>
@@ -260,11 +268,11 @@ function generateAdminEmailHTML(data: QuoteConfirmationRequest): string {
     `
     : '<p><em>Aucune option supplémentaire</em></p>';
 
-  const maintenanceHTML = data.selectedOptions?.maintenance
+  const maintenanceHTML = options?.maintenance
     ? `
       <div style="margin: 15px 0;">
         <h4 style="color: #1e3a8a; margin-bottom: 8px;">Maintenance:</h4>
-        <p>${data.selectedOptions.maintenance.name} - ${formatPrice(data.selectedOptions.maintenance.price)}/mois (${data.selectedOptions.maintenance.duration})</p>
+        <p>${options.maintenance.name} - ${formatPrice(options.maintenance.price)}/mois${options.maintenance.duration ? ` (${options.maintenance.duration})` : ''}</p>
       </div>
     `
     : '<p><em>Pas de maintenance sélectionnée</em></p>';
@@ -377,7 +385,28 @@ const handler = async (req: Request): Promise<Response> => {
 
     console.log(`Rate limit check passed for IP ${clientIP}: ${rateLimitCheck.remaining} requests remaining`);
 
-    const requestData: QuoteConfirmationRequest = await req.json();
+    // Parse and validate input with Zod
+    const rawInput = await req.json();
+    const validationResult = quoteConfirmSchema.safeParse(rawInput);
+    
+    if (!validationResult.success) {
+      console.error('Validation failed:', validationResult.error.errors);
+      return new Response(
+        JSON.stringify({ 
+          error: "Données invalides",
+          details: validationResult.error.errors.map(e => e.message)
+        }),
+        {
+          status: 400,
+          headers: {
+            "Content-Type": "application/json",
+            ...corsHeaders,
+          },
+        }
+      );
+    }
+
+    const requestData = validationResult.data;
 
     // Validate quoteId exists in database
     const supabaseClient = createClient(

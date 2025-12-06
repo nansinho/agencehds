@@ -1,19 +1,21 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-interface ServicePageRequest {
-  serviceType: string;
-  serviceName: string;
-  cityName: string;
-  citySlug: string;
-  departement: string;
-  region: string;
-}
+// Input validation schema
+const servicePageSchema = z.object({
+  serviceType: z.string().min(1).max(50).regex(/^[a-z-]+$/, "Invalid service type format"),
+  serviceName: z.string().max(100).optional(),
+  cityName: z.string().min(1).max(100).trim(),
+  citySlug: z.string().min(1).max(100).regex(/^[a-z-]+$/, "Invalid city slug format"),
+  departement: z.string().max(100),
+  region: z.string().max(100),
+});
 
 const SERVICE_TYPES: Record<string, { name: string; keywords: string[] }> = {
   'creation-site': {
@@ -46,22 +48,87 @@ const SERVICE_TYPES: Record<string, { name: string; keywords: string[] }> = {
   }
 };
 
+// Admin role verification
+async function verifyAdminRole(req: Request): Promise<{ isAdmin: boolean; error?: string }> {
+  const authHeader = req.headers.get('authorization');
+  if (!authHeader) {
+    return { isAdmin: false, error: 'No authorization header' };
+  }
+
+  const token = authHeader.replace('Bearer ', '');
+  
+  const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+  const supabaseKey = Deno.env.get('SUPABASE_ANON_KEY')!;
+  const supabase = createClient(supabaseUrl, supabaseKey, {
+    global: { headers: { Authorization: `Bearer ${token}` } }
+  });
+
+  const { data: { user }, error: userError } = await supabase.auth.getUser();
+  if (userError || !user) {
+    return { isAdmin: false, error: 'Invalid token or user not found' };
+  }
+
+  // Check admin role using service role client
+  const serviceClient = createClient(
+    supabaseUrl,
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+  );
+
+  const { data: roleData, error: roleError } = await serviceClient
+    .from('user_roles')
+    .select('role')
+    .eq('user_id', user.id)
+    .eq('role', 'admin')
+    .single();
+
+  if (roleError || !roleData) {
+    return { isAdmin: false, error: 'User is not an admin' };
+  }
+
+  return { isAdmin: true };
+}
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
+    // Verify admin role
+    const { isAdmin, error: authError } = await verifyAdminRole(req);
+    if (!isAdmin) {
+      console.error('Authorization failed:', authError);
+      return new Response(JSON.stringify({ 
+        success: false, 
+        error: 'Unauthorized: Admin access required' 
+      }), {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
     const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
     if (!LOVABLE_API_KEY) {
       throw new Error('LOVABLE_API_KEY not configured');
     }
 
-    const { serviceType, serviceName, cityName, citySlug, departement, region }: ServicePageRequest = await req.json();
-
-    if (!serviceType || !cityName || !citySlug) {
-      throw new Error('Missing required fields: serviceType, cityName, citySlug');
+    // Parse and validate input
+    const rawInput = await req.json();
+    const validationResult = servicePageSchema.safeParse(rawInput);
+    
+    if (!validationResult.success) {
+      console.error('Validation failed:', validationResult.error.errors);
+      return new Response(JSON.stringify({ 
+        success: false, 
+        error: 'Invalid input data',
+        details: validationResult.error.errors.map(e => e.message)
+      }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
+
+    const { serviceType, serviceName, cityName, citySlug, departement, region } = validationResult.data;
 
     const serviceInfo = SERVICE_TYPES[serviceType] || { 
       name: serviceName || serviceType, 
@@ -248,7 +315,7 @@ Retourne UNIQUEMENT le JSON, sans texte autour.`;
     const metaTitle = `${finalServiceName} ${cityName} | Agence Web HDS`;
     const metaDescription = `${finalServiceName} à ${cityName} (${departement}). Agence web experte en création de sites, e-commerce et référencement. Devis gratuit sous 24h.`;
 
-    // Initialize Supabase client
+    // Initialize Supabase client with service role
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
@@ -292,7 +359,7 @@ Retourne UNIQUEMENT le JSON, sans texte autour.`;
     console.error('Error in generate-service-page:', error);
     return new Response(JSON.stringify({ 
       success: false,
-      error: error instanceof Error ? error.message : 'Unknown error' 
+      error: 'An error occurred while generating the service page'
     }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
