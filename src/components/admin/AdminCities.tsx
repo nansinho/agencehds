@@ -29,7 +29,7 @@ import {
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Edit, Trash2, Eye, Loader2, MapPin, Globe, Sparkles, Layers } from "lucide-react";
+import { Plus, Edit, Trash2, Eye, Loader2, MapPin, Globe, Sparkles, Layers, RefreshCw } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -341,6 +341,54 @@ export const AdminCities = () => {
     }
   };
 
+  const handleRegenerateCity = async (city: CityPage) => {
+    if (!confirm(`Régénérer le contenu de ${city.nom} ? Le contenu actuel sera remplacé.`)) return;
+
+    setGenerating(true);
+    try {
+      // Fetch fresh city info from API
+      const response = await fetch(
+        `https://geo.api.gouv.fr/communes?nom=${encodeURIComponent(city.nom)}&fields=nom,code,codesPostaux,codeDepartement,codeRegion,departement,region&limit=1`
+      );
+      const data = await response.json();
+
+      if (data && data.length > 0) {
+        const cityData = {
+          nom: data[0].nom,
+          departement: `${data[0].codeDepartement} - ${data[0].departement.nom}`,
+          region: data[0].region.nom,
+          code_postal: data[0].codesPostaux[0] || "",
+        };
+
+        // Delete existing city page first
+        await supabase.from("city_pages").delete().eq("id", city.id);
+
+        // Generate new content
+        const { error } = await supabase.functions.invoke("generate-city-page", {
+          body: cityData,
+        });
+
+        if (error) throw error;
+
+        toast({
+          title: "Succès",
+          description: `Contenu de ${city.nom} régénéré avec succès !`,
+        });
+
+        fetchCities();
+      }
+    } catch (error) {
+      console.error("Error regenerating city:", error);
+      toast({
+        title: "Erreur",
+        description: `Impossible de régénérer ${city.nom}`,
+        variant: "destructive",
+      });
+    } finally {
+      setGenerating(false);
+    }
+  };
+
   const handleDelete = async (id: string) => {
     if (!confirm("Êtes-vous sûr de vouloir supprimer cette ville ?")) return;
 
@@ -633,6 +681,16 @@ export const AdminCities = () => {
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-1">
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => handleRegenerateCity(city)}
+                          disabled={generating}
+                          className="hover:bg-primary/10 hover:text-primary"
+                          title="Régénérer le contenu"
+                        >
+                          <RefreshCw className={cn("h-4 w-4", generating && "animate-spin")} />
+                        </Button>
                         <Button
                           size="sm"
                           variant="ghost"
