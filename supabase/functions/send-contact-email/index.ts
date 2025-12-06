@@ -270,7 +270,8 @@ const handler = async (req: Request): Promise<Response> => {
     );
   } catch (error: any) {
     console.error("Error in send-contact-email function:", error);
-    return new Response(JSON.stringify({ error: error.message }), {
+    // Return generic error message to client, keep details in server logs
+    return new Response(JSON.stringify({ error: "Une erreur est survenue lors de l'envoi de l'email. Veuillez réessayer." }), {
       status: 500,
       headers: { "Content-Type": "application/json", ...corsHeaders },
     });
