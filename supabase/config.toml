@@ -17,3 +17,6 @@ verify_jwt = false
 
 [functions.create-client-account]
 verify_jwt = true
+
+[functions.scrape-website]
+verify_jwt = true
