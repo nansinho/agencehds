@@ -1,16 +1,39 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-interface CreateClientRequest {
-  quoteId: string;
-  email: string;
-  contactName: string;
-  companyName: string;
+// Zod schema for input validation
+const createClientSchema = z.object({
+  quoteId: z.string().uuid("ID de devis invalide"),
+  email: z.string().email("Email invalide").max(255, "Email trop long"),
+  contactName: z.string().min(1, "Nom requis").max(100, "Nom trop long").trim(),
+  companyName: z.string().min(1, "Entreprise requise").max(200, "Nom d'entreprise trop long").trim(),
+});
+
+type CreateClientRequest = z.infer<typeof createClientSchema>;
+
+// Security logging function
+async function logSecurityEvent(
+  supabase: any,
+  eventType: string,
+  details: Record<string, unknown>,
+  ip: string | null
+) {
+  try {
+    await supabase.from("security_logs").insert({
+      event_type: eventType,
+      details: JSON.stringify(details),
+      ip_address: ip,
+      severity: eventType.includes("failed") || eventType.includes("error") ? "warning" : "info",
+    });
+  } catch (e) {
+    console.error("Failed to log security event:", e);
+  }
 }
 
 serve(async (req) => {
@@ -18,6 +41,9 @@ serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
+
+  const clientIP = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || 
+                   req.headers.get("x-real-ip") || "unknown";
 
   try {
     const supabaseAdmin = createClient(
@@ -31,7 +57,35 @@ serve(async (req) => {
       }
     );
 
-    const { quoteId, email, contactName, companyName } = await req.json() as CreateClientRequest;
+    // Parse and validate input with Zod
+    let rawData: unknown;
+    try {
+      rawData = await req.json();
+    } catch {
+      console.error("Invalid JSON received");
+      await logSecurityEvent(supabaseAdmin, "invalid_json_request", { endpoint: "create-client-account" }, clientIP);
+      return new Response(
+        JSON.stringify({ success: false, error: "Requête invalide" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    const validationResult = createClientSchema.safeParse(rawData);
+    
+    if (!validationResult.success) {
+      const errorDetails = validationResult.error.errors.map(e => e.message).join(", ");
+      console.error("Validation error:", errorDetails);
+      await logSecurityEvent(supabaseAdmin, "validation_failed", { 
+        endpoint: "create-client-account",
+        errors: validationResult.error.errors 
+      }, clientIP);
+      return new Response(
+        JSON.stringify({ success: false, error: "Données invalides" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    const { quoteId, email, contactName, companyName } = validationResult.data;
     console.log(`Creating client account for quote ${quoteId}, email: ${email}`);
 
     // Check if user already exists
@@ -46,6 +100,7 @@ serve(async (req) => {
 
     if (existingUser) {
       console.log(`User already exists with email ${email}, skipping creation`);
+      await logSecurityEvent(supabaseAdmin, "client_account_exists", { email, quoteId }, clientIP);
       return new Response(
         JSON.stringify({
           success: true,
@@ -73,6 +128,11 @@ serve(async (req) => {
 
     if (createError) {
       console.error("Error creating user:", createError);
+      await logSecurityEvent(supabaseAdmin, "client_account_creation_failed", { 
+        email, 
+        quoteId,
+        error: createError.message 
+      }, clientIP);
       throw createError;
     }
 
@@ -87,7 +147,6 @@ serve(async (req) => {
 
     if (profileError) {
       console.error("Error updating profile:", profileError);
-      // Don't throw, user is created
     }
 
     // Add user role
@@ -97,7 +156,6 @@ serve(async (req) => {
 
     if (roleError) {
       console.error("Error adding user role:", roleError);
-      // Don't throw, user is created
     }
 
     // Send password reset email so user can set their own password
@@ -109,6 +167,12 @@ serve(async (req) => {
     if (resetError) {
       console.error("Error generating reset link:", resetError);
     }
+
+    await logSecurityEvent(supabaseAdmin, "client_account_created", { 
+      email, 
+      quoteId,
+      userId: newUser.user.id 
+    }, clientIP);
 
     console.log(`Client account created successfully for ${email}`);
 
@@ -123,11 +187,10 @@ serve(async (req) => {
     );
   } catch (error: unknown) {
     console.error("Error in create-client-account:", error);
-    const errorMessage = error instanceof Error ? error.message : "Erreur lors de la création du compte";
     return new Response(
       JSON.stringify({ 
         success: false, 
-        error: errorMessage 
+        error: "Erreur lors de la création du compte" 
       }),
       { 
         status: 500, 

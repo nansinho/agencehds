@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import React from 'https://esm.sh/react@18.3.1';
 import { renderAsync } from 'https://esm.sh/@react-email/components@0.0.22';
 import { ContactConfirmationEmail } from './_templates/contact-confirmation.tsx';
@@ -11,13 +12,35 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
-interface ContactEmailRequest {
-  name: string;
-  email: string;
-  phone?: string;
-  subject: string;
-  message: string;
-  adminEmail: string;
+// Zod schema for input validation
+const contactEmailSchema = z.object({
+  name: z.string().min(1, "Nom requis").max(100, "Nom trop long").trim(),
+  email: z.string().email("Email invalide").max(255, "Email trop long"),
+  phone: z.string().max(20, "Téléphone trop long").optional(),
+  subject: z.string().min(1, "Sujet requis").max(200, "Sujet trop long").trim(),
+  message: z.string().min(10, "Message trop court").max(5000, "Message trop long").trim(),
+  adminEmail: z.string().email("Email admin invalide"),
+});
+
+type ContactEmailRequest = z.infer<typeof contactEmailSchema>;
+
+// Security logging function
+async function logSecurityEvent(
+  supabase: any,
+  eventType: string,
+  details: Record<string, unknown>,
+  ip: string | null
+) {
+  try {
+    await supabase.from("security_logs").insert({
+      event_type: eventType,
+      details: JSON.stringify(details),
+      ip_address: ip,
+      severity: eventType.includes("failed") || eventType.includes("suspicious") ? "warning" : "info",
+    });
+  } catch (e) {
+    console.error("Failed to log security event:", e);
+  }
 }
 
 // Helper function to send email via SMTP using raw TCP connection with anti-spam headers
@@ -135,21 +158,45 @@ const handler = async (req: Request): Promise<Response> => {
     return new Response(null, { headers: corsHeaders });
   }
 
-  try {
-    const {
-      name,
-      email,
-      phone,
-      subject,
-      message,
-      adminEmail,
-    }: ContactEmailRequest = await req.json();
+  const clientIP = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || 
+                   req.headers.get("x-real-ip") || "unknown";
 
-    // Initialize Supabase client
-    const supabaseClient = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
-    );
+  // Initialize Supabase client early for logging
+  const supabaseClient = createClient(
+    Deno.env.get('SUPABASE_URL') ?? '',
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
+  );
+
+  try {
+    // Parse and validate input with Zod
+    let rawData: unknown;
+    try {
+      rawData = await req.json();
+    } catch {
+      console.error("Invalid JSON received");
+      await logSecurityEvent(supabaseClient, "invalid_json_request", { endpoint: "send-contact-email" }, clientIP);
+      return new Response(
+        JSON.stringify({ error: "Requête invalide" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    const validationResult = contactEmailSchema.safeParse(rawData);
+    
+    if (!validationResult.success) {
+      const errorDetails = validationResult.error.errors.map(e => e.message).join(", ");
+      console.error("Validation error:", errorDetails);
+      await logSecurityEvent(supabaseClient, "validation_failed", { 
+        endpoint: "send-contact-email",
+        errors: validationResult.error.errors 
+      }, clientIP);
+      return new Response(
+        JSON.stringify({ error: "Données invalides" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    const { name, email, phone, subject, message, adminEmail } = validationResult.data;
 
     // Get SMTP user email (must be used as FROM with Hostinger)
     const smtpUser = Deno.env.get("SMTP_USER");
@@ -255,6 +302,12 @@ const handler = async (req: Request): Promise<Response> => {
 
     console.log("Admin notification sent successfully");
 
+    // Log successful contact
+    await logSecurityEvent(supabaseClient, "contact_email_sent", { 
+      email,
+      subject: subject.substring(0, 50) 
+    }, clientIP);
+
     return new Response(
       JSON.stringify({
         success: true,
@@ -270,6 +323,9 @@ const handler = async (req: Request): Promise<Response> => {
     );
   } catch (error: any) {
     console.error("Error in send-contact-email function:", error);
+    await logSecurityEvent(supabaseClient, "contact_email_failed", { 
+      error: error.message 
+    }, clientIP);
     // Return generic error message to client, keep details in server logs
     return new Response(JSON.stringify({ error: "Une erreur est survenue lors de l'envoi de l'email. Veuillez réessayer." }), {
       status: 500,
