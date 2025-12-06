@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { UniversalSEO } from "@/components/seo/UniversalSEO";
+import { StructuredData } from "@/components/seo/StructuredData";
+import Breadcrumb from "@/components/Breadcrumb";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -74,13 +76,15 @@ const VillesCouvertes = () => {
 
   return (
     <>
-      <Helmet>
-        <title>Villes Couvertes | Agence Web HDS - Présence Locale en France</title>
-        <meta name="description" content="Découvrez toutes les villes où notre agence web HDS intervient pour la création de sites internet et applications. Expertise locale partout en France." />
-      </Helmet>
+      <UniversalSEO 
+        title="Villes Couvertes | Agence Web HDS - Présence Locale en France"
+        description="Découvrez toutes les villes où notre agence web HDS intervient pour la création de sites internet et applications. Expertise locale partout en France."
+      />
+      <StructuredData type="organization" />
       
       <div className="min-h-screen bg-gradient-to-b from-navy-dark via-navy-medium to-navy-dark">
         <Header />
+        <Breadcrumb />
         
         <main className="pt-32 pb-20">
           <div className="container mx-auto px-4">
