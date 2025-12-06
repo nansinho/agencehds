@@ -31,6 +31,7 @@ import {
   XCircle,
   AlertCircle,
   Loader2,
+  UserPlus,
 } from "lucide-react";
 import { DeleteConfirmDialog } from "./DeleteConfirmDialog";
 
@@ -79,20 +80,65 @@ export const AdminQuoteRequests = () => {
   });
 
   const updateStatusMutation = useMutation({
-    mutationFn: async ({ id, status }: { id: string; status: string }) => {
+    mutationFn: async ({ id, status, quote }: { id: string; status: string; quote?: QuoteRequest }) => {
       const { error } = await supabase
         .from("quote_requests")
         .update({ status })
         .eq("id", id);
 
       if (error) throw error;
+
+      // Si le statut passe à "accepted", créer automatiquement un compte client
+      if (status === "accepted" && quote) {
+        try {
+          const { data, error: fnError } = await supabase.functions.invoke("create-client-account", {
+            body: {
+              quoteId: id,
+              email: quote.contact_email,
+              contactName: quote.contact_name,
+              companyName: quote.company_name,
+            },
+          });
+
+          if (fnError) {
+            console.error("Error creating client account:", fnError);
+            return { clientAccountError: fnError.message };
+          }
+
+          return data;
+        } catch (clientError) {
+          console.error("Error invoking create-client-account:", clientError);
+          return { clientAccountError: "Erreur lors de la création du compte client" };
+        }
+      }
+
+      return { success: true };
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["quote-requests"] });
-      toast({
-        title: "Statut mis à jour",
-        description: "Le statut de la demande a été modifié avec succès",
-      });
+      
+      if (data?.alreadyExists) {
+        toast({
+          title: "Statut mis à jour",
+          description: "Le compte client existe déjà pour cet email",
+        });
+      } else if (data?.clientAccountError) {
+        toast({
+          title: "Statut mis à jour",
+          description: `Attention: ${data.clientAccountError}`,
+          variant: "destructive",
+        });
+      } else if (data?.userId) {
+        toast({
+          title: "Contrat accepté !",
+          description: "Compte client créé automatiquement. Un email a été envoyé au client.",
+        });
+      } else {
+        toast({
+          title: "Statut mis à jour",
+          description: "Le statut de la demande a été modifié avec succès",
+        });
+      }
     },
     onError: () => {
       toast({
@@ -342,7 +388,7 @@ export const AdminQuoteRequests = () => {
           {selectedQuote && (
             <div className="space-y-6">
               {/* Status Actions */}
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Button
                   size="sm"
                   variant="outline"
@@ -363,11 +409,18 @@ export const AdminQuoteRequests = () => {
                     updateStatusMutation.mutate({
                       id: selectedQuote.id,
                       status: "accepted",
+                      quote: selectedQuote,
                     })
                   }
+                  disabled={updateStatusMutation.isPending}
                   className="bg-green-500/20 border-green-500/50 text-green-300 hover:bg-green-500/30"
                 >
-                  Accepter
+                  {updateStatusMutation.isPending ? (
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  ) : (
+                    <UserPlus className="h-4 w-4 mr-2" />
+                  )}
+                  Accepter + Créer compte client
                 </Button>
                 <Button
                   size="sm"

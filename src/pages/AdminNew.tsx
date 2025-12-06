@@ -12,12 +12,10 @@ import AdminProjects from "@/components/admin/AdminProjects";
 import AdminTickets from "@/components/admin/AdminTickets";
 import AdminBlog from "@/components/admin/AdminBlog";
 import AdminNewsletter from "@/components/admin/AdminNewsletter";
-import AdminInvoices from "@/components/admin/AdminInvoices";
 import AdminPricing from "@/components/admin/AdminPricing";
 import AdminAnalytics from "@/components/admin/AdminAnalytics";
 import AdminSettings from "@/components/admin/AdminSettings";
 import AdminUsers from "@/components/admin/AdminUsers";
-import AdminOrders from "@/components/admin/AdminOrders";
 import AdminSEOSimple from "@/components/admin/AdminSEOSimple";
 import AdminSecurity from "./admin/AdminSecurity";
 import AdminAI from "./admin/AdminAI";
@@ -95,11 +93,9 @@ const AdminNew = () => {
                 <Route path="/offers" element={<AdminOffers />} />
                 <Route path="/cities" element={<AdminCities />} />
                 <Route path="/seo" element={<AdminSEOSimple />} />
-                <Route path="/orders" element={<AdminOrders />} />
                 <Route path="/tickets" element={<AdminTickets />} />
                 <Route path="/contact-messages" element={<AdminContactMessages />} />
                 <Route path="/quote-requests" element={<AdminQuoteRequests />} />
-                <Route path="/invoices" element={<AdminInvoices />} />
                 <Route path="/users" element={<AdminUsers />} />
                 <Route path="/newsletter" element={<AdminNewsletter />} />
                 <Route path="/pricing" element={<AdminPricing />} />
