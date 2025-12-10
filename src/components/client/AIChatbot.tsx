@@ -2,7 +2,6 @@ import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { Loader2, Send, Bot, User, X, MessageCircle, Sparkles } from "lucide-react";
@@ -27,9 +26,12 @@ export const AIChatbot = ({ userContext }: { userContext?: any }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [showQuestions, setShowQuestions] = useState(true);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (messagesContainerRef.current) {
+      messagesContainerRef.current.scrollTop = messagesContainerRef.current.scrollHeight;
+    }
   };
 
   useEffect(() => {
@@ -150,29 +152,44 @@ export const AIChatbot = ({ userContext }: { userContext?: any }) => {
 
   return (
     <>
-      {/* Floating Button */}
+      {/* Floating Button - Fixed position without transforms */}
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          className="fixed bottom-20 right-4 md:bottom-6 md:right-6 z-[100] w-14 h-14 bg-primary hover:bg-primary/90 text-white rounded-full shadow-2xl flex items-center justify-center transition-all hover:scale-110 group"
+          className="fixed z-[9999] w-14 h-14 bg-primary text-primary-foreground rounded-full shadow-2xl flex items-center justify-center group"
+          style={{
+            bottom: '24px',
+            right: '24px',
+            transform: 'none',
+          }}
           aria-label="Ouvrir le chatbot"
         >
-          <MessageCircle className="w-6 h-6 group-hover:scale-110 transition-transform" />
+          <MessageCircle className="w-6 h-6" />
           <span className="absolute -top-1 -right-1 w-3 h-3 bg-accent rounded-full animate-pulse"></span>
         </button>
       )}
 
-      {/* Chat Window */}
+      {/* Chat Window - Fixed position without transforms */}
       {isOpen && (
-        <div className="fixed bottom-20 right-4 md:bottom-6 md:right-6 z-[100] w-[calc(100vw-2rem)] md:w-[400px] max-h-[600px]">
-          <Card className="bg-card/95 backdrop-blur-sm border-border h-[500px] md:h-[550px] flex flex-col shadow-2xl">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3 border-b border-border/50">
+        <div 
+          className="fixed z-[9999] w-[calc(100vw-2rem)] sm:w-[380px]"
+          style={{
+            bottom: '24px',
+            right: '16px',
+            transform: 'none',
+            maxHeight: 'calc(100vh - 120px)',
+          }}
+        >
+          <Card className="bg-card/95 backdrop-blur-sm border-border flex flex-col shadow-2xl overflow-hidden"
+            style={{ height: 'min(500px, calc(100vh - 140px))' }}
+          >
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 py-3 px-4 border-b border-border/50 flex-shrink-0">
               <CardTitle className="flex items-center gap-2 text-foreground text-base">
-                <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
                   <Sparkles className="h-4 w-4 text-primary" />
                 </div>
                 <div>
-                  <div className="font-semibold">Assistant HDS</div>
+                  <div className="font-semibold text-sm">Assistant HDS</div>
                   <div className="text-xs text-muted-foreground font-normal">En ligne</div>
                 </div>
               </CardTitle>
@@ -180,14 +197,23 @@ export const AIChatbot = ({ userContext }: { userContext?: any }) => {
                 variant="ghost"
                 size="icon"
                 onClick={() => setIsOpen(false)}
-                className="h-8 w-8 hover:bg-secondary"
+                className="h-8 w-8 hover:bg-secondary flex-shrink-0"
               >
                 <X className="h-4 w-4" />
               </Button>
             </CardHeader>
-            <CardContent className="flex-1 flex flex-col p-0">
-              <ScrollArea className="flex-1 px-4">
-                <div className="space-y-3 py-4">
+            
+            <CardContent className="flex-1 flex flex-col p-0 min-h-0 overflow-hidden">
+              {/* Messages area with native scroll */}
+              <div 
+                ref={messagesContainerRef}
+                className="flex-1 overflow-y-auto px-4 py-4"
+                style={{ 
+                  overscrollBehavior: 'contain',
+                  WebkitOverflowScrolling: 'touch',
+                }}
+              >
+                <div className="space-y-3">
                   {messages.length === 0 && (
                     <>
                       <div className="text-center py-4">
@@ -236,7 +262,7 @@ export const AIChatbot = ({ userContext }: { userContext?: any }) => {
                         </div>
                       )}
                       <div
-                        className={`rounded-2xl px-3 py-2 max-w-[85%] text-sm leading-relaxed ${
+                        className={`rounded-2xl px-3 py-2 max-w-[80%] text-sm leading-relaxed break-words ${
                           msg.role === "user"
                             ? "bg-primary text-primary-foreground rounded-br-sm"
                             : "bg-secondary text-foreground rounded-bl-sm"
@@ -268,8 +294,10 @@ export const AIChatbot = ({ userContext }: { userContext?: any }) => {
                   )}
                   <div ref={messagesEndRef} />
                 </div>
-              </ScrollArea>
-              <div className="p-3 border-t border-border/50 bg-background/50">
+              </div>
+              
+              {/* Input area - fixed at bottom */}
+              <div className="flex-shrink-0 p-3 border-t border-border/50 bg-background/80">
                 <div className="flex gap-2">
                   <Input
                     value={input}
@@ -277,7 +305,11 @@ export const AIChatbot = ({ userContext }: { userContext?: any }) => {
                     onKeyPress={(e) => e.key === "Enter" && !loading && sendMessage()}
                     placeholder="Votre message..."
                     disabled={loading}
-                    className="bg-background border-border text-foreground text-sm rounded-full px-4"
+                    className="bg-background border-border text-foreground text-base rounded-full px-4"
+                    style={{ 
+                      fontSize: '16px',
+                      touchAction: 'manipulation',
+                    }}
                   />
                   <Button 
                     onClick={() => sendMessage()} 
