@@ -110,11 +110,10 @@ const PricingSection = () => {
 
                 <div className="flex flex-col gap-1">
                   <div className="flex items-baseline gap-2">
-                    <span className="text-4xl font-bold text-white">{offer.setupPrice}€</span>
-                    <span className="text-gray-400 text-sm">installation</span>
+                    <span className="text-3xl font-bold text-white">Sur devis</span>
                   </div>
                   <div className="text-gray-400 text-sm">
-                    puis <span className="text-primary font-semibold">{offer.monthlyPrice}€/mois</span>
+                    Tarif personnalisé selon vos besoins
                   </div>
                 </div>
 

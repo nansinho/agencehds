@@ -172,11 +172,11 @@ const Tarifs = () => {
                           <p className="text-gray-400 text-sm mb-4">{offer.description}</p>
                           
                           <div className="mb-4">
-                            <div className="text-3xl font-bold text-primary">
-                              {offer.setupPrice}€
+                            <div className="text-2xl font-bold text-primary">
+                              Sur devis
                             </div>
                             <div className="text-sm text-gray-400">
-                              puis {offer.monthlyPrice}€/mois
+                              Tarif personnalisé selon vos besoins
                             </div>
                           </div>
 
@@ -299,24 +299,11 @@ const Tarifs = () => {
 
                             <div className="mb-6">
                               <div className="flex items-baseline gap-2">
-                                <span className="text-4xl font-bold text-primary">{monthlyTotal}€</span>
-                                <span className="text-gray-400">/mois</span>
+                                <span className="text-3xl font-bold text-primary">Sur devis</span>
                               </div>
-                              {setupTotal > 0 && (
-                                <p className="text-sm text-orange-400 mt-1">
-                                  + {setupTotal}€ frais ponctuels
-                                </p>
-                              )}
-                              {contractType === "12months" && (
-                                <p className="text-sm text-green-400 mt-1">
-                                  🎁 1 mois offert (Économisez {offer.monthlyPrice6Months}€)
-                                </p>
-                              )}
-                              {contractType === "24months" && (
-                                <p className="text-sm text-green-400 mt-1">
-                                  🎁 2 mois offerts (Économisez {(offer.monthlyPrice6Months * 2).toFixed(0)}€)
-                                </p>
-                              )}
+                              <p className="text-sm text-gray-400 mt-1">
+                                Tarif personnalisé selon vos besoins
+                              </p>
                             </div>
 
                             <ul className="space-y-3 mb-6">
@@ -463,11 +450,11 @@ const Tarifs = () => {
                           </div>
 
                           <div className="mb-6">
-                            <div className="text-3xl font-bold text-primary mb-1">
-                              {pack.totalPrice}€
+                            <div className="text-2xl font-bold text-primary mb-1">
+                              Sur devis
                             </div>
                             <div className="text-sm text-gray-400">
-                              soit {pack.pricePerHour}€/heure
+                              Tarif selon vos besoins
                             </div>
                           </div>
 

@@ -71,11 +71,11 @@ export const OfferCard = ({ offer, isSelected, onSelect }: OfferCardProps) => {
         <p className="text-gray-400 text-sm mb-6">{offer.description}</p>
         
         <div className="mb-6">
-          <div className="text-3xl font-bold text-primary mb-1">
-            {offer.setupPrice}€
+          <div className="text-2xl font-bold text-primary mb-1">
+            Sur devis
           </div>
           <div className="text-sm text-gray-400">
-            puis {offer.monthlyPrice}€/mois
+            Tarif personnalisé selon vos besoins
           </div>
         </div>
 
