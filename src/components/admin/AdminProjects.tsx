@@ -493,17 +493,17 @@ const AdminProjects = () => {
               <CardTitle className="text-foreground">Gestion des Projets</CardTitle>
               <CardDescription>Interface simplifiée avec badges et scraping</CardDescription>
             </div>
-          <div className="flex gap-2">
-            <Button variant="outline" onClick={() => setIsTemplateDialogOpen(true)}>
-              <Sparkles className="w-4 h-4 mr-2" />
-              Templates
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={() => setIsTemplateDialogOpen(true)} size="sm" className="text-xs sm:text-sm">
+              <Sparkles className="w-4 h-4 mr-0 sm:mr-2" />
+              <span className="hidden sm:inline">Templates</span>
             </Button>
-            
+
             <Dialog open={isScrapingOpen} onOpenChange={setIsScrapingOpen}>
               <DialogTrigger asChild>
-                <Button variant="outline">
-                  <Globe className="w-4 h-4 mr-2" />
-                  Scraper un Site
+                <Button variant="outline" size="sm" className="text-xs sm:text-sm">
+                  <Globe className="w-4 h-4 mr-0 sm:mr-2" />
+                  <span className="hidden sm:inline">Scraper</span>
                 </Button>
               </DialogTrigger>
               <DialogContent>
@@ -538,12 +538,13 @@ const AdminProjects = () => {
             
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogTrigger asChild>
-                <Button onClick={() => { resetForm(); setEditingProject(null); }}>
-                  <Plus className="w-4 h-4 mr-2" />
-                  Nouveau Projet
+                <Button onClick={() => { resetForm(); setEditingProject(null); }} size="sm" className="text-xs sm:text-sm">
+                  <Plus className="w-4 h-4 mr-0 sm:mr-2" />
+                  <span className="hidden sm:inline">Nouveau</span>
+                  <span className="sm:hidden">+</span>
                 </Button>
               </DialogTrigger>
-              <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+              <DialogContent className="max-w-4xl max-h-[95vh] overflow-y-auto w-[95vw] sm:w-full">
                 <DialogHeader>
                   <DialogTitle>{editingProject ? "Modifier le projet" : "Nouveau projet"}</DialogTitle>
                   <DialogDescription>
@@ -607,7 +608,7 @@ const AdminProjects = () => {
                     </TabsList>
 
                     <TabsContent value="basic" className="space-y-4 mt-4">
-                      <div className="grid grid-cols-2 gap-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                           <Label>Titre *</Label>
                           <Input
@@ -646,7 +647,7 @@ const AdminProjects = () => {
                         />
                       </div>
 
-                      <div className="grid grid-cols-2 gap-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                           <Label>Client</Label>
                           <Input
@@ -664,7 +665,7 @@ const AdminProjects = () => {
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-3 gap-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                         <div>
                           <Label>Catégorie *</Label>
                           <Select value={formData.category} onValueChange={(value) => setFormData({ ...formData, category: value })}>
@@ -798,41 +799,43 @@ const AdminProjects = () => {
         {isLoading ? (
           <p>Chargement...</p>
         ) : (
-          <DndContext
-            sensors={sensors}
-            collisionDetection={closestCenter}
-            onDragEnd={handleDragEnd}
-          >
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="w-[50px]"></TableHead>
-                  <TableHead>Titre</TableHead>
-                  <TableHead>Client</TableHead>
-                  <TableHead>Catégorie</TableHead>
-                  <TableHead>Technologies</TableHead>
-                  <TableHead>Statut</TableHead>
-                  <TableHead>Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                <SortableContext
-                  items={projects?.map(p => p.id) || []}
-                  strategy={verticalListSortingStrategy}
-                >
-                  {projects?.map((project) => (
-                    <SortableRow
-                      key={project.id}
-                      project={project}
-                      onEdit={handleEdit}
-                      onDelete={handleDelete}
-                      onReview={handleReviewProject}
-                    />
-                  ))}
-                </SortableContext>
-              </TableBody>
-            </Table>
-          </DndContext>
+          <div className="overflow-x-auto -mx-6 px-6">
+            <DndContext
+              sensors={sensors}
+              collisionDetection={closestCenter}
+              onDragEnd={handleDragEnd}
+            >
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-[50px]"></TableHead>
+                    <TableHead className="min-w-[150px]">Titre</TableHead>
+                    <TableHead className="min-w-[120px]">Client</TableHead>
+                    <TableHead className="min-w-[120px]">Catégorie</TableHead>
+                    <TableHead className="min-w-[200px]">Technologies</TableHead>
+                    <TableHead className="min-w-[100px]">Statut</TableHead>
+                    <TableHead className="min-w-[150px]">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  <SortableContext
+                    items={projects?.map(p => p.id) || []}
+                    strategy={verticalListSortingStrategy}
+                  >
+                    {projects?.map((project) => (
+                      <SortableRow
+                        key={project.id}
+                        project={project}
+                        onEdit={handleEdit}
+                        onDelete={handleDelete}
+                        onReview={handleReviewProject}
+                      />
+                    ))}
+                  </SortableContext>
+                </TableBody>
+              </Table>
+            </DndContext>
+          </div>
         )}
       </CardContent>
       

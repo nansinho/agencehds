@@ -136,63 +136,65 @@ const AdminUsers = () => {
           {isLoading ? (
             <p>Chargement...</p>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Nom</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Rôle</TableHead>
-                  <TableHead>Inscription</TableHead>
-                  <TableHead>Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredProfiles?.map((profile) => {
-                  const currentRole = getUserRole(profile.id);
-                  
-                  return (
-                    <TableRow key={profile.id}>
-                      <TableCell className="font-medium">
-                        {profile.full_name || "-"}
-                      </TableCell>
-                      <TableCell>{profile.email}</TableCell>
-                      <TableCell>
-                        <Badge variant={currentRole === 'admin' ? 'destructive' : 'default'}>
-                          {currentRole === 'admin' ? 'Admin' : 'Utilisateur'}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        {new Date(profile.created_at).toLocaleDateString('fr-FR')}
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-2">
-                          <Select
-                            value={currentRole}
-                            onValueChange={(value) => updateRoleMutation.mutate({ userId: profile.id, role: value })}
-                          >
-                            <SelectTrigger className="w-32">
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="user">Utilisateur</SelectItem>
-                              <SelectItem value="admin">Admin</SelectItem>
-                            </SelectContent>
-                          </Select>
-                          {currentRole === 'user' && (
-                            <Link to={`/client-dashboard?adminViewClient=${profile.id}`} target="_blank">
-                              <Button variant="ghost" size="sm">
-                                <Eye className="h-4 w-4 mr-1" />
-                                Voir
-                              </Button>
-                            </Link>
-                          )}
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
+            <div className="overflow-x-auto -mx-6 px-6">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="min-w-[150px]">Nom</TableHead>
+                    <TableHead className="min-w-[200px]">Email</TableHead>
+                    <TableHead className="min-w-[120px]">Rôle</TableHead>
+                    <TableHead className="min-w-[120px]">Inscription</TableHead>
+                    <TableHead className="min-w-[200px]">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filteredProfiles?.map((profile) => {
+                    const currentRole = getUserRole(profile.id);
+
+                    return (
+                      <TableRow key={profile.id}>
+                        <TableCell className="font-medium">
+                          {profile.full_name || "-"}
+                        </TableCell>
+                        <TableCell className="text-sm">{profile.email}</TableCell>
+                        <TableCell>
+                          <Badge variant={currentRole === 'admin' ? 'destructive' : 'default'}>
+                            {currentRole === 'admin' ? 'Admin' : 'Utilisateur'}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-sm">
+                          {new Date(profile.created_at).toLocaleDateString('fr-FR')}
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Select
+                              value={currentRole}
+                              onValueChange={(value) => updateRoleMutation.mutate({ userId: profile.id, role: value })}
+                            >
+                              <SelectTrigger className="w-32">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="user">Utilisateur</SelectItem>
+                                <SelectItem value="admin">Admin</SelectItem>
+                              </SelectContent>
+                            </Select>
+                            {currentRole === 'user' && (
+                              <Link to={`/client-dashboard?adminViewClient=${profile.id}`} target="_blank">
+                                <Button variant="ghost" size="sm">
+                                  <Eye className="h-4 w-4 sm:mr-1" />
+                                  <span className="hidden sm:inline">Voir</span>
+                                </Button>
+                              </Link>
+                            )}
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </div>
           )}
         </CardContent>
       </Card>
