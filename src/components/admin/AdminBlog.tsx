@@ -180,7 +180,7 @@ const AdminBlog = () => {
                 Nouvel Article
               </Button>
             </DialogTrigger>
-          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogContent className="max-w-4xl max-h-[95vh] overflow-y-auto w-[95vw] sm:w-full">
             <DialogHeader>
               <DialogTitle>{editingPost ? "Modifier l'article" : "Nouvel article"}</DialogTitle>
             </DialogHeader>
@@ -198,7 +198,7 @@ const AdminBlog = () => {
 
               <TabsContent value="edit">
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <Label>Titre *</Label>
                   <Input
@@ -241,7 +241,7 @@ const AdminBlog = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <Label>Image (URL)</Label>
                   <Input
@@ -431,46 +431,48 @@ const AdminBlog = () => {
           {isLoading ? (
             <p>Chargement...</p>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Titre</TableHead>
-                  <TableHead>Catégorie</TableHead>
-                  <TableHead>Statut</TableHead>
-                  <TableHead>Vues</TableHead>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {posts?.map((post) => (
-                  <TableRow key={post.id}>
-                    <TableCell className="font-medium">{post.title}</TableCell>
-                    <TableCell>{post.category || "-"}</TableCell>
-                    <TableCell>
-                      <Badge variant={post.status === 'published' ? 'default' : 'secondary'}>
-                        {post.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>{post.views_count || 0}</TableCell>
-                    <TableCell>{new Date(post.created_at).toLocaleDateString('fr-FR')}</TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-2">
-                        <Button variant="ghost" size="sm" onClick={() => handleEdit(post)}>
-                          <Pencil className="w-4 h-4" />
-                        </Button>
-                        <Button variant="ghost" size="sm" onClick={() => {
-                          setPostToDelete(post);
-                          setDeleteDialogOpen(true);
-                        }}>
-                          <Trash2 className="w-4 h-4 text-destructive" />
-                        </Button>
-                      </div>
-                    </TableCell>
+            <div className="overflow-x-auto -mx-6 px-6">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="min-w-[200px]">Titre</TableHead>
+                    <TableHead className="min-w-[120px]">Catégorie</TableHead>
+                    <TableHead className="min-w-[100px]">Statut</TableHead>
+                    <TableHead className="min-w-[80px]">Vues</TableHead>
+                    <TableHead className="min-w-[100px]">Date</TableHead>
+                    <TableHead className="min-w-[120px]">Actions</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {posts?.map((post) => (
+                    <TableRow key={post.id}>
+                      <TableCell className="font-medium">{post.title}</TableCell>
+                      <TableCell className="text-sm">{post.category || "-"}</TableCell>
+                      <TableCell>
+                        <Badge variant={post.status === 'published' ? 'default' : 'secondary'}>
+                          {post.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-sm">{post.views_count || 0}</TableCell>
+                      <TableCell className="text-sm">{new Date(post.created_at).toLocaleDateString('fr-FR')}</TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-1 sm:gap-2">
+                          <Button variant="ghost" size="sm" onClick={() => handleEdit(post)}>
+                            <Pencil className="w-4 h-4" />
+                          </Button>
+                          <Button variant="ghost" size="sm" onClick={() => {
+                            setPostToDelete(post);
+                            setDeleteDialogOpen(true);
+                          }}>
+                            <Trash2 className="w-4 h-4 text-destructive" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
           )}
         </CardContent>
 

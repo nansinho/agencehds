@@ -303,82 +303,84 @@ export const AdminQuoteRequests = () => {
               Aucune demande de devis pour le moment
             </p>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow className="border-navy-light hover:bg-navy-light/50">
-                  <TableHead className="text-gray-400">Date</TableHead>
-                  <TableHead className="text-gray-400">Entreprise</TableHead>
-                  <TableHead className="text-gray-400">Contact</TableHead>
-                  <TableHead className="text-gray-400">Offre</TableHead>
-                  <TableHead className="text-gray-400">Estimation</TableHead>
-                  <TableHead className="text-gray-400">Priorité</TableHead>
-                  <TableHead className="text-gray-400">Statut</TableHead>
-                  <TableHead className="text-gray-400 text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {quotes.map((quote) => (
-                  <motion.tr
-                    key={quote.id}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    className="border-navy-light hover:bg-navy-light/30"
-                  >
-                    <TableCell className="text-gray-300">
-                      {new Date(quote.created_at).toLocaleDateString("fr-FR")}
-                    </TableCell>
-                    <TableCell className="text-white font-medium">
-                      {quote.company_name}
-                    </TableCell>
-                    <TableCell className="text-gray-300">
-                      <div>{quote.contact_name}</div>
-                      <div className="text-xs text-gray-400">{quote.contact_email}</div>
-                    </TableCell>
-                    <TableCell className="text-gray-300">
-                      {quote.offer_name}
-                    </TableCell>
-                    <TableCell className="text-primary font-semibold">
-                      {quote.total_estimate}€
-                    </TableCell>
-                    <TableCell>{getPriorityBadge(quote.priority)}</TableCell>
-                    <TableCell>{getStatusBadge(quote.status)}</TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex justify-end gap-2">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => {
-                            setSelectedQuote(quote);
-                            setAdminNotes(quote.admin_notes || "");
-                          }}
-                          className="text-gray-400 hover:text-white"
-                        >
-                          <Eye className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => {
-                            setQuoteToDelete(quote);
-                            setDeleteDialogOpen(true);
-                          }}
-                          className="text-red-400 hover:text-red-300"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </motion.tr>
-                ))}
-              </TableBody>
-            </Table>
+            <div className="overflow-x-auto -mx-6 px-6">
+              <Table>
+                <TableHeader>
+                  <TableRow className="border-navy-light hover:bg-navy-light/50">
+                    <TableHead className="text-gray-400 min-w-[100px]">Date</TableHead>
+                    <TableHead className="text-gray-400 min-w-[150px]">Entreprise</TableHead>
+                    <TableHead className="text-gray-400 min-w-[180px]">Contact</TableHead>
+                    <TableHead className="text-gray-400 min-w-[120px]">Offre</TableHead>
+                    <TableHead className="text-gray-400 min-w-[100px]">Estimation</TableHead>
+                    <TableHead className="text-gray-400 min-w-[100px]">Priorité</TableHead>
+                    <TableHead className="text-gray-400 min-w-[120px]">Statut</TableHead>
+                    <TableHead className="text-gray-400 text-right min-w-[100px]">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {quotes.map((quote) => (
+                    <motion.tr
+                      key={quote.id}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      className="border-navy-light hover:bg-navy-light/30"
+                    >
+                      <TableCell className="text-gray-300 text-sm">
+                        {new Date(quote.created_at).toLocaleDateString("fr-FR")}
+                      </TableCell>
+                      <TableCell className="text-white font-medium">
+                        {quote.company_name}
+                      </TableCell>
+                      <TableCell className="text-gray-300">
+                        <div className="text-sm">{quote.contact_name}</div>
+                        <div className="text-xs text-gray-400 truncate max-w-[150px]">{quote.contact_email}</div>
+                      </TableCell>
+                      <TableCell className="text-gray-300 text-sm">
+                        {quote.offer_name}
+                      </TableCell>
+                      <TableCell className="text-primary font-semibold">
+                        {quote.total_estimate}€
+                      </TableCell>
+                      <TableCell>{getPriorityBadge(quote.priority)}</TableCell>
+                      <TableCell>{getStatusBadge(quote.status)}</TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex justify-end gap-1 sm:gap-2">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => {
+                              setSelectedQuote(quote);
+                              setAdminNotes(quote.admin_notes || "");
+                            }}
+                            className="text-gray-400 hover:text-white"
+                          >
+                            <Eye className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => {
+                              setQuoteToDelete(quote);
+                              setDeleteDialogOpen(true);
+                            }}
+                            className="text-red-400 hover:text-red-300"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </motion.tr>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
           )}
         </CardContent>
       </Card>
 
       {/* Detail Dialog */}
       <Dialog open={!!selectedQuote} onOpenChange={() => setSelectedQuote(null)}>
-        <DialogContent className="max-w-3xl bg-navy-medium border-navy-light max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-3xl bg-navy-medium border-navy-light max-h-[95vh] overflow-y-auto w-[95vw] sm:w-full">
           <DialogHeader>
             <DialogTitle className="text-white text-2xl">
               Demande de devis - {selectedQuote?.company_name}
