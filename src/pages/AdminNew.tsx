@@ -25,7 +25,6 @@ import { AdminCities } from "@/components/admin/AdminCities";
 import { AdminQuoteRequests } from "@/components/admin/AdminQuoteRequests";
 import AdminSecurityLogs from "@/components/admin/AdminSecurityLogs";
 import { AdminServicePages } from "@/components/admin/AdminServicePages";
-import AdminResponsiveTest from "@/components/admin/AdminResponsiveTest";
 
 const AdminNew = () => {
   const navigate = useNavigate();
@@ -106,7 +105,6 @@ const AdminNew = () => {
                 <Route path="/settings" element={<AdminSettings />} />
                 <Route path="/security" element={<AdminSecurity />} />
                 <Route path="/security-logs" element={<AdminSecurityLogs />} />
-                <Route path="/responsive-test" element={<AdminResponsiveTest />} />
               </Routes>
             </main>
           </div>
