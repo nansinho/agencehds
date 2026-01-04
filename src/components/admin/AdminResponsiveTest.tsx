@@ -330,7 +330,7 @@ const AdminResponsiveTest = () => {
           <div className="flex items-start gap-2">
             <Smartphone className="w-5 h-5 mt-0.5 text-blue-500 flex-shrink-0" />
             <div>
-              <strong>Mobile (< 640px) :</strong> Réduisez votre navigateur. Les tables scrollent horizontalement,
+              <strong>Mobile (&lt; 640px) :</strong> Réduisez votre navigateur. Les tables scrollent horizontalement,
               les grids passent en 1 colonne, les boutons n'affichent que les icônes.
             </div>
           </div>
