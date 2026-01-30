@@ -1,0 +1,234 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// SERVICES
+// ============================================
+
+model Service {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  description String
+  icon        String   // Lucide icon name
+  features    String[] // Liste des fonctionnalités
+  order       Int      @default(0)
+  published   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  cityServices CityService[]
+  projects     Project[]
+}
+
+// ============================================
+// OFFERS & PRICING
+// ============================================
+
+model Offer {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  name         String
+  description  String
+  setupPrice   Int      // Prix installation en euros
+  monthlyPrice Int      // Prix mensuel en euros
+  features     String[] // Liste des fonctionnalités incluses
+  category     String   // "IA", "WordPress", "Reservation"
+  recommended  Boolean  @default(false)
+  order        Int      @default(0)
+  published    Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relations
+  orders Order[]
+}
+
+model ScalableFeature {
+  id           String  @id @default(cuid())
+  slug         String  @unique
+  name         String
+  description  String
+  price        Int     // Prix unique
+  monthlyPrice Int?    // Prix mensuel récurrent (si applicable)
+  category     String  // "vitrine", "ecommerce", "wordpress_onepage", etc.
+  required     Boolean @default(false)
+  order        Int     @default(0)
+  published    Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ============================================
+// CITIES (SEO Local)
+// ============================================
+
+model City {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  region      String
+  department  String
+  population  Int?
+  description String?  @db.Text
+  metaTitle   String?
+  metaDesc    String?  @db.Text
+  published   Boolean  @default(true)
+  featured    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  cityServices CityService[]
+}
+
+// Relation many-to-many City <-> Service pour pages SEO /[ville]/[service]
+model CityService {
+  id          String  @id @default(cuid())
+  cityId      String
+  serviceId   String
+  title       String? // Titre SEO personnalisé
+  description String? @db.Text
+  content     String? @db.Text
+  published   Boolean @default(true)
+
+  city    City    @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  service Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([cityId, serviceId])
+}
+
+// ============================================
+// CONTACTS & QUOTES
+// ============================================
+
+model Contact {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  company   String?
+  subject   String
+  message   String   @db.Text
+  status    String   @default("new") // "new", "read", "replied", "archived"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model QuoteRequest {
+  id          String   @id @default(cuid())
+  name        String
+  email       String
+  phone       String?
+  company     String?
+  projectType String   // Type de projet
+  budget      String?  // Fourchette budget
+  deadline    String?  // Délai souhaité
+  description String   @db.Text
+  status      String   @default("pending") // "pending", "contacted", "quoted", "converted", "rejected"
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Order {
+  id              String   @id @default(cuid())
+  orderNumber     String   @unique
+  name            String
+  email           String
+  phone           String?
+  company         String?
+  offerId         String
+  selectedOptions String[] // IDs des features scalables sélectionnées
+  totalSetup      Int      // Prix total installation
+  totalMonthly    Int      // Prix total mensuel
+  status          String   @default("pending") // "pending", "confirmed", "in_progress", "delivered", "cancelled"
+  notes           String?  @db.Text
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  offer Offer @relation(fields: [offerId], references: [id])
+}
+
+// ============================================
+// BLOG
+// ============================================
+
+model BlogPost {
+  id            String    @id @default(cuid())
+  slug          String    @unique
+  title         String
+  excerpt       String    @db.Text
+  content       String    @db.Text
+  coverImage    String?
+  author        String    @default("Agence HDS")
+  category      String?
+  tags          String[]
+  metaTitle     String?
+  metaDesc      String?   @db.Text
+  published     Boolean   @default(false)
+  featured      Boolean   @default(false)
+  publishedAt   DateTime?
+  readingTime   Int?      // Temps de lecture en minutes
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+// ============================================
+// PROJECTS (Portfolio)
+// ============================================
+
+model Project {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  title        String
+  client       String
+  description  String   @db.Text
+  coverImage   String?
+  images       String[] // Galerie d'images
+  technologies String[] // Stack technique
+  url          String?  // Lien vers le site
+  serviceId    String?
+  featured     Boolean  @default(false)
+  published    Boolean  @default(true)
+  completedAt  DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  service Service? @relation(fields: [serviceId], references: [id])
+}
+
+// ============================================
+// NEWSLETTER
+// ============================================
+
+model NewsletterSubscriber {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String?
+  subscribedAt DateTime  @default(now())
+  confirmed    Boolean   @default(false)
+  confirmedAt  DateTime?
+  unsubscribed Boolean   @default(false)
+}
+
+// ============================================
+// SETTINGS
+// ============================================
+
+model SiteSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt
+}
