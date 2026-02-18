@@ -42,7 +42,7 @@ const Footer = () => {
             <p className="text-gray-400 text-lg">
               Prêt à démarrer votre projet ? Contactez-nous aujourd'hui et créons quelque chose d'incroyable.
             </p>
-            <Link to="/commander">
+            <Link to="/commander" title="Configurez et commandez votre site web sur mesure">
               <Button size="lg" className="bg-primary hover:bg-primary/90 text-white">
                 Commencer Maintenant
               </Button>
@@ -66,16 +66,10 @@ const Footer = () => {
               {settings.description}
             </p>
             <div className="flex gap-4">
-              <a href="#" className="w-10 h-10 rounded-full bg-navy-light flex items-center justify-center hover:bg-primary transition-colors" aria-label="Suivez-nous sur Facebook">
+              <a href="https://www.facebook.com/HaruaDesignSolutions" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-navy-light flex items-center justify-center hover:bg-primary transition-colors" aria-label="Suivez Agence HDS sur Facebook" title="Page Facebook Agence HDS">
                 <Facebook className="text-white" size={20} />
               </a>
-              <a href="#" className="w-10 h-10 rounded-full bg-navy-light flex items-center justify-center hover:bg-primary transition-colors" aria-label="Suivez-nous sur Twitter">
-                <Twitter className="text-white" size={20} />
-              </a>
-              <a href="#" className="w-10 h-10 rounded-full bg-navy-light flex items-center justify-center hover:bg-primary transition-colors" aria-label="Suivez-nous sur Instagram">
-                <Instagram className="text-white" size={20} />
-              </a>
-              <a href="#" className="w-10 h-10 rounded-full bg-navy-light flex items-center justify-center hover:bg-primary transition-colors" aria-label="Suivez-nous sur LinkedIn">
+              <a href="https://www.linkedin.com/in/nans-harua/" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-navy-light flex items-center justify-center hover:bg-primary transition-colors" aria-label="Suivez Nans Harua sur LinkedIn" title="Profil LinkedIn du fondateur">
                 <Linkedin className="text-white" size={20} />
               </a>
             </div>
@@ -85,10 +79,11 @@ const Footer = () => {
           <div>
             <h3 className="text-white font-bold text-lg mb-6">Liens Utiles</h3>
             <ul className="space-y-3">
-              <li><Link to="/" className="text-gray-400 hover:text-primary transition-colors">Accueil</Link></li>
-              <li><Link to="/a-propos" className="text-gray-400 hover:text-primary transition-colors">À Propos</Link></li>
-              <li><Link to="/services" className="text-gray-400 hover:text-primary transition-colors">Services</Link></li>
-              <li><Link to="/projets" className="text-gray-400 hover:text-primary transition-colors">Portfolio</Link></li>
+              <li><Link to="/" title="Retour à la page d'accueil Agence HDS" className="text-gray-400 hover:text-primary transition-colors">Accueil</Link></li>
+              <li><Link to="/a-propos" title="Découvrez l'histoire de l'Agence HDS" className="text-gray-400 hover:text-primary transition-colors">À Propos</Link></li>
+              <li><Link to="/services" title="Nos services de développement web et digital" className="text-gray-400 hover:text-primary transition-colors">Services</Link></li>
+              <li><Link to="/projets" title="Nos réalisations et projets web" className="text-gray-400 hover:text-primary transition-colors">Portfolio</Link></li>
+              <li><Link to="/contact" title="Contactez-nous pour un devis gratuit" className="text-gray-400 hover:text-primary transition-colors">Contact</Link></li>
             </ul>
           </div>
 
@@ -96,11 +91,11 @@ const Footer = () => {
           <div>
             <h3 className="text-white font-bold text-lg mb-6">Communauté</h3>
             <ul className="space-y-3">
-              <li><Link to="/blog" className="text-gray-400 hover:text-primary transition-colors">Blog</Link></li>
-              <li><Link to="/tarifs" className="text-gray-400 hover:text-primary transition-colors">Tarifs</Link></li>
-              <li><Link to="/contact" className="text-gray-400 hover:text-primary transition-colors">Support</Link></li>
-              <li><Link to="/villes-couvertes" className="text-gray-400 hover:text-primary transition-colors">Villes couvertes</Link></li>
-              <li><Link to="/sitemap" className="text-gray-400 hover:text-primary transition-colors">Plan du site</Link></li>
+              <li><Link to="/blog" title="Articles et conseils sur le développement web" className="text-gray-400 hover:text-primary transition-colors">Blog</Link></li>
+              <li><Link to="/tarifs" title="Nos tarifs de création de sites web" className="text-gray-400 hover:text-primary transition-colors">Tarifs</Link></li>
+              <li><Link to="/commander" title="Commander votre site web en ligne" className="text-gray-400 hover:text-primary transition-colors">Commander</Link></li>
+              <li><Link to="/villes-couvertes" title="Nos zones d'intervention en France" className="text-gray-400 hover:text-primary transition-colors">Villes couvertes</Link></li>
+              <li><Link to="/sitemap" title="Plan complet du site Agence HDS" className="text-gray-400 hover:text-primary transition-colors">Plan du site</Link></li>
             </ul>
           </div>
 
@@ -158,12 +153,16 @@ const Footer = () => {
               © {new Date().getFullYear()} {settings.siteName}. Tous droits réservés.
             </p>
             <div className="flex gap-4 text-sm">
-              <Link to="/sitemap" className="text-gray-400 hover:text-primary transition-colors">
+              <Link to="/sitemap" title="Plan du site Agence HDS" className="text-gray-400 hover:text-primary transition-colors">
                 Plan du site
               </Link>
               <span className="text-gray-600">|</span>
-              <Link to="/contact" className="text-gray-400 hover:text-primary transition-colors">
+              <Link to="/mentions-legales" title="Mentions légales Agence HDS" className="text-gray-400 hover:text-primary transition-colors">
                 Mentions légales
+              </Link>
+              <span className="text-gray-600">|</span>
+              <Link to="/contact" title="Contactez Agence HDS" className="text-gray-400 hover:text-primary transition-colors">
+                Contact
               </Link>
             </div>
           </div>

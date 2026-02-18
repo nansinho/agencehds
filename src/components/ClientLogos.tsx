@@ -26,7 +26,7 @@ const ClientLogos = () => {
               >
                 <img
                   src={client.logo}
-                  alt={client.name}
+                  alt={`Logo ${client.name} - Partenaire technologique Agence HDS`}
                   className="max-h-16 max-w-full object-contain brightness-0"
                   style={{ filter: 'brightness(0) saturate(100%) invert(48%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(94%) contrast(90%)' }}
                 />
@@ -40,7 +40,7 @@ const ClientLogos = () => {
               >
                 <img
                   src={client.logo}
-                  alt={client.name}
+                  alt={`Logo ${client.name} - Partenaire technologique Agence HDS`}
                   className="max-h-16 max-w-full object-contain brightness-0"
                   style={{ filter: 'brightness(0) saturate(100%) invert(48%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(94%) contrast(90%)' }}
                 />
@@ -54,7 +54,7 @@ const ClientLogos = () => {
               >
                 <img
                   src={client.logo}
-                  alt={client.name}
+                  alt={`Logo ${client.name} - Partenaire technologique Agence HDS`}
                   className="max-h-16 max-w-full object-contain brightness-0"
                   style={{ filter: 'brightness(0) saturate(100%) invert(48%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(94%) contrast(90%)' }}
                 />

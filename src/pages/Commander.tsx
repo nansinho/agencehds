@@ -4,6 +4,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { UniversalSEO } from "@/components/seo/UniversalSEO";
 import { StructuredData } from "@/components/seo/StructuredData";
+import { pageSeo } from "@/lib/seo-config";
 import Breadcrumb from "@/components/Breadcrumb";
 import { OfferCard } from "@/components/order/OfferCard";
 import { OfferSelectionDialog } from "@/components/order/OfferSelectionDialog";
@@ -29,9 +30,10 @@ const Commander = () => {
 
   return (
     <div className="min-h-screen bg-navy-dark">
-      <UniversalSEO 
-        title="Commander un Site Web | Configurateur en Ligne | Agence HDS"
-        description="Configurez votre site web sur mesure avec notre outil en ligne. Choisissez vos fonctionnalités et obtenez un devis instantané."
+      <UniversalSEO
+        title={pageSeo['/commander'].title}
+        description={pageSeo['/commander'].description}
+        keywords={pageSeo['/commander'].keywords}
       />
       <StructuredData type="organization" />
       <Header />

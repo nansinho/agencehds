@@ -71,7 +71,7 @@ const AIFeaturesSection = () => {
                     />
                     <motion.img
                       src={feature.image}
-                      alt={feature.title}
+                      alt={`${feature.title} - Service IA proposé par Agence HDS`}
                       className="w-full h-80 lg:h-full object-cover"
                       whileHover={{ scale: 1.1 }}
                       transition={{ duration: 0.5 }}

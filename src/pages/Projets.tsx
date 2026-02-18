@@ -7,6 +7,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { UniversalSEO } from "@/components/seo/UniversalSEO";
 import { StructuredData } from "@/components/seo/StructuredData";
+import { pageSeo } from "@/lib/seo-config";
 import Breadcrumb from "@/components/Breadcrumb";
 import PageHero from "@/components/PageHero";
 import { Card, CardContent } from "@/components/ui/card";
@@ -69,9 +70,10 @@ const Projets = () => {
 
   return (
     <div className="min-h-screen bg-navy-dark">
-      <UniversalSEO 
-        title="Portfolio & Réalisations Web | Agence HDS"
-        description="Découvrez nos projets web : sites vitrine, e-commerce, applications sur mesure. Exemples de réalisations WordPress, React et solutions avec IA."
+      <UniversalSEO
+        title={pageSeo['/projets'].title}
+        description={pageSeo['/projets'].description}
+        keywords={pageSeo['/projets'].keywords}
       />
       <StructuredData type="organization" />
       <Header />
@@ -113,8 +115,9 @@ const Projets = () => {
                           <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-navy-dark/90 z-10" />
                           <img
                             src={project.featured_image}
-                            alt={project.title}
+                            alt={`${project.title} - Projet web réalisé par Agence HDS`}
                             className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                            loading="lazy"
                           />
                           {project.featured && (
                             <div className="absolute top-4 right-4 z-20">

@@ -9,10 +9,11 @@ const WhyChooseSection = () => {
           {/* Image */}
           <div className="relative">
             <div className="relative rounded-2xl overflow-hidden shadow-xl">
-              <img 
-                src={whyChoose} 
-                alt="Professionnels discutant stratégie" 
+              <img
+                src={whyChoose}
+                alt="Équipe de professionnels discutant stratégie digitale - Agence HDS, expertise web depuis 2014"
                 className="w-full h-[500px] object-cover"
+                loading="lazy"
               />
             </div>
           </div>

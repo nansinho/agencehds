@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { UniversalSEO } from "@/components/seo/UniversalSEO";
 import { StructuredData } from "@/components/seo/StructuredData";
+import { pageSeo } from "@/lib/seo-config";
 import Breadcrumb from "@/components/Breadcrumb";
 import PageHero from "@/components/PageHero";
 import { Card, CardContent } from "@/components/ui/card";
@@ -190,9 +191,10 @@ const Contact = () => {
 
   return (
     <>
-      <UniversalSEO 
-        title="Contact & Devis Gratuit | Agence HDS"
-        description="Contactez-nous pour un devis gratuit. Agence HDS, spécialiste en développement web et IA. Réponse sous 24h garantie."
+      <UniversalSEO
+        title={pageSeo['/contact'].title}
+        description={pageSeo['/contact'].description}
+        keywords={pageSeo['/contact'].keywords}
       />
       <StructuredData type="localBusiness" />
       <StructuredData type="organization" />

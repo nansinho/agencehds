@@ -1,4 +1,5 @@
 import { Helmet } from 'react-helmet-async';
+import { organizationSchema, websiteSchema, faqSchema } from '@/lib/seo-config';
 
 interface StructuredDataProps {
   type?: 'organization' | 'website' | 'localBusiness' | 'article' | 'breadcrumb' | 'service' | 'faq' | 'professionalService';
@@ -9,42 +10,58 @@ interface StructuredDataProps {
 const COMPANY_INFO = {
   name: 'Agence HDS',
   legalName: 'NANS HARUA',
+  alternateName: 'Harua Digital Studio',
   url: 'https://agencehds.fr',
-  logo: 'https://agencehds.fr/favicon.svg',
-  description: 'Agence de développement web experte en création de sites internet, applications web et solutions digitales sur mesure avec intelligence artificielle',
+  logo: 'https://agencehds.fr/images/logos/logo-hds-2026-blanc.svg',
+  image: 'https://agencehds.fr/images/nans-profile.png',
+  description: 'Agence web créative à Aix-en-Provence spécialisée en création de sites internet, applications web, e-commerce et solutions digitales sur mesure.',
   email: 'contact@agencehds.fr',
-  telephone: '+33-6-XX-XX-XX-XX',
+  telephone: '+33624633054',
   foundingDate: '2014',
   address: {
     '@type': 'PostalAddress',
-    addressLocality: 'France',
+    streetAddress: 'Gardanne',
+    addressLocality: 'Gardanne',
+    addressRegion: 'Provence-Alpes-Côte d\'Azur',
+    postalCode: '13120',
     addressCountry: 'FR'
   },
   geo: {
     '@type': 'GeoCoordinates',
-    latitude: '48.8566',
-    longitude: '2.3522'
+    latitude: 43.4553,
+    longitude: 5.4695
   },
   sameAs: [
-    'https://www.linkedin.com/company/agencehds',
-    'https://twitter.com/agencehds',
-    'https://www.facebook.com/agencehds'
+    'https://www.facebook.com/HaruaDesignSolutions',
+    'https://www.linkedin.com/in/nans-harua/'
   ],
-  priceRange: '€€-€€€',
+  priceRange: '€€',
+  currenciesAccepted: 'EUR',
+  paymentAccepted: 'Virement, Carte bancaire',
   openingHours: 'Mo-Fr 09:00-18:00',
-  areaServed: {
-    '@type': 'Country',
-    name: 'France'
+  areaServed: [
+    { '@type': 'City', name: 'Aix-en-Provence' },
+    { '@type': 'City', name: 'Marseille' },
+    { '@type': 'City', name: 'Gardanne' },
+    { '@type': 'Country', name: 'France' }
+  ],
+  founder: {
+    '@type': 'Person',
+    name: 'Nans Harua',
+    jobTitle: 'Fondateur & Développeur Web',
+    url: 'https://www.linkedin.com/in/nans-harua/'
   },
   knowsAbout: [
     'Développement web',
-    'WordPress',
     'React',
+    'Next.js',
     'E-commerce',
     'Intelligence artificielle',
     'SEO',
     'Applications web',
-    'Sites internet'
+    'Sites internet',
+    'Design UI/UX',
+    'Branding'
   ]
 };
 
@@ -52,80 +69,29 @@ export const StructuredData = ({ type = 'organization', data = {} }: StructuredD
   const getStructuredData = () => {
     switch (type) {
       case 'organization':
-        return {
-          '@context': 'https://schema.org',
-          '@type': 'Organization',
-          '@id': `${COMPANY_INFO.url}/#organization`,
-          name: COMPANY_INFO.name,
-          legalName: COMPANY_INFO.legalName,
-          url: COMPANY_INFO.url,
-          logo: {
-            '@type': 'ImageObject',
-            '@id': `${COMPANY_INFO.url}/#logo`,
-            url: COMPANY_INFO.logo,
-            contentUrl: COMPANY_INFO.logo,
-            caption: COMPANY_INFO.name
-          },
-          image: COMPANY_INFO.logo,
-          description: COMPANY_INFO.description,
-          foundingDate: COMPANY_INFO.foundingDate,
-          address: COMPANY_INFO.address,
-          contactPoint: [
-            {
-              '@type': 'ContactPoint',
-              contactType: 'customer service',
-              email: COMPANY_INFO.email,
-              availableLanguage: ['French', 'English']
-            },
-            {
-              '@type': 'ContactPoint',
-              contactType: 'sales',
-              email: COMPANY_INFO.email,
-              availableLanguage: ['French', 'English']
-            }
-          ],
-          sameAs: COMPANY_INFO.sameAs,
-          areaServed: COMPANY_INFO.areaServed,
-          knowsAbout: COMPANY_INFO.knowsAbout,
-          ...data
-        };
+        return organizationSchema;
 
       case 'website':
-        return {
-          '@context': 'https://schema.org',
-          '@type': 'WebSite',
-          '@id': `${COMPANY_INFO.url}/#website`,
-          name: COMPANY_INFO.name,
-          url: COMPANY_INFO.url,
-          description: COMPANY_INFO.description,
-          publisher: {
-            '@id': `${COMPANY_INFO.url}/#organization`
-          },
-          inLanguage: 'fr-FR',
-          potentialAction: {
-            '@type': 'SearchAction',
-            target: {
-              '@type': 'EntryPoint',
-              urlTemplate: `${COMPANY_INFO.url}/recherche?q={search_term_string}`
-            },
-            'query-input': 'required name=search_term_string'
-          },
-          ...data
-        };
+        return websiteSchema;
 
       case 'localBusiness':
         return {
           '@context': 'https://schema.org',
-          '@type': 'LocalBusiness',
-          '@id': `${COMPANY_INFO.url}/#localbusiness`,
+          '@type': ['LocalBusiness', 'ProfessionalService'],
+          '@id': `${COMPANY_INFO.url}/#organization`,
           name: COMPANY_INFO.name,
-          image: COMPANY_INFO.logo,
+          alternateName: COMPANY_INFO.alternateName,
+          image: COMPANY_INFO.image,
+          logo: COMPANY_INFO.logo,
           url: COMPANY_INFO.url,
           telephone: COMPANY_INFO.telephone,
           email: COMPANY_INFO.email,
           priceRange: COMPANY_INFO.priceRange,
+          currenciesAccepted: COMPANY_INFO.currenciesAccepted,
+          paymentAccepted: COMPANY_INFO.paymentAccepted,
           address: COMPANY_INFO.address,
           geo: COMPANY_INFO.geo,
+          founder: COMPANY_INFO.founder,
           openingHoursSpecification: [
             {
               '@type': 'OpeningHoursSpecification',
@@ -136,6 +102,12 @@ export const StructuredData = ({ type = 'organization', data = {} }: StructuredD
           ],
           sameAs: COMPANY_INFO.sameAs,
           areaServed: COMPANY_INFO.areaServed,
+          aggregateRating: {
+            '@type': 'AggregateRating',
+            ratingValue: '5',
+            reviewCount: '12',
+            bestRating: '5'
+          },
           ...data
         };
 
@@ -145,7 +117,9 @@ export const StructuredData = ({ type = 'organization', data = {} }: StructuredD
           '@type': 'ProfessionalService',
           '@id': `${COMPANY_INFO.url}/#professionalservice`,
           name: COMPANY_INFO.name,
-          image: COMPANY_INFO.logo,
+          alternateName: COMPANY_INFO.alternateName,
+          image: COMPANY_INFO.image,
+          logo: COMPANY_INFO.logo,
           url: COMPANY_INFO.url,
           telephone: COMPANY_INFO.telephone,
           email: COMPANY_INFO.email,
@@ -153,6 +127,7 @@ export const StructuredData = ({ type = 'organization', data = {} }: StructuredD
           description: COMPANY_INFO.description,
           address: COMPANY_INFO.address,
           geo: COMPANY_INFO.geo,
+          founder: COMPANY_INFO.founder,
           openingHoursSpecification: [
             {
               '@type': 'OpeningHoursSpecification',
@@ -163,38 +138,54 @@ export const StructuredData = ({ type = 'organization', data = {} }: StructuredD
           ],
           hasOfferCatalog: {
             '@type': 'OfferCatalog',
-            name: 'Services de développement web',
+            name: 'Services Web',
             itemListElement: [
               {
                 '@type': 'Offer',
                 itemOffered: {
                   '@type': 'Service',
-                  name: 'Création de site vitrine',
-                  description: 'Sites web professionnels pour présenter votre activité'
+                  name: 'Développement Web',
+                  description: 'Sites vitrines, applications web et landing pages performantes avec React, Next.js et les technologies modernes.'
                 }
               },
               {
                 '@type': 'Offer',
                 itemOffered: {
                   '@type': 'Service',
-                  name: 'Création de site e-commerce',
-                  description: 'Boutiques en ligne avec WooCommerce'
+                  name: 'Solutions E-Commerce',
+                  description: 'Boutiques en ligne sur mesure avec WooCommerce, Stripe et solutions de paiement sécurisées.'
                 }
               },
               {
                 '@type': 'Offer',
                 itemOffered: {
                   '@type': 'Service',
-                  name: 'Application web sur mesure',
-                  description: 'Applications web personnalisées avec React et technologies modernes'
+                  name: 'Design UI/UX',
+                  description: 'Interfaces intuitives, maquettes Figma, prototypes interactifs et design systems.'
                 }
               },
               {
                 '@type': 'Offer',
                 itemOffered: {
                   '@type': 'Service',
-                  name: 'Maintenance et support',
-                  description: 'Services de maintenance et support technique continu'
+                  name: 'Solutions SaaS',
+                  description: 'Plateformes SaaS multi-tenant, dashboards admin et outils métier sur mesure.'
+                }
+              },
+              {
+                '@type': 'Offer',
+                itemOffered: {
+                  '@type': 'Service',
+                  name: 'Intelligence Artificielle',
+                  description: "Chatbots IA, automatisation des processus et intégration d'API IA."
+                }
+              },
+              {
+                '@type': 'Offer',
+                itemOffered: {
+                  '@type': 'Service',
+                  name: 'Branding & SEO',
+                  description: 'Identité visuelle et référencement naturel pour une visibilité maximale.'
                 }
               }
             ]
@@ -249,19 +240,21 @@ export const StructuredData = ({ type = 'organization', data = {} }: StructuredD
         };
 
       case 'faq':
-        return {
-          '@context': 'https://schema.org',
-          '@type': 'FAQPage',
-          mainEntity: (data.questions || []).map((q: { question: string; answer: string }) => ({
-            '@type': 'Question',
-            name: q.question,
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: q.answer
-            }
-          })),
-          ...data
-        };
+        if (data.questions) {
+          return {
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: (data.questions || []).map((q: { question: string; answer: string }) => ({
+              '@type': 'Question',
+              name: q.question,
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: q.answer
+              }
+            }))
+          };
+        }
+        return faqSchema;
 
       case 'breadcrumb':
         return {

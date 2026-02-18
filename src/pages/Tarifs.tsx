@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { UniversalSEO } from "@/components/seo/UniversalSEO";
 import { StructuredData } from "@/components/seo/StructuredData";
+import { pageSeo } from "@/lib/seo-config";
 import Breadcrumb from "@/components/Breadcrumb";
 import PageHero from "@/components/PageHero";
 import { Card, CardContent } from "@/components/ui/card";
@@ -112,9 +113,10 @@ const Tarifs = () => {
 
   return (
     <>
-      <UniversalSEO 
-        title="Tarifs & Prix - Sites Web à partir de 990€ | Agence HDS"
-        description="Tarifs transparents pour la création de sites web : sites vitrine dès 990€, e-commerce dès 4990€, applications sur mesure. Maintenance incluse dès 190€/mois."
+      <UniversalSEO
+        title={pageSeo['/tarifs'].title}
+        description={pageSeo['/tarifs'].description}
+        keywords={pageSeo['/tarifs'].keywords}
       />
       <StructuredData type="professionalService" />
       <StructuredData type="service" data={{

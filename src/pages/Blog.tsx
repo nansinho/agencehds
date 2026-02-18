@@ -10,6 +10,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { UniversalSEO } from "@/components/seo/UniversalSEO";
 import { StructuredData } from "@/components/seo/StructuredData";
+import { pageSeo } from "@/lib/seo-config";
 import Breadcrumb from "@/components/Breadcrumb";
 import PageHero from "@/components/PageHero";
 import { Calendar, Search, Tag, Eye, BookOpen, Filter } from "lucide-react";
@@ -98,9 +99,10 @@ const Blog = () => {
 
   return (
     <div className="min-h-screen bg-navy-dark">
-      <UniversalSEO 
-        title="Blog Développement Web & IA | Agence HDS"
-        description="Articles sur le développement web, WordPress, React, intelligence artificielle, SEO et les dernières tendances du digital."
+      <UniversalSEO
+        title={pageSeo['/blog'].title}
+        description={pageSeo['/blog'].description}
+        keywords={pageSeo['/blog'].keywords}
       />
       <StructuredData type="organization" />
       <Header />

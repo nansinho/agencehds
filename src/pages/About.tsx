@@ -4,6 +4,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { UniversalSEO } from "@/components/seo/UniversalSEO";
 import { StructuredData } from "@/components/seo/StructuredData";
+import { pageSeo } from "@/lib/seo-config";
 import Breadcrumb from "@/components/Breadcrumb";
 import PageHero from "@/components/PageHero";
 import { Card, CardContent } from "@/components/ui/card";
@@ -35,9 +36,10 @@ const About = () => {
 
   return (
     <>
-      <UniversalSEO 
-        title="À Propos de l'Agence HDS | Expertise Web & IA"
-        description="Découvrez Agence HDS, votre partenaire digital pour la création de sites web innovants avec intelligence artificielle."
+      <UniversalSEO
+        title={pageSeo['/a-propos'].title}
+        description={pageSeo['/a-propos'].description}
+        keywords={pageSeo['/a-propos'].keywords}
       />
       <StructuredData type="organization" />
       <div className="min-h-screen bg-white">
@@ -149,10 +151,11 @@ const About = () => {
                   <div className="grid md:grid-cols-2 gap-0">
                     {/* Image */}
                     <div className="relative h-[400px] md:h-auto">
-                      <img 
-                        src={founderWithMotherImg} 
-                        alt="Fondateur avec sa mère"
+                      <img
+                        src={founderWithMotherImg}
+                        alt="Nans Harua, fondateur de l'Agence HDS, avec sa mère - L'inspiration derrière la création de l'agence"
                         className="w-full h-full object-cover"
+                        loading="lazy"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-navy-dark/50 to-transparent" />
                     </div>
@@ -221,9 +224,9 @@ const About = () => {
                 <Card className="overflow-hidden bg-white border-primary/30 shadow-2xl hover:shadow-primary/20 transition-all duration-500 group">
                   <CardContent className="p-0">
                     <div className="relative h-[350px] overflow-hidden">
-                      <motion.img 
-                        src={motherNote1Img} 
-                        alt="Message de maman 1"
+                      <motion.img
+                        src={motherNote1Img}
+                        alt="Message d'encouragement de la mère de Nans Harua - Inspiration Agence HDS"
                         className="w-full h-full object-cover"
                         whileHover={{ scale: 1.05 }}
                         transition={{ duration: 0.5 }}
@@ -244,9 +247,9 @@ const About = () => {
                 <Card className="overflow-hidden bg-white border-primary/30 shadow-2xl hover:shadow-primary/20 transition-all duration-500 group">
                   <CardContent className="p-0">
                     <div className="relative h-[350px] overflow-hidden">
-                      <motion.img 
-                        src={motherNote2Img} 
-                        alt="Message de maman 2"
+                      <motion.img
+                        src={motherNote2Img}
+                        alt="Mot de soutien maternel - L'histoire derrière Agence HDS"
                         className="w-full h-full object-cover"
                         whileHover={{ scale: 1.05 }}
                         transition={{ duration: 0.5 }}

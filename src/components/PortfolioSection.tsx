@@ -75,9 +75,9 @@ const PortfolioSection = () => {
                   <Card className="overflow-hidden border-0 bg-card/50 backdrop-blur-sm hover:bg-card transition-all duration-500 group cursor-pointer h-full">
                     <div className="relative h-72 overflow-hidden">
                       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background/80 z-10" />
-                      <motion.img 
-                        src={project.featured_image} 
-                        alt={project.title}
+                      <motion.img
+                        src={project.featured_image}
+                        alt={`${project.title} - Réalisation Agence HDS`}
                         className="w-full h-full object-cover"
                         whileHover={{ scale: 1.05 }}
                         transition={{ duration: 0.7 }}

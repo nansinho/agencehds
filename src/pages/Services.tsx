@@ -3,6 +3,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { UniversalSEO } from "@/components/seo/UniversalSEO";
 import { StructuredData } from "@/components/seo/StructuredData";
+import { pageSeo } from "@/lib/seo-config";
 import Breadcrumb from "@/components/Breadcrumb";
 import PageHero from "@/components/PageHero";
 import { Button } from "@/components/ui/button";
@@ -236,9 +237,10 @@ const Services = () => {
 
   return (
     <>
-      <UniversalSEO 
-        title="Services de Développement Web & IA | Agence HDS"
-        description="Découvrez nos services : création de sites web, développement WordPress/WooCommerce, intelligence artificielle, SEO, maintenance et support technique."
+      <UniversalSEO
+        title={pageSeo['/services'].title}
+        description={pageSeo['/services'].description}
+        keywords={pageSeo['/services'].keywords}
       />
       <StructuredData type="professionalService" />
       <StructuredData type="service" data={{
@@ -302,9 +304,9 @@ const Services = () => {
                       index % 2 === 0 ? '' : 'md:col-start-2'
                     }`}>
                       <div className="absolute inset-0 bg-gradient-to-br from-primary/0 to-primary/0 group-hover:from-primary/10 group-hover:to-primary/5 transition-all duration-500 z-10" />
-                      <motion.img 
-                        src={service.image} 
-                        alt={service.title}
+                      <motion.img
+                        src={service.image}
+                        alt={`${service.title} - Service proposé par Agence HDS à Aix-en-Provence`}
                         className="w-full h-full object-cover"
                         whileHover={{ scale: 1.08 }}
                         transition={{ duration: 0.5 }}
@@ -463,10 +465,11 @@ const Services = () => {
                   viewport={{ once: true }}
                   transition={{ duration: 0.8, delay: 0.2 }}
                 >
-                  <img 
-                    src={heroTeam} 
-                    alt="Notre équipe"
+                  <img
+                    src={heroTeam}
+                    alt="L'équipe Agence HDS - Experts en développement web, IA et e-commerce à Aix-en-Provence"
                     className="w-full h-full object-cover"
+                    loading="lazy"
                   />
                   <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-transparent" />
                 </motion.div>
@@ -543,10 +546,16 @@ const Services = () => {
                       </motion.div>
                     </motion.div>
 
-                    <motion.div variants={itemVariants}>
-                      <Link to="/contact">
+                    <motion.div variants={itemVariants} className="flex flex-wrap gap-4">
+                      <Link to="/contact" title="Contactez-nous pour discuter de votre projet web">
                         <Button className="bg-primary hover:bg-primary/90 text-white w-full sm:w-auto">
                           Parlons de votre projet
+                          <ArrowRight className="ml-2 h-4 w-4" />
+                        </Button>
+                      </Link>
+                      <Link to="/projets" title="Découvrez nos réalisations et projets web">
+                        <Button variant="outline" className="border-primary text-primary hover:bg-primary hover:text-white w-full sm:w-auto">
+                          Voir nos réalisations
                           <ArrowRight className="ml-2 h-4 w-4" />
                         </Button>
                       </Link>

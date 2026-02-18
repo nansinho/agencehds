@@ -13,17 +13,20 @@ import FloatingButton from "@/components/FloatingButton";
 import { AIChatbot } from "@/components/client/AIChatbot";
 import { UniversalSEO } from "@/components/seo/UniversalSEO";
 import { StructuredData } from "@/components/seo/StructuredData";
+import { pageSeo } from "@/lib/seo-config";
 
 const Index = () => {
   return (
     <>
-      <UniversalSEO 
-        title="Agence HDS - Création de Sites Web avec IA | WordPress & E-Commerce"
-        description="Agence de développement web experte en création de sites internet, applications web et solutions digitales sur mesure. Expertise WordPress, React et technologies modernes avec IA."
+      <UniversalSEO
+        title={pageSeo['/'].title}
+        description={pageSeo['/'].description}
+        keywords={pageSeo['/'].keywords}
       />
       <StructuredData type="organization" />
       <StructuredData type="website" />
       <StructuredData type="professionalService" />
+      <StructuredData type="faq" />
       <div className="min-h-screen">
         <Header />
         <main>

@@ -1,11 +1,14 @@
 import { Helmet } from "react-helmet-async";
 import { useLocation } from "react-router-dom";
+import { pageSeo, seoConfig, organizationSchema, websiteSchema } from "@/lib/seo-config";
 
 interface SEOProps {
   title?: string;
   description?: string;
   image?: string;
   type?: string;
+  noindex?: boolean;
+  keywords?: string[];
   article?: {
     publishedTime?: string;
     author?: string;
@@ -13,116 +16,33 @@ interface SEOProps {
   };
 }
 
-const getDefaultSEO = (path: string): SEOProps => {
-  const baseUrl = "https://agencehds.fr";
-  
-  // SEO configurations par défaut pour chaque page
-  const routes: Record<string, SEOProps> = {
-    "/": {
-      title: "Agence HDS - Création de Sites Web avec IA | WordPress & E-Commerce",
-      description: "Agence de développement web experte en création de sites internet, applications web et solutions digitales sur mesure. Expertise WordPress, React et technologies modernes avec IA.",
-      image: `${baseUrl}/og-image.jpg`,
-    },
-    "/services": {
-      title: "Services de Développement Web & IA | Agence HDS",
-      description: "Découvrez nos services : création de sites web, développement WordPress/WooCommerce, intelligence artificielle, SEO, maintenance et support technique.",
-      image: `${baseUrl}/og-image.jpg`,
-    },
-    "/tarifs": {
-      title: "Tarifs & Prix - Sites Web à partir de 990€ | Agence HDS",
-      description: "Tarifs transparents pour la création de sites web : sites vitrine dès 990€, e-commerce dès 4990€, applications sur mesure. Maintenance incluse dès 190€/mois.",
-      image: `${baseUrl}/og-image.jpg`,
-    },
-    "/projets": {
-      title: "Portfolio & Réalisations Web | Agence HDS",
-      description: "Découvrez nos projets web : sites vitrine, e-commerce, applications sur mesure. Exemples de réalisations WordPress, React et solutions avec IA.",
-      image: `${baseUrl}/og-image.jpg`,
-    },
-    "/blog": {
-      title: "Blog Développement Web & IA | Agence HDS",
-      description: "Articles sur le développement web, WordPress, React, intelligence artificielle, SEO et les dernières tendances du digital.",
-      image: `${baseUrl}/og-image.jpg`,
-    },
-    "/contact": {
-      title: "Contact & Devis Gratuit | Agence HDS",
-      description: "Contactez-nous pour un devis gratuit. Agence HDS, spécialiste en développement web et IA. Réponse sous 24h garantie.",
-      image: `${baseUrl}/og-image.jpg`,
-    },
-    "/a-propos": {
-      title: "À Propos de l'Agence HDS | Expertise Web & IA",
-      description: "Découvrez Agence HDS, votre partenaire digital pour la création de sites web innovants avec intelligence artificielle.",
-      image: `${baseUrl}/og-image.jpg`,
-    },
-    "/commander": {
-      title: "Commander un Site Web | Configurateur en Ligne | Agence HDS",
-      description: "Configurez votre site web sur mesure avec notre outil en ligne. Choisissez vos fonctionnalités et obtenez un devis instantané.",
-      image: `${baseUrl}/og-image.jpg`,
-    },
-  };
+// Pages that should not be indexed
+const noIndexPaths = ['/login', '/auth', '/client-login', '/client-dashboard', '/security-settings', '/admin'];
 
-  return routes[path] || {
-    title: "Agence HDS - Développement Web & Applications Sur Mesure",
-    description: "Agence digitale créative spécialisée en développement web avec IA",
-    image: `${baseUrl}/og-image.jpg`,
+const getDefaultSEO = (path: string): SEOProps & { keywords?: string[] } => {
+  const baseUrl = seoConfig.siteUrl;
+
+  // Check for exact match first
+  if (pageSeo[path]) {
+    return {
+      title: pageSeo[path].title,
+      description: pageSeo[path].description,
+      keywords: pageSeo[path].keywords,
+      image: `${baseUrl}${seoConfig.defaultImage}`,
+    };
+  }
+
+  // Fallback
+  return {
+    title: "Agence HDS — Création de Sites Internet & Applications Web",
+    description: "Agence web créative à Aix-en-Provence. Création de sites internet, applications web, e-commerce et solutions digitales sur mesure.",
+    image: `${baseUrl}${seoConfig.defaultImage}`,
+    keywords: [],
   };
 };
 
 const generateSchemaMarkup = (path: string, seoProps: SEOProps) => {
-  const baseUrl = "https://agencehds.fr";
-  
-  // Organization Schema (toujours présent)
-  const organizationSchema = {
-    "@context": "https://schema.org",
-    "@type": ["Organization", "LocalBusiness"],
-    "@id": `${baseUrl}/#organization`,
-    "name": "Agence HDS",
-    "alternateName": "HDS Agency",
-    "url": baseUrl,
-    "logo": {
-      "@type": "ImageObject",
-      "url": `${baseUrl}/logo-official.svg`,
-      "width": 250,
-      "height": 60
-    },
-    "image": `${baseUrl}/favicon.png`,
-    "description": "Agence digitale créative spécialisée en développement web avec IA, création de sites sur mesure et solutions digitales innovantes",
-    "email": "contact@agencehds.fr",
-    "telephone": "+33624633054",
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": "Parc du Vallat, Route Blanche",
-      "addressLocality": "Gardanne",
-      "postalCode": "13120",
-      "addressCountry": "FR"
-    },
-    "priceRange": "€€",
-    "openingHours": "Mo-Fr 09:00-20:00",
-    "areaServed": {
-      "@type": "Country",
-      "name": "France"
-    },
-    "contactPoint": {
-      "@type": "ContactPoint",
-      "telephone": "+33624633054",
-      "contactType": "customer service",
-      "email": "contact@agencehds.fr",
-      "availableLanguage": ["French", "English"]
-    }
-  };
-
-  // WebSite Schema
-  const websiteSchema = {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "@id": `${baseUrl}/#website`,
-    "url": baseUrl,
-    "name": "Agence HDS",
-    "description": "Agence digitale créative spécialisée en développement web avec IA",
-    "publisher": {
-      "@id": `${baseUrl}/#organization`
-    },
-    "inLanguage": "fr-FR"
-  };
+  const baseUrl = seoConfig.siteUrl;
 
   // WebPage Schema
   const webPageSchema = {
@@ -156,15 +76,22 @@ const generateSchemaMarkup = (path: string, seoProps: SEOProps) => {
   return [organizationSchema, websiteSchema, webPageSchema];
 };
 
-export const UniversalSEO = ({ title, description, image, type = "website", article }: SEOProps) => {
+export const UniversalSEO = ({ title, description, image, type = "website", noindex, keywords, article }: SEOProps) => {
   const location = useLocation();
   const defaultSEO = getDefaultSEO(location.pathname);
-  
+
   const finalTitle = title || defaultSEO.title || "Agence HDS";
-  const finalDescription = description || defaultSEO.description || "Agence digitale créative";
-  const finalImage = image || defaultSEO.image || "https://agencehds.fr/og-image.jpg";
+  const finalDescription = description || defaultSEO.description || "Agence web créative à Aix-en-Provence";
+  const finalImage = image || defaultSEO.image || `${seoConfig.siteUrl}${seoConfig.defaultImage}`;
   const finalType = type || "website";
-  const canonical = `https://agencehds.fr${location.pathname}`;
+  const finalKeywords = keywords || defaultSEO.keywords || [];
+  const canonical = `${seoConfig.siteUrl}${location.pathname}`;
+
+  // Determine if this page should be noindex
+  const shouldNoIndex = noindex || noIndexPaths.some(p => location.pathname.startsWith(p));
+  const robotsContent = shouldNoIndex
+    ? "noindex, nofollow"
+    : "index, follow, max-snippet:-1, max-image-preview:large";
 
   const schemas = generateSchemaMarkup(location.pathname, {
     title: finalTitle,
@@ -180,7 +107,10 @@ export const UniversalSEO = ({ title, description, image, type = "website", arti
       <title>{finalTitle}</title>
       <meta name="title" content={finalTitle} />
       <meta name="description" content={finalDescription} />
-      <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+      {finalKeywords.length > 0 && (
+        <meta name="keywords" content={finalKeywords.join(', ')} />
+      )}
+      <meta name="robots" content={robotsContent} />
       <link rel="canonical" href={canonical} />
 
       {/* Open Graph */}
@@ -189,8 +119,8 @@ export const UniversalSEO = ({ title, description, image, type = "website", arti
       <meta property="og:title" content={finalTitle} />
       <meta property="og:description" content={finalDescription} />
       <meta property="og:image" content={finalImage} />
-      <meta property="og:locale" content="fr_FR" />
-      <meta property="og:site_name" content="Agence HDS" />
+      <meta property="og:locale" content={seoConfig.locale} />
+      <meta property="og:site_name" content={seoConfig.siteName} />
 
       {/* Twitter */}
       <meta name="twitter:card" content="summary_large_image" />

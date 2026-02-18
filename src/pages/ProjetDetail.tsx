@@ -203,8 +203,9 @@ const ProjetDetail = () => {
             <Card className="overflow-hidden shadow-2xl border-navy-light bg-navy-medium hover:shadow-primary/20 transition-all duration-500">
               <img
                 src={project.featured_image}
-                alt={project.title}
+                alt={`${project.title} - Projet réalisé par Agence HDS`}
                 className="w-full h-auto"
+                loading="lazy"
               />
             </Card>
           </motion.div>
@@ -238,8 +239,9 @@ const ProjetDetail = () => {
                         <Card key={idx} className="overflow-hidden shadow-lg border-navy-light bg-navy-medium hover:shadow-primary/20 transition-all duration-300">
                           <img
                             src={image}
-                            alt={`${project.title} - Image ${idx + 1}`}
+                            alt={`${project.title} - Galerie image ${idx + 1} - Agence HDS`}
                             className="w-full h-auto"
+                            loading="lazy"
                           />
                         </Card>
                       ))}
@@ -334,11 +336,18 @@ const ProjetDetail = () => {
             <p className="text-xl text-gray-300 mb-8 max-w-2xl mx-auto">
               Contactez-nous pour discuter de votre projet et découvrir comment nous pouvons vous aider
             </p>
-            <Link to="/contact">
-              <Button size="lg" className="bg-primary hover:bg-primary/90 text-white shadow-lg hover:shadow-primary/50">
-                Commencer un projet
-              </Button>
-            </Link>
+            <div className="flex flex-wrap gap-4 justify-center">
+              <Link to="/contact" title="Contactez-nous pour démarrer votre projet web">
+                <Button size="lg" className="bg-primary hover:bg-primary/90 text-white shadow-lg hover:shadow-primary/50">
+                  Commencer un projet
+                </Button>
+              </Link>
+              <Link to="/services" title="Découvrez tous nos services de développement web">
+                <Button size="lg" variant="outline" className="border-primary text-primary hover:bg-primary hover:text-white">
+                  Voir nos services
+                </Button>
+              </Link>
+            </div>
           </motion.div>
         </div>
       </section>

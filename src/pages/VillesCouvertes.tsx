@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { UniversalSEO } from "@/components/seo/UniversalSEO";
 import { StructuredData } from "@/components/seo/StructuredData";
+import { pageSeo } from "@/lib/seo-config";
 import Breadcrumb from "@/components/Breadcrumb";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -76,9 +77,10 @@ const VillesCouvertes = () => {
 
   return (
     <>
-      <UniversalSEO 
-        title="Villes Couvertes | Agence Web HDS - Présence Locale en France"
-        description="Découvrez toutes les villes où notre agence web HDS intervient pour la création de sites internet et applications. Expertise locale partout en France."
+      <UniversalSEO
+        title={pageSeo['/villes-couvertes'].title}
+        description={pageSeo['/villes-couvertes'].description}
+        keywords={pageSeo['/villes-couvertes'].keywords}
       />
       <StructuredData type="organization" />
       

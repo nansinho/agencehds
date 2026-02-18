@@ -36,34 +36,39 @@
     <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <noscript><link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
 
-    <!-- Schema.org Structured Data -->
+    <!-- Schema.org Structured Data - LocalBusiness + Organization -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "LocalBusiness",
+      "@type": ["LocalBusiness", "ProfessionalService"],
       "@id": "https://agencehds.fr/#organization",
       "name": "Agence HDS",
-      "alternateName": "HDS Web Agency",
-      "description": "Agence de développement web experte en création de sites internet, applications web et solutions digitales sur mesure. Expertise WordPress, React et IA.",
+      "alternateName": "Harua Digital Studio",
+      "description": "Agence web créative à Aix-en-Provence spécialisée en création de sites internet, applications web, e-commerce et solutions digitales sur mesure.",
       "url": "https://agencehds.fr",
-      "logo": "https://agencehds.fr/favicon.png",
-      "image": "https://agencehds.fr/og-image.jpg",
+      "logo": "https://agencehds.fr/images/logos/logo-hds-2026-blanc.svg",
+      "image": "https://agencehds.fr/images/nans-profile.png",
       "telephone": "+33624633054",
       "email": "contact@agencehds.fr",
-      "priceRange": "€€",
       "address": {
         "@type": "PostalAddress",
-        "streetAddress": "350 Route des Milles",
-        "addressLocality": "Aix-en-Provence",
-        "postalCode": "13090",
-        "addressCountry": "FR",
-        "addressRegion": "Provence-Alpes-Côte d'Azur"
+        "streetAddress": "Gardanne",
+        "addressLocality": "Gardanne",
+        "addressRegion": "Provence-Alpes-Côte d'Azur",
+        "postalCode": "13120",
+        "addressCountry": "FR"
       },
       "geo": {
         "@type": "GeoCoordinates",
-        "latitude": "43.5078",
-        "longitude": "5.3611"
+        "latitude": 43.4553,
+        "longitude": 5.4695
       },
+      "areaServed": [
+        { "@type": "City", "name": "Aix-en-Provence" },
+        { "@type": "City", "name": "Marseille" },
+        { "@type": "City", "name": "Gardanne" },
+        { "@type": "Country", "name": "France" }
+      ],
       "openingHoursSpecification": [
         {
           "@type": "OpeningHoursSpecification",
@@ -72,78 +77,75 @@
           "closes": "18:00"
         }
       ],
+      "founder": {
+        "@type": "Person",
+        "name": "Nans Harua",
+        "jobTitle": "Fondateur & Développeur Web",
+        "url": "https://www.linkedin.com/in/nans-harua/"
+      },
       "sameAs": [
-        "https://www.linkedin.com/company/agence-hds",
-        "https://github.com/agencehds"
+        "https://www.facebook.com/HaruaDesignSolutions",
+        "https://www.linkedin.com/in/nans-harua/"
       ],
-      "areaServed": {
-        "@type": "Country",
-        "name": "France"
+      "priceRange": "€€",
+      "currenciesAccepted": "EUR",
+      "paymentAccepted": "Virement, Carte bancaire",
+      "aggregateRating": {
+        "@type": "AggregateRating",
+        "ratingValue": "5",
+        "reviewCount": "12",
+        "bestRating": "5"
       },
       "hasOfferCatalog": {
         "@type": "OfferCatalog",
-        "name": "Services de développement web",
+        "name": "Services Web",
         "itemListElement": [
           {
             "@type": "Offer",
             "itemOffered": {
               "@type": "Service",
-              "name": "Site Vitrine Essentiel",
-              "description": "Site vitrine professionnel 5 pages responsive, design sur mesure, optimisation SEO de base, formulaire de contact",
-              "provider": {
-                "@id": "https://agencehds.fr/#organization"
-              }
-            },
-            "price": "1997",
-            "priceCurrency": "EUR",
-            "availability": "https://schema.org/InStock"
+              "name": "Développement Web",
+              "description": "Sites vitrines, applications web et landing pages performantes avec React, Next.js et les technologies modernes."
+            }
           },
           {
             "@type": "Offer",
             "itemOffered": {
               "@type": "Service",
-              "name": "E-Commerce Pro",
-              "description": "Boutique WooCommerce complète avec paiement Stripe, gestion produits, système de livraison, SEO avancé",
-              "provider": {
-                "@id": "https://agencehds.fr/#organization"
-              }
-            },
-            "price": "2997",
-            "priceCurrency": "EUR",
-            "availability": "https://schema.org/InStock"
+              "name": "Solutions E-Commerce",
+              "description": "Boutiques en ligne sur mesure avec WooCommerce, Stripe et solutions de paiement sécurisées."
+            }
           },
           {
             "@type": "Offer",
             "itemOffered": {
               "@type": "Service",
-              "name": "Application Web IA",
-              "description": "Application web sur mesure avec intelligence artificielle, React, Supabase, authentification sécurisée",
-              "provider": {
-                "@id": "https://agencehds.fr/#organization"
-              }
-            },
-            "price": "4997",
-            "priceCurrency": "EUR",
-            "availability": "https://schema.org/InStock"
+              "name": "Design UI/UX",
+              "description": "Interfaces intuitives, maquettes Figma, prototypes interactifs et design systems."
+            }
           },
           {
             "@type": "Offer",
             "itemOffered": {
               "@type": "Service",
-              "name": "Développement Horaire",
-              "description": "Développement à la demande, maintenance évolutive, modifications et améliorations",
-              "provider": {
-                "@id": "https://agencehds.fr/#organization"
-              }
-            },
-            "price": "97",
-            "priceCurrency": "EUR",
-            "availability": "https://schema.org/InStock",
-            "priceSpecification": {
-              "@type": "UnitPriceSpecification",
-              "price": "97",
-              "priceCurrency": "EUR",
-              "unitText": "heure"
+              "name": "Solutions SaaS",
+              "description": "Plateformes SaaS multi-tenant, dashboards admin et outils métier sur mesure."
+            }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "Intelligence Artificielle",
+              "description": "Chatbots IA, automatisation des processus et intégration d'API IA."
+            }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "Branding & SEO",
+              "description": "Identité visuelle et référencement naturel pour une visibilité maximale."
             }
           }
         ]
@@ -151,81 +153,14 @@
     }
     </script>
 
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      "name": "Agence HDS",
-      "url": "https://agencehds.fr",
-      "logo": "https://agencehds.fr/favicon.png",
-      "contactPoint": {
-        "@type": "ContactPoint",
-        "telephone": "+33624633054",
-        "email": "contact@agencehds.fr",
-        "contactType": "customer service",
-        "areaServed": "FR",
-        "availableLanguage": ["French"]
-      },
-      "founder": {
-        "@type": "Person",
-        "name": "Agence HDS Team"
-      }
-    }
-    </script>
-
+    <!-- Schema.org - WebSite -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "WebSite",
       "name": "Agence HDS",
       "url": "https://agencehds.fr",
-      "description": "Agence de développement web experte en création de sites internet et applications web sur mesure",
-      "publisher": {
-        "@id": "https://agencehds.fr/#organization"
-      },
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": "https://agencehds.fr/blog?q={search_term_string}",
-        "query-input": "required name=search_term_string"
-      }
-    }
-    </script>
-
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "ProfessionalService",
-      "name": "Agence HDS - Développement Web",
-      "image": "https://agencehds.fr/og-image.jpg",
-      "telephone": "+33624633054",
-      "address": {
-        "@type": "PostalAddress",
-        "streetAddress": "350 Route des Milles",
-        "addressLocality": "Aix-en-Provence",
-        "postalCode": "13090",
-        "addressCountry": "FR"
-      },
-      "geo": {
-        "@type": "GeoCoordinates",
-        "latitude": "43.5078",
-        "longitude": "5.3611"
-      },
-      "url": "https://agencehds.fr",
-      "priceRange": "€€",
-      "areaServed": {
-        "@type": "Country",
-        "name": "France"
-      },
-      "serviceType": [
-        "Développement Web",
-        "Création Site Internet",
-        "E-Commerce",
-        "WordPress",
-        "Application Web",
-        "Intelligence Artificielle",
-        "SEO",
-        "Maintenance Web"
-      ]
+      "publisher": { "@id": "https://agencehds.fr/#organization" }
     }
     </script>
 

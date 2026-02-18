@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
 import { Loader2, LogIn } from "lucide-react";
+import { UniversalSEO } from "@/components/seo/UniversalSEO";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -61,6 +62,12 @@ const Login = () => {
   };
 
   return (
+    <>
+    <UniversalSEO
+      title="Connexion | Agence HDS"
+      description="Connectez-vous à votre espace client Agence HDS."
+      noindex={true}
+    />
     <div className="min-h-screen flex items-center justify-center bg-background px-4">
       <Card className="w-full max-w-md bg-card border-border">
         <CardHeader className="space-y-2 text-center">
@@ -105,6 +112,7 @@ const Login = () => {
         </CardContent>
       </Card>
     </div>
+    </>
   );
 };
 
