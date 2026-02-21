@@ -77,7 +77,7 @@ const TestimonialsCarousel = ({ cityName }: TestimonialsCarouselProps) => {
                 </div>
 
                 {/* Content */}
-                <p className="text-muted-foreground mb-8 leading-relaxed text-lg italic">
+                <p className="text-muted-foreground mb-8 leading-relaxed text-lg">
                   "{testimonial.content}"
                 </p>
 

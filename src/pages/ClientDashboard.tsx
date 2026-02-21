@@ -197,10 +197,10 @@ const ClientDashboard = () => {
             </Link>
             <div className="flex items-center gap-2">
               {!isAdmin && (
-                <Link to="/security-settings">
+                <Link to="/profil">
                   <Button variant="ghost" size="sm" className="gap-2">
                     <Settings className="h-4 w-4" />
-                    <span className="hidden sm:inline">Sécurité</span>
+                    <span className="hidden sm:inline">Mon Profil</span>
                   </Button>
                 </Link>
               )}

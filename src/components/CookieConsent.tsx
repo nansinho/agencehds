@@ -4,6 +4,7 @@ import { Cookie, Shield, Settings, X, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
+import { Link } from "react-router-dom";
 
 interface CookiePreferences {
   necessary: boolean;
@@ -238,9 +239,9 @@ export const CookieConsent = () => {
             <div className="px-6 py-3 bg-muted/30 border-t border-border">
               <p className="text-xs text-muted-foreground text-center">
                 En savoir plus dans notre{" "}
-                <a href="/mentions-legales" className="text-primary hover:underline">
+                <Link to="/politique-cookies" className="text-primary hover:underline">
                   politique de confidentialité
-                </a>
+                </Link>
               </p>
             </div>
           </div>

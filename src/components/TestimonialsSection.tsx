@@ -71,7 +71,7 @@ const TestimonialsSection = () => {
                   </div>
 
                   {/* Testimonial text */}
-                  <p className="text-gray-300 leading-relaxed text-base italic">"{testimonial.text}"</p>
+                  <p className="text-gray-300 leading-relaxed text-base">"{testimonial.text}"</p>
 
                   {/* Author info */}
                   <div className="flex items-center gap-4 pt-4 border-t border-primary/20">

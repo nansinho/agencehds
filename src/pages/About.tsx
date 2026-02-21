@@ -231,7 +231,7 @@ const About = () => {
                       <div className="absolute inset-0 bg-gradient-to-t from-navy-dark/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                     </div>
                     <div className="p-6 bg-gradient-to-br from-white to-gray-50">
-                      <p className="text-gray-700 italic leading-relaxed">
+                      <p className="text-gray-700 leading-relaxed">
                         "Un grand MERCI encore !! Je t'aime très fort. J'espère que tout va aller pour toi, les amours."
                       </p>
                       <div className="mt-4 text-sm text-primary font-semibold">— Maman</div>
@@ -254,7 +254,7 @@ const About = () => {
                       <div className="absolute inset-0 bg-gradient-to-t from-navy-dark/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                     </div>
                     <div className="p-6 bg-gradient-to-br from-white to-gray-50">
-                      <p className="text-gray-700 italic leading-relaxed">
+                      <p className="text-gray-700 leading-relaxed">
                         "Le travail, je te souhaite que des bonheur. Bisous Maman."
                       </p>
                       <div className="mt-4 text-sm text-primary font-semibold">— Maman</div>

@@ -31,6 +31,9 @@ import Prerender from "./pages/Prerender";
 import CityPage from "./pages/CityPage";
 import VillesCouvertes from "./pages/VillesCouvertes";
 import ServiceLocalPage from "./pages/ServiceLocalPage";
+import MentionsLegales from "./pages/MentionsLegales";
+import PolitiqueCookies from "./pages/PolitiqueCookies";
+import UserProfile from "./pages/UserProfile";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -76,6 +79,9 @@ const AnimatedRoutes = () => {
         <Route path="/security-settings" element={<SecuritySettings />} />
         <Route path="/admin/*" element={<AdminNew />} />
         <Route path="/client-dashboard" element={<ClientDashboard />} />
+        <Route path="/mentions-legales" element={<MentionsLegales />} />
+        <Route path="/politique-cookies" element={<PolitiqueCookies />} />
+        <Route path="/profil" element={<UserProfile />} />
         <Route path="*" element={<NotFound />} />
         </Routes>
       </div>
